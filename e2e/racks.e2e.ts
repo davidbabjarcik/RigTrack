@@ -212,3 +212,30 @@ test('zdieľaný rack ukáže káble a súhrn', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'U3 Ukážkový zosilňovač · Napájanie' })).toBeVisible()
   await expect(page.getByRole('cell', { name: 'U1 PDU (napájanie) – PDU · Zásuvka 1' })).toBeVisible()
 })
+
+test('pack list akcie ukáže káble z jej rackov', async ({ page }) => {
+  const EVENT = '00000000-0000-4000-8000-0000000000e7'
+  const event = {
+    id: EVENT, company_id: COMPANY_ID, name: 'Ukážková akcia', client: '', venue: 'Námestie', starts_on: '2026-12-01', ends_on: '2026-12-01', status: 'planned', note: '',
+    organizer: '', organizer_person: '', organizer_phone: '', organizer_email: '', description: '', get_in_time: null, show_time: null, show_end_time: null,
+    setting: 'indoor', power: '', power_count: 1, power_note: '', weather_place: '', tour_id: null,
+  }
+  const link = (cable: string, lengthM: number) => ({ from: 1, fromPort: 'out-1', to: 2, toPort: 'in-1', cable, lengthM, label: '' })
+  await signIn(page)
+  await fakeBackend(page, {
+    events: [event],
+    rack_designs: [
+      { ...rack, id: 'r1', name: 'Ukážkový amp rack', is_template: false, event_id: EVENT, links: [link('NL4', 1), link('NL4', 1), link('power', 0.5)] },
+      { ...rack, id: 'r2', name: 'Ukážková šablóna', is_template: true, event_id: null, links: [link('XLR', 1)] },
+    ],
+  })
+  await page.goto(`/events/${EVENT}/pack`)
+  await expect(page.getByRole('heading', { name: 'Káble z rackov (3)' })).toBeVisible()
+  await expect(page.getByText('Racky: Ukážkový amp rack')).toBeVisible()
+  const nl4 = page.getByRole('button', { name: '2× speakON NL4 1 m' })
+  await nl4.click()
+  await expect(nl4).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(page.getByRole('button', { name: '2× speakON NL4 1 m' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '1× Napájací 0,5 m' })).toHaveAttribute('aria-pressed', 'false')
+})

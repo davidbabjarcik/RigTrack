@@ -11,6 +11,7 @@ import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { useEvents } from '@/features/events/useEvents'
 import { LiveScanner } from '@/features/scan/LiveScanner'
 import { parseQr } from '@/features/scan/qr'
+import { PackRackCables } from '@/features/racks/PackRackCables'
 import { formatDate } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
@@ -277,6 +278,7 @@ export function PackPage() {
           })}
         </ul>
       )}
+      {event && <PackRackCables companyId={companyId} eventId={id} enabled={can(company, 'racks.view')} />}
       {!canTick && <p className="mt-3 text-sm text-muted-foreground">{tx('Odškrtávať môže posádka eventu a kto upravuje eventy.')}</p>}
       {failed && <p className="mt-3 text-sm text-destructive">{tx('Niektorú zmenu databáza neprijala – skontrolujte odškrtnutia.')}</p>}
     </>

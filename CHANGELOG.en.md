@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 12.17
+
+- **Rack cables in the event pack list**: below the equipment there is a summary of cables from all racks of the event
+  by type and length (e.g. 6× speakON NL4 1 m), so they are not forgotten when loading. Templates are not counted.
+- Cables can be ticked off; the ticks are remembered on that device (cables have no stock units of their own).
+
 ### 12.16
 
 - **A shared rack shows the cables too**: the link recipient sees the list of connections (from, to, cable type,

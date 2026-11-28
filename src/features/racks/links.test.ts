@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cableFor, cableSummary, compatible, estimateLength, fromStored, portLabel, portLabelFromId, portsOf, summaryText, toStored, type RackLink } from './links'
+import { cableFor, cableSummary, compatible, estimateLength, eventCables, fromStored, portLabel, portLabelFromId, portsOf, summaryText, toStored, type RackLink } from './links'
 
 const ports = (category: Parameters<typeof portsOf>[0]['category'], name = 'Ukážka', width: 'full' | 'half' = 'full') => portsOf({ category, accessory: null, name, width })
 
@@ -69,5 +69,23 @@ describe('názvy portov', () => {
     expect(portLabelFromId('power')).toBe('Napájanie')
     expect(portLabelFromId('out-2', 'pdu')).toBe('Zásuvka 2')
     expect(portLabelFromId('neznámy')).toBe('neznámy')
+  })
+})
+
+describe('káble akcie', () => {
+  it('spočíta káble z rackov akcie bez šablón', () => {
+    const link = (cable: 'XLR' | 'NL4', lengthM: number | null) => ({ cable, lengthM })
+    const result = eventCables(
+      [
+        { name: 'A', eventId: 'e1', isTemplate: false, links: [link('NL4', 1), link('NL4', 1), link('XLR', 0.5)] },
+        { name: 'B', eventId: 'e1', isTemplate: false, links: [link('NL4', 1)] },
+        { name: 'C', eventId: 'e2', isTemplate: false, links: [link('XLR', 1)] },
+        { name: 'D', eventId: 'e1', isTemplate: true, links: [link('XLR', 1)] },
+      ],
+      'e1',
+    )
+    expect(result.racks).toEqual(['A', 'B'])
+    expect(result.count).toBe(4)
+    expect(result.total.map((row) => row.text())).toEqual(['1× XLR (signálový) 0,5 m', '3× speakON NL4 1 m'])
   })
 })

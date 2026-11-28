@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 12.17 – 28. 11. 2026
+
+- **Káble z rackov v pack liste akcie**: pod technikou je súhrn káblov zo všetkých rackov akcie podľa typu a dĺžky
+  (napr. 6× speakON NL4 1 m), aby sa pri nakladaní nezabudli. Šablóny sa nepočítajú.
+- Káble sa dajú odškrtnúť; odškrtnutie sa pamätá v danom zariadení (káble nemajú vlastné kusy v sklade).
+
 ### 12.16 – 27. 11. 2026
 
 - **Zdieľaný rack ukazuje aj káble**: príjemca odkazu vidí zoznam prepojení (odkiaľ, kam, typ kábla, dĺžka, popis)

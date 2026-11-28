@@ -272,3 +272,14 @@ export function autoWire(slots: FitSlot[], links: RackLink[], resolve: SlotPorts
   pair(firstPerSlot(ends((slot) => !is('network')(slot) && !switched.has(slot.key), (port) => port.kind === 'network')), ends(is('network'), (port) => port.kind === 'network'))
   return added
 }
+
+/** Káble zo všetkých rackov akcie spolu (typ + dĺžka → počet) na zbalenie. */
+export function eventCables(racks: { name: string; eventId: string | null; isTemplate: boolean; links: Pick<StoredLink, 'cable' | 'lengthM'>[] }[], eventId: string) {
+  const withCables = racks.filter((rack) => rack.eventId === eventId && !rack.isTemplate && rack.links.length > 0)
+  const links = withCables.flatMap((rack) => rack.links.map((link) => ({ cable: CABLES.includes(link.cable) ? link.cable : ('other' as const), lengthM: link.lengthM === null || link.lengthM === undefined ? null : Number(link.lengthM) })))
+  return {
+    racks: withCables.map((rack) => rack.name),
+    count: links.length,
+    total: cableSummary(links).map((row) => ({ key: `${row.cable}|${row.lengthM ?? ''}`, ...row, text: (label?: (text: string) => string) => summaryText(row, label) })),
+  }
+}
