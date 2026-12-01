@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 12.18
+
+- **More hour counters for any equipment** (lights, audio and others): when editing equipment you can name the main
+  counter (e.g. Head hours) and add more with **Add column** (e.g. Lamp). An amplifier or a light with a single counter
+  has just one column.
+- **Read all counters at once**: each has its own column with the last reading, empty ones are skipped and a new column
+  can be added right while reading. The same applies to Read hours for all. Either all readings are saved or none.
+- With per-unit tracking, the last reading of every counter is shown for each unit; the chart can be switched to
+  another counter.
+
 ### 12.17
 
 - **Rack cables in the event pack list**: below the equipment there is a summary of cables from all racks of the event

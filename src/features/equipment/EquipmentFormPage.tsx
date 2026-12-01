@@ -57,6 +57,7 @@ import {
 import { PurchaseLinksFields } from './PurchaseLinksFields'
 import { CATALOG_FORM_KEYS, CATALOG_KINDS, catalogChanges, findCatalogEntry, submitCatalogEntry, submitCatalogFeedback, useCatalog, type CatalogEntry } from './catalog'
 import { CatalogPicker } from './CatalogPicker'
+import { HourCountersFields } from './HourCountersFields'
 import { GdtfImport } from './GdtfImport'
 import type { GdtfFixture } from './gdtf'
 import { UnitDetailsFields } from './UnitDetailsFields'
@@ -127,6 +128,8 @@ const EMPTY: EquipmentFormValues = {
   inCover: false,
   coverNote: '',
   hoursPriority: 'normal',
+  hoursLabel: '',
+  hourCounters: [],
   lampChangedOn: '',
   trussType: '',
   trussShape: '',
@@ -264,6 +267,8 @@ function toFormValues(equipment: Equipment, categories: Lookup[], locations: Loo
     externalDimmer: equipment.attributes.externalDimmer ?? false,
     trackHours: equipment.attributes.trackHours ?? (equipment.hoursIntervalMonths !== null || equipment.operatingHours !== null),
     hoursPriority: equipment.attributes.hoursPriority ?? 'normal',
+    hoursLabel: equipment.attributes.hoursLabel ?? '',
+    hourCounters: equipment.attributes.hourCounters ?? [],
     lampChangedOn: equipment.attributes.lampChangedOn ?? '',
     lampChangedHours: equipment.attributes.lampChangedHours,
     trussType: equipment.attributes.trussType ?? '',
@@ -1178,6 +1183,7 @@ function EquipmentForm({ companyId, equipment, copyFrom, categories, locations, 
                 ))}
               </SelectField>
             )}
+            {trackHours && <HourCountersFields />}
             <p className="self-end text-sm text-muted-foreground">{tx('Stav počítadla zapíšete v detaile techniky, tam je aj graf. Dni pri úrovniach nastaví admin v Nastaveniach → Pripomienky.')}</p>
           </Group>
         </>

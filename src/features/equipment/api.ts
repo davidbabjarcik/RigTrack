@@ -488,7 +488,8 @@ export async function fetchHourReadings(companyId: string, equipmentId: string):
       .eq('equipment_id', equipmentId)
       .order('read_on', { ascending: false })
       .order('created_at', { ascending: false })
-      .limit(100)
+      // Viac počítadiel krát viac kusov – nech je medzi nimi aj posledný stav každého.
+      .limit(1000)
   let { data, error } = await query('id, read_on, hours, note, author_name, unit, counter')
   // Bez migrácie 0116 nie sú ďalšie počítadlá, bez 0078 odčítania po kusoch.
   if (isMissingColumn(error, 'counter')) ({ data, error } = await query('id, read_on, hours, note, author_name, unit'))
@@ -506,19 +507,29 @@ export async function fetchHourCounters(companyId: string, equipmentIds: string[
   return [...new Set((data as { counter: string }[]).map((row) => row.counter))].sort((a, b) => a.localeCompare(b, 'sk'))
 }
 
-/** Kto odčítal, doplní databáza; stav na technike prepíše trigger. */
-export async function addHourReading(companyId: string, equipmentId: string, reading: { readOn: string; hours: number; note: string; unit?: number | null; counter?: string }) {
+export type NewHourReading = { equipmentId: string; readOn: string; hours: number; note: string; unit: number | null; counter: string }
+
+/**
+ * Zapíše odčítania naraz (všetky alebo žiadne). Kto odčítal, doplní databáza; stav na technike prepíše trigger.
+ * Riadky majú rovnaké stĺpce; unit (0078) a counter (0116) sa posielajú, len keď ich treba.
+ */
+export async function addHourReadings(companyId: string, readings: NewHourReading[]) {
+  if (readings.length === 0) return
+  const units = readings.some((reading) => reading.unit !== null)
+  const counters = readings.some((reading) => reading.counter !== '')
   const { error } = await getSupabase()
     .from('equipment_hour_readings')
-    .insert({
-      company_id: companyId,
-      equipment_id: equipmentId,
-      read_on: reading.readOn,
-      hours: reading.hours,
-      note: reading.note.trim(),
-      ...(reading.unit ? { unit: reading.unit } : {}),
-      ...(reading.counter?.trim() ? { counter: reading.counter.trim() } : {}),
-    })
+    .insert(
+      readings.map((reading) => ({
+        company_id: companyId,
+        equipment_id: reading.equipmentId,
+        read_on: reading.readOn,
+        hours: reading.hours,
+        note: reading.note.trim(),
+        ...(units ? { unit: reading.unit } : {}),
+        ...(counters ? { counter: reading.counter } : {}),
+      })),
+    )
   if (error) throw error
 }
 

@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 12.18 – 1. 12. 2026
+
+- **Viac počítadiel hodín pri každej technike** (svetlo, zvuk aj iná): v úprave techniky sa dá pomenovať hlavné
+  počítadlo (napr. Beh hlavy) a tlačidlom **Pridať kolónku** doplniť ďalšie (napr. Výbojka). Zosilňovač alebo svetlo
+  s jedným počítadlom má len jednu kolónku.
+- **Odčítanie všetkých počítadiel naraz**: každé má svoju kolónku s posledným stavom, prázdne sa preskočia a novú
+  kolónku pridáte aj priamo pri odčítaní. Rovnako pri Odčítať hodiny všetkým. Odčítania sa uložia všetky, alebo žiadne.
+- Pri evidencii po kusoch vidno posledný stav každého počítadla pri každom kuse, graf sa dá prepnúť na iné počítadlo.
+
 ### 12.17 – 28. 11. 2026
 
 - **Káble z rackov v pack liste akcie**: pod technikou je súhrn káblov zo všetkých rackov akcie podľa typu a dĺžky

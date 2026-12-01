@@ -1,3 +1,4 @@
+import { cleanCounters, MAX_COUNTERS } from './hours'
 import { WHEEL_PLACES, type WheelPlace } from '@/lib/dimensions'
 import { z } from 'zod'
 import { DEFAULT_CHECK_DAYS, levelDays, type CheckLevel, type CheckLevelDays } from '@/features/checks/levels'
@@ -294,6 +295,9 @@ export type EquipmentAttributes = {
   /** Sledovať prevádzkové hodiny (zosilňovače, svetlá) a s akou úrovňou kontroly odčítavať počítadlo. */
   trackHours?: boolean
   hoursPriority?: CheckLevel
+  /** Názov hlavného počítadla (napr. Beh hlavy; prázdne = Prevádzkové hodiny) a ďalšie počítadlá (napr. Výbojka). */
+  hoursLabel?: string
+  hourCounters?: string[]
   /** Výbojka / halogén: kedy sa naposledy menila a stav počítadla pri výmene. */
   lampChangedOn?: string
   lampChangedHours?: number
@@ -601,6 +605,8 @@ export const equipmentSchema = z.object({
   inCover: z.boolean().optional(),
   coverNote: z.string().trim().max(80, 'Najviac 80 znakov').optional(),
   hoursPriority: z.enum(['none', 'low', 'normal', 'high', '']).optional(),
+  hoursLabel: z.string().trim().max(40, 'Najviac 40 znakov').optional(),
+  hourCounters: z.array(z.string().trim().max(40, 'Najviac 40 znakov')).max(MAX_COUNTERS).optional(),
   lampChangedOn: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Zadajte dátum').optional(),
   lampChangedHours: z.number('Zadajte číslo').min(0).max(1_000_000).optional(),
   trussType: z.enum([...TRUSS_TYPES, '']).optional(),
@@ -842,6 +848,8 @@ export function attributesFor(
         | 'coverNote'
         | 'caseId'
         | 'hoursPriority'
+        | 'hoursLabel'
+        | 'hourCounters'
         | 'lampChangedOn'
         | 'lampChangedHours'
         | 'trussType'
@@ -1000,6 +1008,9 @@ export function attributesFor(
   if (values.trackHours && !isSimpleKind(values.kind, values.category ?? '')) {
     attributes.trackHours = true
     if (values.hoursPriority) attributes.hoursPriority = values.hoursPriority
+    if (values.hoursLabel?.trim()) attributes.hoursLabel = values.hoursLabel.trim()
+    const counters = cleanCounters(values.hourCounters ?? [], values.hoursLabel ?? '')
+    if (counters.length > 0) attributes.hourCounters = counters
   }
   if (audio && values.audioType) attributes.audioType = values.audioType
   if (audio && (values.audioType === 'wireless' || values.audioType === 'iem') && values.rfRange?.trim()) attributes.rfRange = values.rfRange.trim()
