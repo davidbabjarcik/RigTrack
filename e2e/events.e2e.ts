@@ -99,6 +99,7 @@ test('nakladanie: case s technikou a repro mimo case', async ({ page }, info) =>
       { company_id: COMPANY_ID, event_id: EVENT_ID, equipment_id: '00000000-0000-4000-8000-0000000000a4', quantity: 4, case_id: CASE },
     ],
     vehicles: [{ id: 'v1', company_id: COMPANY_ID, plate: 'UK-123AA', model: 'Ukážková dodávka', vin: '', status: 'active', driver: '', odometer_km: null, stk_until: null, ek_until: null, vignette_until: null, pzp_until: null, casco_until: null, leasing_until: null, photo_path: '', payload_kg: 1000, cargo_length_cm: 300, cargo_width_cm: 170, cargo_height_cm: 170, cargo_obstacles: [], technician_id: null, note: '' }],
+    'rpc:save_loading_version': [1],
   })
   await page.goto(`/events/${EVENT_ID}?tab=gear`)
   await expect(page.getByText('Treba 1 vozidlo')).toBeVisible()
@@ -125,6 +126,39 @@ test('nakladanie: case s technikou a repro mimo case', async ({ page }, info) =>
   await page.getByRole('checkbox', { name: 'Naložené: Ukážkový case' }).click()
   expect((await ticked).postDataJSON()).toMatchObject({ event_id: EVENT_ID, case_id: CASE, equipment_id: null, phase: 'out' })
   await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Nakladanie' }) }).screenshot({ path: info.outputPath(`nakladanie-${info.project.name}.png`) })
+  // Verzia na zdieľanie: snímka plánu v poradí nakladania (case pri kabíne prvý).
+  const version = page.waitForRequest((req) => req.url().includes('/rpc/save_loading_version'))
+  await page.getByRole('button', { name: 'Uložiť verziu na zdieľanie (0)' }).click()
+  const body = (await version).postDataJSON()
+  expect(body._event_id).toBe(EVENT_ID)
+  expect(body._plan.vehicles).toHaveLength(1)
+  expect(body._plan.vehicles[0]).toMatchObject({ name: 'UK-123AA · Ukážková dodávka', payload_kg: 1000, weight_kg: 62 })
+  expect(body._plan.vehicles[0].placements[0]).toMatchObject({ name: 'Ukážkový case', spot: 'cab', pinned: false })
+  await expect(page.getByText('Uložená verzia 1.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Zdieľanie plánu nakladania/ })).toBeVisible()
+})
+
+test('zdieľaný plán nakladania: nákres zhora, z boku a poradie', async ({ page }, info) => {
+  const placement = (name: string, x: number, spot: string | null) => ({ name, x, y: 0, z: 0, length: 60, width: 40, height: 40, weight_kg: 12, rotated: false, on: null, spot, pinned: false })
+  const doc = {
+    docType: 'loading', recipient: 'Šofér', title: '', version: 1, savedAt: '2026-12-02T09:00:00Z', previousVersion: null, names: {},
+    data: {
+      vehicles: [{ name: 'Ukážková dodávka', length: 300, width: 170, height: 180, payload_kg: 1000, weight_kg: 24, obstacles: [{ label: 'Podbeh', x: 200, y: 0, z: 0, length: 60, width: 20, height: 30 }], placements: [placement('Ukážkový case 1', 0, 'cab'), placement('Ukážkový case 2', 140, 'doors')] }],
+      unplaced: ['Ukážkový sub – nezmestí sa do žiadneho vozidla'],
+      note: '',
+    },
+    previous: null,
+    companyName: 'Ukážková firma', logoPath: '', logoStyle: 'auto', contact: '', event: 'Ukážkový koncert', startsOn: '2026-12-05', endsOn: '2026-12-05', venue: 'Ukážková hala',
+  }
+  await fakeBackend(page, { 'rpc:get_shared_doc': [doc] })
+  await page.goto(`/d/${'c'.repeat(64)}`)
+  await expect(page.getByRole('heading', { name: 'Plán nakladania' })).toBeVisible()
+  await expect(page.getByRole('img', { name: /pohľad zhora/ })).toBeVisible()
+  await expect(page.getByRole('img', { name: /pohľad z boku/ })).toBeVisible()
+  await expect(page.getByRole('row', { name: /Ukážkový case 2/ })).toContainText('má byť pri dverách')
+  await expect(page.getByText('Ukážkový sub – nezmestí sa do žiadneho vozidla')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tlačiť / PDF' })).toBeVisible()
+  await page.screenshot({ path: info.outputPath(`nakladanie-zdielane-${info.project.name}.png`), fullPage: true })
 })
 
 test('nakladanie: uložené voľby vidí aj posádka bez práva upravovať', async ({ page }) => {

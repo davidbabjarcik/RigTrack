@@ -1,4 +1,4 @@
-import { DoorOpen, Pin, Rotate3d, Truck } from 'lucide-react'
+import { DoorOpen, History, Pin, Rotate3d, Truck } from 'lucide-react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -23,6 +23,8 @@ import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { DevNotice } from '@/components/feedback/DevNotice'
 import { tx, tf } from '@/lib/i18n'
 import { errorDetail } from '@/lib/supabase/errors'
+import { DocSharesSection } from '@/features/shares/DocSharesSection'
+import { fetchLoadingVersionCount, loadingSnapshot, loadingVersionKeys, saveLoadingVersion } from './share'
 
 const REASONS: Record<Unplaced['reason'], string> = {
   'too-big': 'nezmestí sa do žiadneho vozidla',
@@ -69,6 +71,12 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
     if (canSave) save.mutate(next)
   }
   const [view, setView] = useState<'3d' | 'top' | 'side'>('3d')
+  // Uložená verzia plánu = to, čo vidí príjemca zdieľaného odkazu (aj na tlač / PDF).
+  const versions = useQuery({ queryKey: loadingVersionKeys.count(companyId, event.id), queryFn: () => fetchLoadingVersionCount(companyId, event.id), enabled: canEdit })
+  const version = useMutation({
+    mutationFn: (snapshot: Parameters<typeof saveLoadingVersion>[1]) => saveLoadingVersion(event.id, snapshot),
+    onSuccess: () => versions.refetch(),
+  })
   const [turns, setTurns] = useState(0)
 
   const caseIds = [...new Set(event.equipment.map((item) => item.caseId).filter((id): id is string => id !== null))]
@@ -288,6 +296,26 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
             )
           })}
 
+          {canEdit && plan.loads.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={version.isPending}
+                onClick={() => version.mutate(loadingSnapshot(plan, prefs, (item) => tx(REASONS[item.reason])))}
+              >
+                <History className="size-4" aria-hidden />
+                {tf('Uložiť verziu na zdieľanie ({0})', versions.data ?? 0)}
+              </Button>
+              {version.isSuccess && <span className="text-sm text-muted-foreground">{tf('Uložená verzia {0}.', version.data)}</span>}
+              {version.isError && (
+                <span role="alert" className="text-sm text-destructive">
+                  {tx('Verziu sa nepodarilo uložiť.')} {errorDetail(version.error)}
+                </span>
+              )}
+            </div>
+          )}
+
           {tick.isError && (
             <p role="alert" className="text-sm text-destructive">
               {tx('Odškrtnúť môže len posádka eventu alebo kto upravuje eventy.')} {errorDetail(tick.error)}
@@ -297,6 +325,17 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
             {loosePlan.withoutSize.length > 0 && tf(' Technika mimo cases bez rozmerov boxu sa do plánu neráta: {0}.', loosePlan.withoutSize.map((item) => item.name).join(', '))}
             {unmeasured.length > 0 && tf(' Vozidlá bez rozmerov: {0}.', unmeasured.map((vehicle) => vehicle.plate).join(', '))}
           </p>
+        </div>
+      )}
+      {canEdit && (
+        <div className="mt-4">
+          <DocSharesSection
+            companyId={companyId}
+            docType="loading"
+            docId={event.id}
+            canEdit={canEdit}
+            hint={tx('Plán nakladania pre šoféra alebo posádku – odkaz len na čítanie s poslednou uloženou verziou (nákres zhora a z boku, poradie). Príjemca si ho môže vytlačiť alebo uložiť ako PDF.')}
+          />
         </div>
       )}
     </CollapsibleSection>

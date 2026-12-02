@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.3 – 2. 12. 2026
+
+- **Zdieľanie plánu nakladania**: v sekcii Nakladanie je „Uložiť verziu na zdieľanie“ a pod ňou odkaz pre šoféra
+  alebo posádku (rovnako ako pri harmonograme či stage pláne – príjemca, platnosť, zrušenie, kto a kedy otvoril).
+  Príjemca bez prihlásenia vidí každé vozidlo s nákresom zhora a z boku, poradie nakladania s miestom („pri dverách“,
+  „pri kabíne“) a čo sa nezmestilo. Tlačidlom **Tlačiť / PDF** si ho vytlačí alebo uloží ako PDF.
+- Uložiť verziu môže len ten, kto upravuje eventy; server snímku prečistí a obmedzí jej veľkosť.
+- Migrácia `0214_loading_shares.sql`.
+
 ### 13.2 – 2. 12. 2026
 
 - **Pravidlá ukladania pri case**: v úprave case pribudlo „Pri nakladaní do auta“ – **Nič navrch** (krehké, šikmé

@@ -1,3 +1,4 @@
+import type { SharedLoading } from '@/features/loading/share'
 import type { StoredLink } from '@/features/racks/links'
 import type { RfChannel, RfSettings } from '@/features/rfplan/rf'
 import type { MapView } from '@/features/siteplan/geo'
@@ -8,7 +9,7 @@ import { getSupabase } from '@/lib/supabase/client'
 
 // Zdieľanie dokumentov akcie (rack, input / output list) – odkaz pre konkrétneho príjemcu, len na čítanie.
 
-export type DocType = 'rack' | 'iolist' | 'stageplot' | 'synoptic' | 'rfplan' | 'siteplan' | 'schedule'
+export type DocType = 'rack' | 'iolist' | 'stageplot' | 'synoptic' | 'rfplan' | 'siteplan' | 'schedule' | 'loading'
 
 export type DocShare = {
   id: string
@@ -115,7 +116,8 @@ export type SharedDoc = {
   | { docType: 'synoptic'; data: SharedSynoptic; previous: SharedSynoptic | null }
   | { docType: 'rfplan'; data: SharedRfPlan; previous: SharedRfPlan | null }
   | { docType: 'siteplan'; data: SharedSitePlan; previous: SharedSitePlan | null }
-  | { docType: 'schedule'; data: SharedSchedule; previous: SharedSchedule | null })
+  | { docType: 'schedule'; data: SharedSchedule; previous: SharedSchedule | null }
+  | { docType: 'loading'; data: SharedLoading; previous: SharedLoading | null })
 
 export async function fetchSharedDoc(token: string): Promise<SharedDoc | null> {
   const { data, error } = await getSupabase().rpc('get_shared_doc', { _token: token })

@@ -20,6 +20,12 @@ import { MapCanvas } from '@/features/siteplan/MapCanvas'
 import { MARKER_LABELS, ROUTE_LABELS } from '@/features/siteplan/model'
 import { cableSummary } from '@/features/synoptic/model'
 import { SynopticSvg } from '@/features/synoptic/SynopticSvg'
+import { LOAD_FILLS } from '@/features/loading/fills'
+import { LoadDiagram } from '@/features/loading/LoadDiagram'
+import { LoadDiagramSide } from '@/features/loading/LoadDiagramSide'
+import { describePlace } from '@/features/loading/model'
+import { ObstacleLegend } from '@/features/loading/ObstacleLegend'
+import { sharedSpace, type SharedLoading } from '@/features/loading/share'
 import { changedKeys, fetchSharedDoc, removedRows, type SharedInput, type SharedIoList, type SharedOutput, type SharedRack, type SharedSlot, type SharedRfPlan, type SharedSchedule, type SharedScheduleItem, type SharedSitePlan, type SharedStagePlot, type SharedSynoptic } from './api'
 
 const LOGO_STYLES: LogoStyle[] = ['auto', 'original', 'plate', 'white', 'black']
@@ -320,6 +326,76 @@ function Schedule({ data, previous }: { data: SharedSchedule; previous: SharedSc
   )
 }
 
+const SPOT_TEXT = { cab: 'pri kabíne', doors: 'pri dverách' } as const
+
+function Loading({ data }: { data: SharedLoading }) {
+  return (
+    <section className="flex flex-col gap-5">
+      {data.unplaced.length > 0 && (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          <p className="font-medium text-destructive">Do plánu sa nedostalo všetko</p>
+          <ul className="mt-1 list-disc pl-5">
+            {data.unplaced.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.vehicles.map((vehicle, index) => {
+        const { space, placements } = sharedSpace(vehicle, index)
+        return (
+          <div key={index} className="flex flex-col gap-2 break-inside-avoid-page">
+            <h2 className="flex flex-wrap items-baseline justify-between gap-x-4 font-semibold">
+              {vehicle.name}
+              <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                {vehicle.weight_kg} {vehicle.payload_kg !== null && `z ${vehicle.payload_kg} `}kg · {placements.length} ks
+              </span>
+            </h2>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>← dvere</span>
+              <span>kabína →</span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2">
+              <div>
+                <p className="mb-1 text-xs font-medium text-muted-foreground">Zhora</p>
+                <LoadDiagram space={space} placements={placements} />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-muted-foreground">Z boku</p>
+                <LoadDiagramSide space={space} placements={placements} />
+              </div>
+            </div>
+            <ObstacleLegend obstacles={space.obstacles} />
+            <Table head={['#', 'Kus', 'Kam', 'kg']}>
+              {placements.map((placement, at) => {
+                const spot = vehicle.placements[at].spot
+                return (
+                  <tr key={placement.id} className="border-t align-top">
+                    <td className="px-2 py-1">
+                      <span className="inline-flex size-5 items-center justify-center rounded text-[11px] font-semibold text-neutral-900 tabular-nums" style={{ backgroundColor: LOAD_FILLS[at % LOAD_FILLS.length] }}>
+                        {at + 1}
+                      </span>
+                    </td>
+                    <td className="px-2 py-1 font-medium">{placement.name}</td>
+                    <td className="px-2 py-1">
+                      {describePlace(placement, space)}
+                      {placement.rotated && ', otočený o 90°'}
+                      {spot && <span className="block text-xs text-muted-foreground">má byť {SPOT_TEXT[spot]}</span>}
+                    </td>
+                    <td className="px-2 py-1 tabular-nums">{placement.weightKg}</td>
+                  </tr>
+                )
+              })}
+            </Table>
+          </div>
+        )
+      })}
+      <p className="text-sm text-muted-foreground">Nakladajte v uvedenom poradí, od kabíny dozadu. Návrh je výpočet z rozmerov – kontrolujte upevnenie a rozloženie váhy.</p>
+      {data.note && <p className="text-sm whitespace-pre-line">{data.note}</p>}
+    </section>
+  )
+}
+
 /**
  * Zdieľaný dokument akcie pre externého príjemcu (d/:token) – len na čítanie, bez prihlásenia: hlavička s logom
  * a kontaktom firmy, posledná uložená verzia a zvýraznené zmeny od posledného zobrazenia. Stránka je len po slovensky.
@@ -337,7 +413,7 @@ export function SharedDocPage() {
   const data = doc.data
   const style = LOGO_STYLES.includes(data.logoStyle as LogoStyle) ? (data.logoStyle as LogoStyle) : 'auto'
   const when = data.startsOn && data.endsOn ? (data.startsOn === data.endsOn ? formatDate(data.startsOn) : `${formatDate(data.startsOn)} – ${formatDate(data.endsOn)}`) : ''
-  const heading = data.docType === 'rack' ? `Rack – ${data.title}` : data.docType === 'stageplot' ? 'Stage plán' : data.docType === 'synoptic' ? 'Synoptika' : data.docType === 'rfplan' ? 'HF frekvenčný plán' : data.docType === 'siteplan' ? 'Site plán' : data.docType === 'schedule' ? 'Harmonogram' : 'Input / output list'
+  const heading = data.docType === 'rack' ? `Rack – ${data.title}` : data.docType === 'stageplot' ? 'Stage plán' : data.docType === 'synoptic' ? 'Synoptika' : data.docType === 'rfplan' ? 'HF frekvenčný plán' : data.docType === 'siteplan' ? 'Site plán' : data.docType === 'schedule' ? 'Harmonogram' : data.docType === 'loading' ? 'Plán nakladania' : 'Input / output list'
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -379,6 +455,8 @@ export function SharedDocPage() {
           <SitePlan data={data.data} names={data.names} />
         ) : data.docType === 'schedule' ? (
           <Schedule data={data.data} previous={data.previous} />
+        ) : data.docType === 'loading' ? (
+          <Loading data={data.data} />
         ) : (
           <IoList data={data.data} previous={data.previous} names={data.names} />
         )}

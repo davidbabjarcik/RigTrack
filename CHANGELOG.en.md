@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.3
+
+- **Sharing the loading plan**: the Loading section has “Save version for sharing” and below it a link for the
+  driver or crew (like the schedule or stage plot – recipient, expiry, revoking, who opened it and when). Without
+  signing in the recipient sees each vehicle with a top and side drawing, the loading order with the place (“by the
+  doors”, “by the cab”) and what did not fit. **Print / PDF** prints it or saves it as a PDF.
+- Only someone who edits events can save a version; the server cleans the snapshot and limits its size.
+- Migration `0214_loading_shares.sql`.
+
 ### 13.2
 
 - **Loading rules on a case**: case editing has a new “When loading the vehicle” – **Nothing on top** (fragile,
