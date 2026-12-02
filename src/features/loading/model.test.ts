@@ -92,3 +92,36 @@ describe('unload first', () => {
     expect(x('stage')).toBeGreaterThan(x('light'))
   })
 })
+
+describe('places and pinned vehicles', () => {
+  const lane = { id: 'v', name: 'Dodávka', payloadKg: null, length: 300, width: 100, height: 100, obstacles: [] }
+  const cube = (id: string, patch: Partial<Parcel> = {}): Parcel => ({ id, name: id, length: 100, width: 100, height: 100, weightKg: 10, ...patch })
+
+  it('puts cab items at the cab and door items at the doors', () => {
+    const plan = planLoading([lane], [cube('doors', { place: 'doors' }), cube('any'), cube('cab', { place: 'cab' })])
+    const x = (id: string) => plan.loads[0].placements.find((placement) => placement.id === id)!.x
+    expect(x('cab')).toBe(0)
+    expect(x('any')).toBe(100)
+    expect(x('doors')).toBe(200)
+  })
+
+  it('keeps a pinned parcel in its vehicle, even when another one is first', () => {
+    // Malé auto pojme len jeden kus, takže druhý musí ísť do kamióna, ktorý je inak prvý na rade.
+    const big = { ...lane, id: 'big', name: 'Kamión', length: 1000 }
+    const plan = planLoading([big, { ...lane, length: 100 }], [cube('a'), cube('b', { vehicleId: 'v' })])
+    expect(plan.loads.find((load) => load.space.id === 'v')!.placements.map((placement) => placement.id)).toEqual(['b'])
+    expect(plan.loads.find((load) => load.space.id === 'big')!.placements.map((placement) => placement.id)).toEqual(['a'])
+  })
+
+  it('reports a pinned parcel that does not fit its vehicle instead of moving it', () => {
+    const plan = planLoading([lane, { ...lane, id: 'w' }], [cube('a', { vehicleId: 'v' }), cube('b', { vehicleId: 'v' }), cube('c', { vehicleId: 'v' }), cube('d', { vehicleId: 'v' })])
+    expect(plan.unplaced).toEqual([expect.objectContaining({ reason: 'pinned-full' })])
+    expect(plan.loads).toHaveLength(1)
+  })
+
+  it('ignores a pin to a vehicle that is not in the plan', () => {
+    const plan = planLoading([lane], [cube('a', { vehicleId: 'gone' })])
+    expect(plan.unplaced).toEqual([])
+    expect(plan.loads[0].placements).toHaveLength(1)
+  })
+})

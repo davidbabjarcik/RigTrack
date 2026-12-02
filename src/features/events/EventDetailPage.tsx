@@ -290,7 +290,7 @@ export function EventDetailPage() {
           <DmxPatchSection companyId={companyId} event={event} canEdit={canEdit} />
           {can(company, 'equipment.view') && <EventPowerSection companyId={companyId} event={event} canEdit={canEdit} />}
           {can(company, 'equipment.view') && <EventCapsulesSection companyId={companyId} eventId={event.id} canEdit={canEdit} />}
-          {can(company, 'vehicles.view') && <EventLoadingSection companyId={companyId} event={event} />}
+          {can(company, 'vehicles.view') && <EventLoadingSection companyId={companyId} event={event} canEdit={canEdit} />}
         </>
       )}
       {tab === 'crew' && (

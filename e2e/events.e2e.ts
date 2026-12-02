@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { COMPANY_ID, fakeBackend, signIn } from './fakeBackend'
+import { COMPANY_ID, fakeBackend, signIn, USER_ID } from './fakeBackend'
 
 // Event: program po dňoch už pri zakladaní a v detaile miesto a elektrina vedľa organizátora.
 const EVENT_ID = '00000000-0000-4000-8000-0000000000e1'
@@ -77,7 +77,7 @@ test('technika eventu: celková váha', async ({ page }) => {
   await expect(page.getByText('(1 položka bez zadanej váhy)')).toBeVisible()
 })
 
-test('nakladanie: case s technikou a repro mimo case', async ({ page }) => {
+test('nakladanie: case s technikou a repro mimo case', async ({ page }, info) => {
   await signIn(page)
   const gear = (id: string, name: string, attributes: object) => ({
     id, company_id: COMPANY_ID, name, kind: 'audio', category_id: null, location_id: null, case_id: null, label_role: 'main', quantity: 2, track_units: false, unit_ids: [],
@@ -105,10 +105,41 @@ test('nakladanie: case s technikou a repro mimo case', async ({ page }) => {
   // Case 10 kg + 4 mikrofóny po 0,5 kg; dva topy po 25 kg.
   await expect(page.getByText(/1 z 1 cases a 2 ks techniky mimo cases · spolu 62 kg/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ukážkový top (1/2)' })).toHaveAttribute('href', /\/equipment\//)
-  // Vykladá sa najskôr: označené ide do auta posledné (v zozname nakladania na konci).
-  await page.getByRole('group', { name: 'Na mieste sa vykladá najskôr' }).getByRole('button', { name: 'Ukážkový case' }).click()
-  await expect(page.getByRole('group', { name: 'Na mieste sa vykladá najskôr' }).getByRole('button', { name: 'Ukážkový case' })).toHaveAttribute('aria-pressed', 'true')
+  // Pri dverách: ide do auta posledné (v zozname nakladania na konci) a voľba sa uloží pre celý tím.
+  const spot = page.getByRole('group', { name: 'Miesto: Ukážkový case' })
+  const saved = page.waitForRequest((req) => req.url().includes('/event_loading_prefs') && req.method() === 'POST')
+  await spot.getByRole('button', { name: 'Pri dverách' }).click()
+  await expect(spot.getByRole('button', { name: 'Pri dverách' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('ol li').last()).toContainText('Ukážkový case')
+  await expect(page.locator('ol li').last()).toContainText('Pri dverách')
+  expect((await saved).postDataJSON()).toMatchObject({ event_id: EVENT_ID, company_id: COMPANY_ID, places: { [CASE]: 'doors' }, vehicles: {}, excluded: [] })
+  // Pri kabíne: naopak na začiatku.
+  await spot.getByRole('button', { name: 'Pri kabíne' }).click()
+  await expect(page.locator('ol li').first()).toContainText('Ukážkový case')
+  await page.getByRole('button', { name: 'Z boku' }).click()
+  await expect(page.getByRole('img', { name: /pohľad z boku/ })).toBeVisible()
+  await expect(page.getByRole('meter', { name: 'Využitie nosnosti' })).toHaveAttribute('aria-valuenow', '62')
+  await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Nakladanie' }) }).screenshot({ path: info.outputPath(`nakladanie-${info.project.name}.png`) })
+})
+
+test('nakladanie: uložené voľby vidí aj posádka bez práva upravovať', async ({ page }) => {
+  await signIn(page)
+  const CASE = '00000000-0000-4000-8000-0000000000d9'
+  const viewer = { role: 'technik', company: { id: COMPANY_ID, name: 'Ukážková firma' }, profile: { email: 'tester@example.com', full_name: 'Tester' }, user_id: USER_ID, company_id: COMPANY_ID }
+  await fakeBackend(page, {
+    ...fixtures,
+    company_members: [viewer],
+    'rpc:my_permissions': [['events.view', 'equipment.view', 'vehicles.view', 'cases.view']],
+    cases: [{ id: CASE, company_id: COMPANY_ID, name: 'Ukážkový case', inventory_number: '', location_id: null, label_number: '', label_category: '', label_title: '', label_photo_path: '', photo_path: '', weight_kg: 10, width_cm: 40, length_cm: 60, depth_cm: 40, spot_id: null, spot_level: null, note: '', updated_at: '2026-11-01T00:00:00Z' }],
+    event_equipment: [{ company_id: COMPANY_ID, event_id: EVENT_ID, equipment_id: '00000000-0000-4000-8000-0000000000a4', quantity: 1, case_id: CASE }],
+    vehicles: [{ id: 'v1', company_id: COMPANY_ID, plate: 'UK-123AA', model: 'Ukážková dodávka', vin: '', status: 'active', driver: '', odometer_km: null, stk_until: null, ek_until: null, vignette_until: null, pzp_until: null, casco_until: null, leasing_until: null, photo_path: '', payload_kg: 1000, cargo_length_cm: 300, cargo_width_cm: 170, cargo_height_cm: 170, cargo_obstacles: [], technician_id: null, note: '' }],
+    event_loading_prefs: [{ event_id: EVENT_ID, company_id: COMPANY_ID, places: { [CASE]: 'doors' }, vehicles: {}, excluded: [] }],
+  })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+  await expect(page.getByText('Treba 1 vozidlo')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Miesto: Ukážkový case' })).toHaveCount(0)
+  await expect(page.locator('fieldset').filter({ hasText: 'Poradie a vozidlá' })).toContainText('Pri dverách')
+  await expect(page.getByRole('checkbox', { name: /UK-123AA/ })).toBeDisabled()
 })
 
 test('po skončení eventu sa cenová ponuka neponúka', async ({ page }) => {

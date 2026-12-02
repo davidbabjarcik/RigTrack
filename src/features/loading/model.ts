@@ -19,8 +19,23 @@ export type CargoSpace = {
   obstacles: Obstacle[]
 }
 
-/** `first`: na mieste sa vykladá najskôr – naloží sa ako posledný, čo najbližšie k dverám. */
-export type Parcel = { id: string; name: string; length: number; width: number; height: number; weightKg: number; first?: boolean }
+/**
+ * Kde má balík vo vozidle byť: `doors` – na mieste sa vykladá prvý, naloží sa ako posledný (pri dverách);
+ * `cab` – vykladá sa posledný, naloží sa ako prvý (pri kabíne). `first` je staršie označenie pre `doors`.
+ * `vehicleId`: balík ide len do tohto vozidla (ak sa s ním počíta).
+ */
+export type LoadSpot = 'cab' | 'doors'
+export type Parcel = {
+  id: string
+  name: string
+  length: number
+  width: number
+  height: number
+  weightKg: number
+  first?: boolean
+  place?: LoadSpot
+  vehicleId?: string
+}
 
 export type Placement = Box & {
   id: string
@@ -34,7 +49,7 @@ export type Placement = Box & {
 
 export type VehicleLoad = { space: CargoSpace; placements: Placement[]; weightKg: number; volumeShare: number }
 
-export type Unplaced = { parcel: Parcel; reason: 'too-big' | 'too-heavy' | 'no-vehicle' }
+export type Unplaced = { parcel: Parcel; reason: 'too-big' | 'too-heavy' | 'no-vehicle' | 'pinned-full' }
 
 export type LoadPlan = { loads: VehicleLoad[]; unplaced: Unplaced[] }
 
@@ -126,10 +141,12 @@ export function planLoading(spaces: CargoSpace[], parcels: Parcel[]): LoadPlan {
   const loads: VehicleLoad[] = []
   const unused = [...spaces]
   const unplaced: Unplaced[] = []
-  // Čo sa vykladá najskôr, ide na rad posledné (ostane pri dverách); inak najprv veľké a ťažké.
+  // Pri kabíne ide na rad prvé, čo sa vykladá najskôr, posledné (ostane pri dverách); v rámci toho najprv
+  // balíky s pevným vozidlom (aby mali miesto), potom veľké a ťažké.
   const ordered = [...parcels].sort(
     (a, b) =>
-      Number(Boolean(a.first)) - Number(Boolean(b.first)) ||
+      spotRank(a) - spotRank(b) ||
+      Number(!a.vehicleId) - Number(!b.vehicleId) ||
       b.length * b.width - a.length * a.width ||
       b.weightKg - a.weightKg ||
       b.height - a.height ||
@@ -137,6 +154,23 @@ export function planLoading(spaces: CargoSpace[], parcels: Parcel[]): LoadPlan {
   )
 
   for (const parcel of ordered) {
+    const pinned = parcel.vehicleId ? spaces.find((space) => space.id === parcel.vehicleId) : undefined
+    if (pinned) {
+      const open = loads.find((load) => load.space.id === pinned.id)
+      const load = open ?? emptyLoad(pinned)
+      const place = findPlace(load, parcel)
+      if (!place) {
+        unplaced.push({ parcel, reason: 'pinned-full' })
+        continue
+      }
+      add(load, place)
+      if (!open) {
+        unused.splice(unused.indexOf(pinned), 1)
+        loads.push(load)
+      }
+      continue
+    }
+
     let placed = false
     for (const load of loads) {
       const place = findPlace(load, parcel)
@@ -162,6 +196,11 @@ export function planLoading(spaces: CargoSpace[], parcels: Parcel[]): LoadPlan {
     unplaced.push({ parcel, reason: !fitsSomewhere ? 'too-big' : !liftable ? 'too-heavy' : 'no-vehicle' })
   }
   return { loads, unplaced }
+}
+
+function spotRank(parcel: Parcel) {
+  if (parcel.place === 'cab') return 0
+  return parcel.place === 'doors' || parcel.first ? 2 : 1
 }
 
 /** Poradie nakladania: od kabíny dozadu, v každom mieste najprv spodok. */

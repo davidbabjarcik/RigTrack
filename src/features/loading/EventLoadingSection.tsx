@@ -1,4 +1,4 @@
-import { Rotate3d, Truck } from 'lucide-react'
+import { DoorOpen, Pin, Rotate3d, Truck } from 'lucide-react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -11,51 +11,47 @@ import { VIEW_NAMES } from './isometric'
 import { LoadDiagram } from './LoadDiagram'
 import { LOAD_FILLS } from './fills'
 import { LoadDiagram3D } from './LoadDiagram3D'
+import { LoadDiagramSide } from './LoadDiagramSide'
 import { ObstacleLegend } from './ObstacleLegend'
 import { describePlace, loadingOrder, planLoading, type Unplaced } from './model'
+import { LoadingChoices } from './LoadingChoices'
+import { EMPTY_PREFS, spotLabel, fetchLoadPrefs, loadingKeys, saveLoadPrefs, withExcluded, type LoadPrefs } from './prefs'
 import { byCapacity, cargoSpaceOf, contentWeights, looseParcels, parcelOf, placementLink } from './sources'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { DevNotice } from '@/components/feedback/DevNotice'
 import { tx, tf } from '@/lib/i18n'
+import { errorDetail } from '@/lib/supabase/errors'
 
 const REASONS: Record<Unplaced['reason'], string> = {
   'too-big': 'nezmestí sa do žiadneho vozidla',
   'too-heavy': 'je ťažší než nosnosť ktoréhokoľvek vozidla',
   'no-vehicle': 'už naň neostalo miesto ani nosnosť – treba ďalšie vozidlo',
+  'pinned-full': 'nezmestí sa do zvoleného vozidla',
 }
 
-type Props = { companyId: string; event: CompanyEvent }
+type Props = { companyId: string; event: CompanyEvent; canEdit: boolean }
 
 /**
  * Návrh nakladania na event: koľko vozidiel treba a kam ktorý case uložiť.
- * Počíta sa z cases pridaných na event ako celok; nič sa neukladá, plán sa prepočíta pri každej zmene.
+ * Počíta sa z cases pridaných na event ako celok a prepočíta sa pri každej zmene. Ukladajú sa len voľby
+ * (čo k dverám, čo ku kabíne, čo do ktorého vozidla) – pre celý tím, meniť ich môže kto upravuje eventy.
  */
-export function EventLoadingSection({ companyId, event }: Props) {
+export function EventLoadingSection({ companyId, event, canEdit }: Props) {
   const cases = useCases(companyId)
   const vehicles = useVehicles(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
-  const [excluded, setExcluded] = useState<string[]>([])
-  // Čo sa na mieste vykladá najskôr (pamätá si prehliadač pre každý event).
-  const firstKey = `rigtrack.loading.first.${event.id}`
-  const [firstIds, setFirstIds] = useState<string[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(firstKey) ?? '[]')
-      return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
-    } catch {
-      return []
-    }
-  })
-  const toggleFirst = (id: string) => {
-    const next = firstIds.includes(id) ? firstIds.filter((other) => other !== id) : [...firstIds, id]
-    setFirstIds(next)
-    try {
-      localStorage.setItem(firstKey, JSON.stringify(next))
-    } catch {
-      // Bez úložiska sa voľba len nezapamätá.
-    }
+  const saved = useQuery({ queryKey: loadingKeys.prefs(companyId, event.id), queryFn: () => fetchLoadPrefs(companyId, event.id), retry: false })
+  // Zmeny sa hneď prejavia v pláne a uložia sa pre celý tím (bez migrácie 0211 len v tomto okne).
+  const [local, setLocal] = useState<LoadPrefs | null>(null)
+  const prefs = local ?? saved.data?.prefs ?? EMPTY_PREFS
+  const canSave = canEdit && saved.data?.available === true
+  const save = useMutation({ mutationFn: (next: LoadPrefs) => saveLoadPrefs(companyId, event.id, next) })
+  const change = (next: LoadPrefs) => {
+    setLocal(next)
+    if (canSave) save.mutate(next)
   }
-  const [view, setView] = useState<'3d' | 'top'>('3d')
+  const [view, setView] = useState<'3d' | 'top' | 'side'>('3d')
   const [turns, setTurns] = useState(0)
 
   const caseIds = [...new Set(event.equipment.map((item) => item.caseId).filter((id): id is string => id !== null))]
@@ -69,8 +65,8 @@ export function EventLoadingSection({ companyId, event }: Props) {
   const caseParcels = eventCases.map((item) => parcelOf(item, contents.get(item.id) ?? 0)).filter((parcel) => parcel !== null)
   const loosePlan = looseParcels(event.equipment, items)
   const baseId = (id: string) => id.split('#')[0]
-  const parcels = [...caseParcels, ...loosePlan.parcels].map((parcel) => ({ ...parcel, first: firstIds.includes(baseId(parcel.id)) }))
-  // Na výber „vykladať najskôr“: každý case a každá technika mimo cases raz.
+  const parcels = [...caseParcels, ...loosePlan.parcels].map((parcel) => ({ ...parcel, place: prefs.places[baseId(parcel.id)], vehicleId: prefs.vehicles[baseId(parcel.id)] }))
+  // Na výber miesta a vozidla: každý case a každá technika mimo cases raz.
   const choices = [...new Map(parcels.map((parcel) => [baseId(parcel.id), parcel.name.replace(/ \(\d+\/\d+\)$/, '')])).entries()]
   const withoutSize = eventCases.filter((item) => parcelOf(item) === null)
   const withoutWeight = eventCases.filter((item) => parcelOf(item) !== null && item.weightKg === null && !contents.get(item.id))
@@ -79,10 +75,9 @@ export function EventLoadingSection({ companyId, event }: Props) {
   const spaces = byCapacity(active.map(cargoSpaceOf).filter((space) => space !== null))
   const unmeasured = active.filter((vehicle) => cargoSpaceOf(vehicle) === null)
   const plan = planLoading(
-    spaces.filter((space) => !excluded.includes(space.id)),
+    spaces.filter((space) => !prefs.excluded.includes(space.id)),
     parcels,
   )
-  const toggle = (id: string) => setExcluded((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]))
   const vehicleWord = (count: number) => (count === 1 ? 'vozidlo' : count < 5 ? tx('vozidlá') : 'vozidiel')
 
   return (
@@ -118,34 +113,19 @@ export function EventLoadingSection({ companyId, event }: Props) {
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {spaces.map((space) => (
                   <label key={space.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input type="checkbox" className="size-4" checked={!excluded.includes(space.id)} onChange={() => toggle(space.id)} />
+                    <input type="checkbox" className="size-4" disabled={!canEdit} checked={!prefs.excluded.includes(space.id)} onChange={() => change(withExcluded(prefs, space.id))} />
                     {space.name}
                   </label>
                 ))}
               </div>
             </fieldset>
-            {choices.length > 1 && (
-              <fieldset className="mt-3">
-                <legend className="mb-1 text-sm font-medium">{tx('Na mieste sa vykladá najskôr')}</legend>
-                <p className="mb-1.5 text-xs text-muted-foreground">{tx('Označené sa naložia ako posledné – budú pri dverách (napr. pódium alebo hliník, ktoré sa stavajú prvé).')}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {choices.map(([id, name]) => {
-                    const on = firstIds.includes(id)
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggleFirst(id)}
-                        className={on ? 'rounded-full border border-accent bg-accent/15 px-3 py-1 text-sm font-medium' : 'rounded-full border bg-surface px-3 py-1 text-sm text-muted-foreground hover:bg-muted'}
-                      >
-                        {name}
-                      </button>
-                    )
-                  })}
-                </div>
-              </fieldset>
+            {choices.length > 0 && <LoadingChoices choices={choices} spaces={spaces} prefs={prefs} canEdit={canEdit} onChange={change} />}
+            {save.isError && (
+              <p role="alert" className="mt-2 text-sm text-destructive">
+                {tx('Voľby nakladania sa nepodarilo uložiť.')} {errorDetail(save.error)}
+              </p>
             )}
+            {canEdit && saved.data && !saved.data.available && <p className="mt-2 text-xs text-muted-foreground">{tx('Voľby sa zatiaľ neukladajú – správca musí spustiť aktualizáciu databázy.')}</p>}
           </div>
 
           {(plan.unplaced.length > 0 || withoutSize.length > 0) && (
@@ -154,7 +134,7 @@ export function EventLoadingSection({ companyId, event }: Props) {
               <ul className="mt-1 list-disc pl-5">
                 {plan.unplaced.map(({ parcel, reason }) => (
                   <li key={parcel.id}>
-                    {parcel.name} – {REASONS[reason]}
+                    {parcel.name} – {tx(REASONS[reason])}
                   </li>
                 ))}
                 {withoutSize.map((item) => (
@@ -174,6 +154,7 @@ export function EventLoadingSection({ companyId, event }: Props) {
                   [
                     ['3d', '3D'],
                     ['top', 'Zhora'],
+                    ['side', 'Z boku'],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -187,7 +168,7 @@ export function EventLoadingSection({ companyId, event }: Props) {
                         : 'h-9 rounded-lg border bg-surface px-3 text-sm font-medium hover:bg-muted'
                     }
                   >
-                    {label}
+                    {tx(label)}
                   </button>
                 ))}
               </div>
@@ -214,6 +195,21 @@ export function EventLoadingSection({ companyId, event }: Props) {
                     {load.space.payloadKg !== null && ` z ${load.space.payloadKg}`}{' '}{tx('kg · objem')}{' '}{Math.round(load.volumeShare * 100)} %
                   </span>
                 </div>
+                {load.space.payloadKg !== null && load.space.payloadKg > 0 && (
+                  <div
+                    className="mb-3 h-1.5 overflow-hidden rounded-full bg-muted"
+                    role="meter"
+                    aria-label={tx('Využitie nosnosti')}
+                    aria-valuemin={0}
+                    aria-valuemax={load.space.payloadKg}
+                    aria-valuenow={load.weightKg}
+                  >
+                    <div
+                      className={load.weightKg / load.space.payloadKg > 0.9 ? 'h-full bg-destructive' : 'h-full bg-accent'}
+                      style={{ width: `${Math.min(100, (load.weightKg / load.space.payloadKg) * 100)}%` }}
+                    />
+                  </div>
+                )}
                 {view === '3d' ? (
                   <LoadDiagram3D space={load.space} placements={order} turns={turns} />
                 ) : (
@@ -222,7 +218,7 @@ export function EventLoadingSection({ companyId, event }: Props) {
                       <span>{tx('← dvere')}</span>
                       <span>{tx('kabína →')}</span>
                     </div>
-                    <LoadDiagram space={load.space} placements={order} />
+                    {view === 'side' ? <LoadDiagramSide space={load.space} placements={order} /> : <LoadDiagram space={load.space} placements={order} />}
                   </>
                 )}
                 <ObstacleLegend obstacles={load.space.obstacles} />
@@ -243,6 +239,18 @@ export function EventLoadingSection({ companyId, event }: Props) {
                           {' '}
                           – {describePlace(placement, load.space)}
                           {placement.rotated && tx(', otočený o 90°')} · {formatNumber(placement.weightKg)}{' '}{tx('kg')}</span>
+                        {prefs.places[baseId(placement.id)] && (
+                          <span className="ml-1.5 inline-flex items-center gap-1 rounded bg-muted px-1.5 text-xs">
+                            <DoorOpen className="size-3" aria-hidden />
+                            {tx(spotLabel(prefs.places[baseId(placement.id)])!)}
+                          </span>
+                        )}
+                        {prefs.vehicles[baseId(placement.id)] === load.space.id && (
+                          <span className="ml-1.5 inline-flex items-center gap-1 rounded bg-muted px-1.5 text-xs">
+                            <Pin className="size-3" aria-hidden />
+                            {tx('pevné vozidlo')}
+                          </span>
+                        )}
                       </span>
                     </li>
                   ))}

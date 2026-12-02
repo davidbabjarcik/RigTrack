@@ -97,6 +97,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0204', label: 'site plán', table: 'event_site_plans', column: 'routes' },
   { migration: '0208', label: 'prepojenia v racku', table: 'rack_designs', column: 'links' },
   { migration: '0210', label: 'overenie termínov vozidla', table: 'vehicles', column: 'deadline_checks' },
+  { migration: '0211', label: 'poradie nakladania pre tím', table: 'event_loading_prefs', column: 'places' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

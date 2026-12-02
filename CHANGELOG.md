@@ -5,6 +5,18 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.0 – 2. 12. 2026
+
+- **Poradie nakladania pre celý tím**: pri každom case a technike na evente sa dá zvoliť **Pri dverách** (naloží sa
+  posledné a na mieste alebo na ďalšom evente sa vyloží prvé – napr. pódium či hliník), **Pri kabíne** (vyloží sa
+  posledné) alebo Hocikde. Voľby sa ukladajú k eventu, vidí ich celá posádka a meniť ich môže, kto upravuje eventy.
+- **Pevné vozidlo**: kus sa dá priradiť ku konkrétnemu vozidlu; ak sa doň nezmestí, plán to povie, namiesto aby ho
+  presunul inam. Aj výber vozidiel, s ktorými sa počíta, sa ukladá pre tím.
+- **Pohľad z boku** popri 3D a pohľade zhora a **pruh využitia nosnosti** pri každom vozidle.
+- V zozname poradia je pri kuse značka „Pri dverách“ / „Pri kabíne“ a „pevné vozidlo“.
+- Migrácia `0211_event_loading_prefs.sql` (dovtedy sa voľby neukladajú; staršie „vykladá sa najskôr“ z prehliadača sa
+  prevezme ako „Pri dverách“).
+
 ### 12.19.1 – 2. 12. 2026
 
 - **Nedokončené overenie svieti na červeno**: kto pri termíne vozidla klikne na **Overiť**, ale nepotvrdí ho tlačidlom

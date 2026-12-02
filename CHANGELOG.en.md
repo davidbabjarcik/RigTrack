@@ -5,6 +5,18 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.0
+
+- **Loading order for the whole team**: every case and piece of gear on an event can be set to **By the doors** (loaded
+  last and unloaded first on site or at the next event – e.g. stage or truss), **By the cab** (unloaded last) or
+  Anywhere. The choices are saved with the event, the whole crew sees them and whoever edits events can change them.
+- **Fixed vehicle**: an item can be assigned to a specific vehicle; if it does not fit, the plan says so instead of
+  moving it elsewhere. The choice of vehicles to use is saved for the team too.
+- **Side view** next to 3D and top view, and a **payload bar** for each vehicle.
+- The loading order list marks items “By the doors” / “By the cab” and “fixed vehicle”.
+- Migration `0211_event_loading_prefs.sql` (until then the choices are not saved; the older “unload first” from the
+  browser is taken over as “By the doors”).
+
 ### 12.19.1
 
 - **Unfinished verification shows in red**: whoever clicks **Verify** on a vehicle deadline but does not confirm it with
