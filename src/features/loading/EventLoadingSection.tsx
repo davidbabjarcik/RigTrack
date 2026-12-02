@@ -17,7 +17,8 @@ import { describePlace, loadingOrder, planLoading, type Unplaced } from './model
 import { LoadingChoices } from './LoadingChoices'
 import { EMPTY_PREFS, spotLabel, fetchLoadPrefs, loadingKeys, saveLoadPrefs, withExcluded, type LoadPrefs } from './prefs'
 import { byCapacity, cargoSpaceOf, contentWeights, looseParcels, parcelOf, placementLink } from './sources'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { packKeys, setPackCheck, usePackChecks, type PackCheck } from '@/features/pack/api'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { DevNotice } from '@/components/feedback/DevNotice'
 import { tx, tf } from '@/lib/i18n'
@@ -28,6 +29,11 @@ const REASONS: Record<Unplaced['reason'], string> = {
   'too-heavy': 'je ťažší než nosnosť ktoréhokoľvek vozidla',
   'no-vehicle': 'už naň neostalo miesto ani nosnosť – treba ďalšie vozidlo',
   'pinned-full': 'nezmestí sa do zvoleného vozidla',
+}
+
+/** Položka pack listu pre kus v pláne: case, alebo technika mimo cases („eq:<id>#<kus>“ – odškrtáva sa celá). */
+function packItem(placementId: string): { caseId?: string; equipmentId?: string } {
+  return placementId.startsWith('eq:') ? { equipmentId: placementId.slice(3).split('#')[0] } : { caseId: placementId }
 }
 
 type Props = { companyId: string; event: CompanyEvent; canEdit: boolean }
@@ -47,6 +53,17 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
   const prefs = local ?? saved.data?.prefs ?? EMPTY_PREFS
   const canSave = canEdit && saved.data?.available === true
   const save = useMutation({ mutationFn: (next: LoadPrefs) => saveLoadPrefs(companyId, event.id, next) })
+  // Odškrtnutia pri nakladaní – tie isté ako v pack liste (fáza Nakladanie), vidí ich celý tím.
+  const queryClient = useQueryClient()
+  const checks = usePackChecks(companyId, event.id)
+  const checkFor = (placementId: string): PackCheck | undefined => {
+    const item = packItem(placementId)
+    return (checks.data ?? []).find((check) => check.phase === 'out' && (item.caseId ? check.caseId === item.caseId : check.equipmentId === item.equipmentId))
+  }
+  const tick = useMutation({
+    mutationFn: ({ placementId, checked }: { placementId: string; checked: boolean }) => setPackCheck(companyId, event.id, packItem(placementId), 'out', checked, checkFor(placementId)?.id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: packKeys.ofEvent(companyId, event.id) }),
+  })
   const change = (next: LoadPrefs) => {
     setLocal(next)
     if (canSave) save.mutate(next)
@@ -222,9 +239,21 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
                   </>
                 )}
                 <ObstacleLegend obstacles={load.space.obstacles} />
-                <ol className="mt-3 flex flex-col gap-1 text-sm">
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {tf('Naložené {0} z {1}', order.filter((placement) => checkFor(placement.id)).length, order.length)}
+                </p>
+                <ol className="mt-1 flex flex-col gap-1 text-sm">
                   {order.map((placement, index) => (
-                    <li key={placement.id} className="flex gap-2">
+                    <li key={placement.id} className={checkFor(placement.id) ? 'flex gap-2 opacity-60' : 'flex gap-2'}>
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-label={tf('Naložené: {0}', placement.name)}
+                        title={checkFor(placement.id) ? tf('Naložil(a) {0}', checkFor(placement.id)!.checkedByName) : undefined}
+                        checked={Boolean(checkFor(placement.id))}
+                        disabled={tick.isPending || !checks.isSuccess}
+                        onChange={(event) => tick.mutate({ placementId: placement.id, checked: event.target.checked })}
+                      />
                       <span
                         className="inline-flex size-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold text-neutral-900 tabular-nums"
                         style={{ backgroundColor: LOAD_FILLS[index % LOAD_FILLS.length] }}
@@ -259,6 +288,11 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
             )
           })}
 
+          {tick.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {tx('Odškrtnúť môže len posádka eventu alebo kto upravuje eventy.')} {errorDetail(tick.error)}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">{tx('Nakladajte v uvedenom poradí, od kabíny dozadu. Návrh je výpočet z rozmerov, nie záruka: nepozná tvar kolies na cases, popruhy ani rozloženie váhy na nápravy.')}{withoutWeight.length > 0 && tf(' Bez zapísanej hmotnosti (rátajú sa ako 0 kg): {0}.', withoutWeight.map((item) => item.name).join(', '))}
             {loosePlan.withoutSize.length > 0 && tf(' Technika mimo cases bez rozmerov boxu sa do plánu neráta: {0}.', loosePlan.withoutSize.map((item) => item.name).join(', '))}
             {unmeasured.length > 0 && tf(' Vozidlá bez rozmerov: {0}.', unmeasured.map((vehicle) => vehicle.plate).join(', '))}

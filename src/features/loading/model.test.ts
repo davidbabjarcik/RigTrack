@@ -125,3 +125,31 @@ describe('places and pinned vehicles', () => {
     expect(plan.loads[0].placements).toHaveLength(1)
   })
 })
+
+describe('pravidlá z case', () => {
+  const lane = { id: 'v', name: 'Dodávka', payloadKg: null, length: 100, width: 100, height: 300, obstacles: [] }
+  const cube = (id: string, patch: Partial<Parcel> = {}): Parcel => ({ id, name: id, length: 100, width: 100, height: 100, weightKg: 10, ...patch })
+
+  it('bez pravidiel sa kladie navrch', () => {
+    const plan = planLoading([lane], [cube('a'), cube('b')])
+    expect(plan.loads[0].placements.map((placement) => placement.z)).toEqual([0, 100])
+  })
+
+  it('na „nič navrch“ sa nič nepoloží', () => {
+    const plan = planLoading([lane], [cube('a', { noStack: true, weightKg: 50 }), cube('b')])
+    expect(plan.loads[0].placements).toHaveLength(1)
+    expect(plan.unplaced).toEqual([expect.objectContaining({ parcel: expect.objectContaining({ id: 'b' }) })])
+  })
+
+  it('„len na podlahu“ sa nekladie na iný', () => {
+    const plan = planLoading([lane], [cube('a', { weightKg: 50 }), cube('b', { floorOnly: true })])
+    expect(plan.loads[0].placements).toHaveLength(1)
+    expect(plan.unplaced.map((item) => item.parcel.id)).toEqual(['b'])
+  })
+
+  it('„neotáčať“ sa neotočí, aj keby sa tak zmestil', () => {
+    const narrow = { ...lane, length: 200, width: 60, height: 100 }
+    expect(planLoading([narrow], [cube('a', { length: 50, width: 150 })]).loads[0].placements[0].rotated).toBe(true)
+    expect(planLoading([narrow], [cube('a', { length: 50, width: 150, noRotate: true })]).unplaced).toHaveLength(1)
+  })
+})

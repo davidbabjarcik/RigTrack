@@ -99,6 +99,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0210', label: 'overenie termínov vozidla', table: 'vehicles', column: 'deadline_checks' },
   { migration: '0211', label: 'poradie nakladania pre tím', table: 'event_loading_prefs', column: 'places' },
   { migration: '0212', label: 'zostava pultu X32 / M32', table: 'event_console_setups', column: 'setup' },
+  { migration: '0213', label: 'pravidlá ukladania case', table: 'cases', column: 'load_rules' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

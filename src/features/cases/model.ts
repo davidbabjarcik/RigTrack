@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { formatSides, WHEEL_PLACES, type WheelPlace } from '@/lib/dimensions'
+import { LOAD_RULES, type LoadRule } from './loadRules'
 import { CHECK_LEVEL_LABELS, DEFAULT_CHECK_DAYS, levelDays, type CheckLevel, type CheckLevelDays } from '@/features/checks/levels'
 
 export type Case = {
@@ -27,6 +28,8 @@ export type Case = {
   cornersIncluded?: boolean | null
   /** Kde má case kolieska (0174). */
   wheels?: WheelPlace
+  /** Pravidlá ukladania do vozidla (0213). */
+  loadRules?: LoadRule[]
   /** Miesto na pláne skladu a pri regáli poschodie; null = case na pláne nie je. */
   spotId: string | null
   spotLevel: number | null
@@ -178,6 +181,7 @@ export const caseSchema = z.object({
   depthCm: size(10000),
   cornersIncluded: z.enum(['yes', 'no', '']).optional(),
   wheels: z.enum(WHEEL_PLACES).optional(),
+  loadRules: z.array(z.enum(LOAD_RULES)).max(3).optional(),
   note: text(2000),
   /** Vlastník: prázdne = firma, id karty zamestnanca, alebo „m-<id člena>“. */
   owner: z.string().optional(),

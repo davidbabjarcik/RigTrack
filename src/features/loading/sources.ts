@@ -23,7 +23,18 @@ export function cargoSpaceOf(vehicle: Vehicle): CargoSpace | null {
  */
 export function parcelOf(item: Case, contentKg = 0): Parcel | null {
   if (!item.lengthCm || !item.widthCm || !item.depthCm) return null
-  return { id: item.id, name: item.name, length: item.lengthCm, width: item.widthCm, height: item.depthCm, weightKg: Math.round(((item.weightKg ?? 0) + contentKg) * 10) / 10 }
+  const rules = item.loadRules ?? []
+  return {
+    id: item.id,
+    name: item.name,
+    length: item.lengthCm,
+    width: item.widthCm,
+    height: item.depthCm,
+    weightKg: Math.round(((item.weightKg ?? 0) + contentKg) * 10) / 10,
+    ...(rules.includes('no_stack') ? { noStack: true } : {}),
+    ...(rules.includes('floor_only') ? { floorOnly: true } : {}),
+    ...(rules.includes('no_rotate') ? { noRotate: true } : {}),
+  }
 }
 
 /** Najviac kusov jednej položky v pláne (aby sa výpočet nezasekol pri stovkách kusov). */

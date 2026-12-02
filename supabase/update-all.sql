@@ -1,4 +1,4 @@
--- RigTrack: aktualizácia databázy – migrácie 0086 až 0212 a opravné 0071 a 0072 v jednom súbore.
+-- RigTrack: aktualizácia databázy – migrácie 0086 až 0213 a opravné 0071 a 0072 v jednom súbore.
 -- Vložte celý súbor do Supabase → SQL Editor a stlačte Run. Spustiť sa dá aj znova (napr. po ďalšej verzii).
 -- Súbor sa generuje príkazom npm run db:update – neupravujte ho ručne.
 
@@ -10724,6 +10724,16 @@ revoke execute on function public.event_console_setups_stamp() from public, anon
 drop trigger if exists event_console_setups_stamp on public.event_console_setups;
 create trigger event_console_setups_stamp before insert or update on public.event_console_setups
   for each row execute function public.event_console_setups_stamp();
+
+-- ===== 0213_case_load_rules.sql =====
+-- 0213: Pravidlá ukladania case do vozidla: nič navrch (no_stack), len na podlahu (floor_only),
+-- neotáčať (no_rotate – ostane, ako je zapísaný, napr. kolieskami k dverám). Plán nakladania ich dodrží.
+-- Oprávnenia sa nemenia (RLS cases).
+
+alter table public.cases add column if not exists load_rules text[] not null default '{}'
+  constraint cases_load_rules_check check (load_rules <@ array['no_stack', 'floor_only', 'no_rotate']::text[] and cardinality(load_rules) <= 3);
+
+grant update (load_rules) on public.cases to authenticated;
 
 -- ===== 0071_repair_all_columns.sql =====
 -- RigTrack: oprava celej databázy (vygenerované z výslednej schémy).

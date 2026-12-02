@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Field, SelectField, TextareaField } from '@/components/ui/field'
 import { DimensionsPicture } from '@/components/dimensions/DimensionsPicture'
+import { LOAD_RULE_LABELS, LOAD_RULES } from './loadRules'
 import { WHEEL_LABELS, WHEEL_PLACES } from '@/lib/dimensions'
 import { useCompany } from '@/features/companies/company-context'
 import { asOptionalNumber, type Lookup } from '@/features/equipment/model'
@@ -72,6 +73,7 @@ function CaseForm({ companyId, current, locations, labelCategories, templates, c
       depthCm: current?.depthCm ?? undefined,
       cornersIncluded: current?.cornersIncluded === true ? 'yes' : current?.cornersIncluded === false ? 'no' : '',
       wheels: current?.wheels ?? 'none',
+      loadRules: current?.loadRules ?? [],
       note: current?.note ?? '',
       owner: current?.ownerStaffId ?? ownerPreset,
       checkPriority: current?.checkPriority ?? 'normal',
@@ -331,6 +333,18 @@ function CaseForm({ companyId, current, locations, labelCategories, templates, c
                 ))}
               </SelectField>
             </div>
+            <fieldset>
+              <legend className="mb-1 text-sm font-medium">{tx('Pri nakladaní do auta')}</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {LOAD_RULES.map((rule) => (
+                  <label key={rule} className="flex cursor-pointer items-center gap-2 text-sm" title={tx(LOAD_RULE_LABELS[rule].hint)}>
+                    <input type="checkbox" className="size-4" value={rule} {...register('loadRules')} />
+                    {tx(LOAD_RULE_LABELS[rule].label)}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">{tx('Plán nakladania na evente ich dodrží.')}</p>
+            </fieldset>
           </div>
           <DimensionsPicture wheels={wheels} className="order-first mx-auto w-full max-w-72 text-foreground sm:order-none" />
         </div>

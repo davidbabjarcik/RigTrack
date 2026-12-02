@@ -119,6 +119,11 @@ test('nakladanie: case s technikou a repro mimo case', async ({ page }, info) =>
   await page.getByRole('button', { name: 'Z boku' }).click()
   await expect(page.getByRole('img', { name: /pohľad z boku/ })).toBeVisible()
   await expect(page.getByRole('meter', { name: 'Využitie nosnosti' })).toHaveAttribute('aria-valuenow', '62')
+  // Odškrtnutie v poradí = odškrtnutie v pack liste (fáza Nakladanie).
+  await expect(page.getByText('Naložené 0 z 3')).toBeVisible()
+  const ticked = page.waitForRequest((req) => req.url().includes('/event_pack_checks') && req.method() === 'POST')
+  await page.getByRole('checkbox', { name: 'Naložené: Ukážkový case' }).click()
+  expect((await ticked).postDataJSON()).toMatchObject({ event_id: EVENT_ID, case_id: CASE, equipment_id: null, phase: 'out' })
   await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Nakladanie' }) }).screenshot({ path: info.outputPath(`nakladanie-${info.project.name}.png`) })
 })
 
@@ -133,6 +138,7 @@ test('nakladanie: uložené voľby vidí aj posádka bez práva upravovať', asy
     cases: [{ id: CASE, company_id: COMPANY_ID, name: 'Ukážkový case', inventory_number: '', location_id: null, label_number: '', label_category: '', label_title: '', label_photo_path: '', photo_path: '', weight_kg: 10, width_cm: 40, length_cm: 60, depth_cm: 40, spot_id: null, spot_level: null, note: '', updated_at: '2026-11-01T00:00:00Z' }],
     event_equipment: [{ company_id: COMPANY_ID, event_id: EVENT_ID, equipment_id: '00000000-0000-4000-8000-0000000000a4', quantity: 1, case_id: CASE }],
     vehicles: [{ id: 'v1', company_id: COMPANY_ID, plate: 'UK-123AA', model: 'Ukážková dodávka', vin: '', status: 'active', driver: '', odometer_km: null, stk_until: null, ek_until: null, vignette_until: null, pzp_until: null, casco_until: null, leasing_until: null, photo_path: '', payload_kg: 1000, cargo_length_cm: 300, cargo_width_cm: 170, cargo_height_cm: 170, cargo_obstacles: [], technician_id: null, note: '' }],
+    event_pack_checks: [{ id: 'k1', equipment_id: null, case_id: CASE, phase: 'out', checked_by_name: 'Ukážkový technik', checked_at: '2026-12-02T10:00:00Z' }],
     event_loading_prefs: [{ event_id: EVENT_ID, company_id: COMPANY_ID, places: { [CASE]: 'doors' }, vehicles: {}, excluded: [] }],
   })
   await page.goto(`/events/${EVENT_ID}?tab=gear`)
@@ -140,6 +146,8 @@ test('nakladanie: uložené voľby vidí aj posádka bez práva upravovať', asy
   await expect(page.getByRole('group', { name: 'Miesto: Ukážkový case' })).toHaveCount(0)
   await expect(page.locator('fieldset').filter({ hasText: 'Poradie a vozidlá' })).toContainText('Pri dverách')
   await expect(page.getByRole('checkbox', { name: /UK-123AA/ })).toBeDisabled()
+  await expect(page.getByText('Naložené 1 z 1')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Naložené: Ukážkový case' })).toBeChecked()
 })
 
 test('po skončení eventu sa cenová ponuka neponúka', async ({ page }) => {

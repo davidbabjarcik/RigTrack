@@ -16,3 +16,15 @@ test('nový case: rozmery s obrázkom, rohmi a kolieskami', async ({ page }, inf
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   await page.getByRole('group', { name: 'Vonkajšie rozmery (cm)' }).screenshot({ path: info.outputPath(`case-rozmery-${info.project.name}.png`) })
 })
+
+test('nový case: pravidlá nakladania sa uložia', async ({ page }) => {
+  await signIn(page)
+  await fakeBackend(page)
+  await page.goto('/cases/new')
+  await page.getByLabel('Názov').fill('Ukážkový case')
+  await page.getByRole('checkbox', { name: 'Nič navrch' }).check()
+  await page.getByRole('checkbox', { name: 'Neotáčať' }).check()
+  const saved = page.waitForRequest((req) => req.url().includes('/rest/v1/cases') && req.method() === 'POST')
+  await page.getByRole('button', { name: /^Uložiť/ }).first().click()
+  expect((await saved).postDataJSON()).toMatchObject({ name: 'Ukážkový case', load_rules: ['no_stack', 'no_rotate'] })
+})

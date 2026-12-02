@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.2
+
+- **Loading rules on a case**: case editing has a new “When loading the vehicle” – **Nothing on top** (fragile,
+  sloped lid), **Floor only** (heavy, on wheels) and **Do not rotate** (stays turned as the dimensions are entered).
+  The loading plan follows them; “Edit all at once” copies them to the whole set.
+- **Ticking off in loading order**: every item in the plan has a “loaded” box and each vehicle shows “Loaded X of Y”.
+  These are the same ticks as in the pack list's Loading phase – the whole team sees them and the event crew can tick.
+- Migration `0213_case_load_rules.sql`.
+
 ### 13.1
 
 - **X32 / M32 console setup**: the input list has a new **Console setup** button – console model (X32, Compact,

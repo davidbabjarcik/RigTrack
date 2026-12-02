@@ -4,6 +4,7 @@ import { resolveLookup, resolveOwner } from '@/features/equipment/api'
 import { copyCompanyPhoto, storeCompanyPhoto } from '@/features/equipment/photo'
 import type { Lookup } from '@/features/equipment/model'
 import { getSupabase } from '@/lib/supabase/client'
+import { readLoadRules } from './loadRules'
 import { isMissingColumn } from '@/lib/supabase/errors'
 import { caseBaseName, duplicateName, type Case, type CaseCheck, type CaseFormValues, type CheckPriority } from './model'
 
@@ -37,6 +38,7 @@ type Row = {
   rack_units?: number | null
   corners_included?: boolean | null
   wheels?: WheelPlace
+  load_rules?: unknown
 }
 
 const COLUMNS = 'id, name, inventory_number, location_id, label_number, label_category, label_title, label_photo_path, photo_path, weight_kg, width_cm, length_cm, depth_cm, spot_id, spot_level, note, updated_at'
@@ -48,6 +50,9 @@ let rackColumns = ', kind, rack_units'
 // Guľové rohy a kolieska (0174).
 let dimColumns = ', corners_included, wheels'
 const missingDims = (error: { code?: string; message?: string } | null) => Boolean(dimColumns) && (isMissingColumn(error, 'corners_included') || isMissingColumn(error, 'wheels'))
+// Pravidlá ukladania (0213).
+let loadColumns = ', load_rules'
+const missingLoad = (error: { code?: string; message?: string } | null) => Boolean(loadColumns) && isMissingColumn(error, 'load_rules')
 const missingRack = (error: { code?: string; message?: string } | null) => Boolean(rackColumns) && (isMissingColumn(error, 'kind') || isMissingColumn(error, 'rack_units'))
 const hasOldNumbers = () => optionalLevel === 0
 const hasOwnerColumn = () => optionalLevel < 3
@@ -75,7 +80,7 @@ let checkItems = true
 export async function fetchCases(companyId: string): Promise<Case[]> {
   const db = getSupabase()
   const [cases, checks] = await Promise.all([
-    db.from('cases').select(COLUMNS + OPTIONAL_COLUMNS[optionalLevel] + rackColumns + dimColumns).eq('company_id', companyId).order('name'),
+    db.from('cases').select(COLUMNS + OPTIONAL_COLUMNS[optionalLevel] + rackColumns + dimColumns + loadColumns).eq('company_id', companyId).order('name'),
     db.from('case_last_checks').select('case_id, checked_at, checked_by_name, note').eq('company_id', companyId),
   ])
   if (missingRack(cases.error)) {
@@ -84,6 +89,10 @@ export async function fetchCases(companyId: string): Promise<Case[]> {
   }
   if (missingDims(cases.error)) {
     dimColumns = ''
+    return fetchCases(companyId)
+  }
+  if (missingLoad(cases.error)) {
+    loadColumns = ''
     return fetchCases(companyId)
   }
   if (fallBack(cases.error)) return fetchCases(companyId)
@@ -117,6 +126,7 @@ export async function fetchCases(companyId: string): Promise<Case[]> {
     rackUnits: row.rack_units ?? null,
     cornersIncluded: row.corners_included ?? null,
     wheels: row.wheels ?? 'none',
+    loadRules: readLoadRules(row.load_rules),
   }))
 }
 
@@ -181,6 +191,7 @@ export async function saveCase({ companyId, id, values, locations }: SaveArgs): 
     length_cm: values.lengthCm ?? null,
     depth_cm: values.depthCm ?? null,
     ...(dimColumns ? { corners_included: values.cornersIncluded === 'yes' ? true : values.cornersIncluded === 'no' ? false : null, wheels: values.wheels ?? 'none' } : {}),
+    ...(loadColumns && values.loadRules ? { load_rules: values.loadRules } : {}),
     note: values.note,
     ...(values.owner !== undefined && (values.owner !== '' || hasOwnerColumn()) ? { owner_staff_id: await resolveOwner(companyId, values.owner) } : {}),
     ...(values.checkPriority && (values.checkPriority !== 'normal' || hasPriorityColumn()) ? { check_priority: values.checkPriority } : {}),
@@ -271,6 +282,7 @@ export async function duplicateCase(companyId: string, source: Case, all: Case[]
     length_cm: source.lengthCm,
     depth_cm: source.depthCm,
     ...(dimColumns ? { corners_included: source.cornersIncluded ?? null, wheels: source.wheels ?? 'none' } : {}),
+    ...(loadColumns ? { load_rules: source.loadRules ?? [] } : {}),
     note: source.note,
     ...(hasOwnerColumn() ? { owner_staff_id: source.ownerStaffId ?? null } : {}),
     ...(hasPriorityColumn() ? { check_priority: source.checkPriority ?? 'normal' } : {}),
@@ -290,7 +302,7 @@ export async function duplicateCase(companyId: string, source: Case, all: Case[]
 }
 
 /** Čo sa pri „Upraviť všetky naraz“ prenesie na ostatné cases v sade (názov bez čísla zvlášť; nie číslo, umiestnenie, fotky). */
-const GROUP_COLUMNS = ['label_category', 'weight_kg', 'width_cm', 'length_cm', 'depth_cm', 'note', 'owner_staff_id', 'check_priority', 'kind', 'rack_units']
+const GROUP_COLUMNS = ['label_category', 'weight_kg', 'width_cm', 'length_cm', 'depth_cm', 'note', 'owner_staff_id', 'check_priority', 'kind', 'rack_units', 'load_rules']
 
 /** Prenesie spoločné údaje z jedného case na ostatné v sade (napr. 8× Beam case). */
 export async function syncCaseGroup(companyId: string, sourceId: string, ids: string[]) {

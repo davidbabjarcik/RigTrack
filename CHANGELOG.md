@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.2 – 2. 12. 2026
+
+- **Pravidlá ukladania pri case**: v úprave case pribudlo „Pri nakladaní do auta“ – **Nič navrch** (krehké, šikmé
+  veko), **Len na podlahu** (ťažký, na kolieskach) a **Neotáčať** (ostane natočený, ako sú zapísané rozmery). Plán
+  nakladania ich dodrží; pri „Upraviť všetky naraz“ sa prenesú na celú sadu.
+- **Odškrtávanie v poradí nakladania**: pri každom kuse v pláne je políčko „naložené“ a pri vozidle „Naložené X z Y“.
+  Sú to tie isté odškrtnutia ako v pack liste vo fáze Nakladanie – vidí ich celý tím a odškrtnúť môže posádka eventu.
+- Migrácia `0213_case_load_rules.sql`.
+
 ### 13.1 – 2. 12. 2026
 
 - **Zostava pultu X32 / M32**: v input liste pribudlo tlačidlo **Zostava pultu** – model pultu (X32, Compact, Producer,

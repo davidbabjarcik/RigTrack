@@ -35,6 +35,10 @@ export type Parcel = {
   first?: boolean
   place?: LoadSpot
   vehicleId?: string
+  /** Pravidlá z case (0213): nič navrch, len na podlahu, neotáčať. */
+  noStack?: boolean
+  floorOnly?: boolean
+  noRotate?: boolean
 }
 
 export type Placement = Box & {
@@ -45,6 +49,8 @@ export type Placement = Box & {
   rotated: boolean
   /** Na čom leží; null = na podlahe. */
   on: string | null
+  /** Navrch sa nesmie nič položiť. */
+  noStack?: boolean
 }
 
 export type VehicleLoad = { space: CargoSpace; placements: Placement[]; weightKg: number; volumeShare: number }
@@ -83,7 +89,8 @@ const volume = (box: { length: number; width: number; height: number }) => box.l
  * Nájde miesto pre balík vo vozidle, alebo null. Pravidlá:
  * - balík ostáva na výšku, otáčať sa smie len okolo zvislej osi;
  * - nesmie zasahovať do prekážky ani do iného balíka a musí sa zmestiť do priestoru;
- * - nad podlahou musí celý ležať na jednom balíku (nie ľahšom, než je sám) alebo na prekážke;
+ * - nad podlahou musí celý ležať na jednom balíku (nie ľahšom, než je sám a bez „nič navrch“) alebo na prekážke;
+ * - „len na podlahu“ sa neukladá na nič, „neotáčať“ ostane, ako je zapísaný;
  * - prednosť má podlaha, potom miesto bližšie ku kabíne a k ľavej stene.
  */
 function findPlace(load: VehicleLoad, parcel: Parcel): Placement | null {
@@ -101,9 +108,10 @@ function findPlace(load: VehicleLoad, parcel: Parcel): Placement | null {
 
   const orientations = [
     { length: parcel.length, width: parcel.width, rotated: false },
-    { length: parcel.width, width: parcel.length, rotated: true },
+    ...(parcel.noRotate ? [] : [{ length: parcel.width, width: parcel.length, rotated: true }]),
   ]
   for (const point of points) {
+    if (parcel.floorOnly && point.z > EPS) continue
     for (const orientation of orientations) {
       const box: Box = { ...point, length: orientation.length, width: orientation.width, height: parcel.height }
       if (box.x + box.length > space.length + EPS || box.y + box.width > space.width + EPS || box.z + box.height > space.height + EPS) continue
@@ -112,11 +120,11 @@ function findPlace(load: VehicleLoad, parcel: Parcel): Placement | null {
       let on: string | null = null
       if (box.z > EPS) {
         const obstacle = space.obstacles.find((base) => restsOn(box, base))
-        const below = placements.find((base) => restsOn(box, base) && base.weightKg + EPS >= parcel.weightKg)
+        const below = placements.find((base) => restsOn(box, base) && !base.noStack && base.weightKg + EPS >= parcel.weightKg)
         if (!obstacle && !below) continue
         on = below?.name ?? obstacle!.label
       }
-      return { ...box, id: parcel.id, name: parcel.name, weightKg: parcel.weightKg, rotated: orientation.rotated, on }
+      return { ...box, id: parcel.id, name: parcel.name, weightKg: parcel.weightKg, rotated: orientation.rotated, on, ...(parcel.noStack ? { noStack: true } : {}) }
     }
   }
   return null
