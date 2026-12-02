@@ -25,6 +25,7 @@ const vehicle = (patch: Partial<Vehicle>): Vehicle => ({
   pzpUntil: null,
   cascoUntil: null,
   leasingUntil: null,
+  deadlineChecks: {},
   ...patch,
 })
 

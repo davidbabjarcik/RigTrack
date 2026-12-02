@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 12.19 – 2. 12. 2026
+
+- **Overenie termínov vozidla**: pri STK, emisnej kontrole a PZP tlačidlo **Overiť** otvorí overenie na stkonline.sk
+  rovno s EČV vozidla, pri diaľničnej známke kontrolu na eznamka.sk (EČV sa skopíruje, stačí ho vložiť). Stránky majú
+  CAPTCHA a nemajú verejné API, preto overuje človek.
+- Po overení **Overené** potvrdí dátum platnosti a pri termíne sa malým ukáže „overené 2. 12. 2026 · meno“. Kto a kedy
+  overil, zapíše server; po ručnej zmene dátumu je termín znova neoverený. Nezadané termíny sa dajú doplniť priamo
+  po overení.
+- Migrácia `0210_vehicle_deadline_checks.sql`.
+
 ### 12.18 – 1. 12. 2026
 
 - **Viac počítadiel hodín pri každej technike** (svetlo, zvuk aj iná): v úprave techniky sa dá pomenovať hlavné

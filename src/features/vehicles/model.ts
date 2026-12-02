@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { DeadlineChecks } from './verify'
 
 export const VEHICLE_STATUSES = ['active', 'in_service', 'retired'] as const
 export type VehicleStatus = (typeof VEHICLE_STATUSES)[number]
@@ -40,6 +41,8 @@ export type Vehicle = {
   /** Stály servis auta (servisný technik z adresára). */
   technicianId: string | null
   note: string
+  /** Kto a kedy overil termín na oficiálnej stránke (0210). */
+  deadlineChecks: DeadlineChecks
 } & Record<DeadlineKey, string | null>
 
 /**

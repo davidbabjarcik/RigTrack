@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 12.19
+
+- **Verifying vehicle deadlines**: for the MOT (STK), emissions check and liability insurance the **Verify** button
+  opens the check on stkonline.sk with the vehicle's plate, for the motorway vignette the check on eznamka.sk (the plate
+  is copied, just paste it). The sites have a CAPTCHA and no public API, so a person verifies.
+- After checking, **Verified** confirms the expiry date and the deadline shows a small “verified 2. 12. 2026 · name”.
+  Who and when is recorded by the server; after a manual date change the deadline is unverified again. Missing deadlines
+  can be filled in right after verifying.
+- Migration `0210_vehicle_deadline_checks.sql`.
+
 ### 12.18
 
 - **More hour counters for any equipment** (lights, audio and others): when editing equipment you can name the main

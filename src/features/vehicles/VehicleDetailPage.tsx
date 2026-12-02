@@ -22,7 +22,7 @@ import { technicianLabel } from '@/features/technicians/model'
 import { TechnicianCard } from '@/features/technicians/TechnicianCard'
 import { TechnicianSelect } from '@/features/technicians/TechnicianSelect'
 import { addVehicleRecord, deleteVehicle, deleteVehicleRecord, fetchVehicleRecords, vehicleKeys } from './api'
-import { DeadlineLine } from './DeadlineBadge'
+import { VehicleDeadlines } from './VehicleDeadlines'
 import {
   fuelConsumption,
   RECORD_KIND_LABELS,
@@ -30,7 +30,6 @@ import {
   recordSchema,
   totalCost,
   VEHICLE_STATUS_LABELS,
-  vehicleDeadlines,
   type RecordFormValues,
 } from './model'
 import { useVehicles } from './useVehicles'
@@ -167,7 +166,6 @@ export function VehicleDetailPage() {
     )
   }
 
-  const deadlines = vehicleDeadlines(vehicle, todayIso())
   const consumption = fuelConsumption(records.data ?? [])
   const facts: [string, string][] = [
     ['Stav', VEHICLE_STATUS_LABELS[vehicle.status]],
@@ -242,17 +240,7 @@ export function VehicleDetailPage() {
       )}
 
       <CollapsibleSection id="vehicle.deadlines" title={tx('Termíny')}>
-        {deadlines.length === 0 ? (
-          <p className="rounded-xl border border-dashed bg-surface p-4 text-sm text-muted-foreground">{tx('Žiadne termíny nie sú zadané. Doplníte ich v úprave vozidla.')}</p>
-        ) : (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-surface">
-            {deadlines.map((deadline) => (
-              <li key={deadline.key} className="px-4 py-3">
-                <DeadlineLine deadline={deadline} className="font-medium" />
-              </li>
-            ))}
-          </ul>
-        )}
+        <VehicleDeadlines companyId={companyId} vehicle={vehicle} canEdit={can(company, 'vehicles.edit')} />
       </CollapsibleSection>
 
       <dl className="mb-6 divide-y overflow-hidden rounded-xl border bg-surface">

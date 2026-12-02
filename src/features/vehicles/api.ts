@@ -1,4 +1,6 @@
 import { getSupabase } from '@/lib/supabase/client'
+import { isMissingColumn } from '@/lib/supabase/errors'
+import { readChecks, type CheckKey } from './verify'
 import type { CargoObstacle, RecordFormValues, RecordKind, Vehicle, VehicleFormValues, VehicleRecord, VehicleStatus } from './model'
 
 export const vehicleKeys = {
@@ -32,6 +34,7 @@ type Row = {
   cargo_obstacles: unknown
   technician_id: string | null
   note: string
+  deadline_checks?: unknown
 }
 
 /** Prekážky sú v databáze voľný JSON; čokoľvek, čo nemá tvar kvádra, sa zahodí. */
@@ -51,9 +54,12 @@ function readObstacles(value: unknown): CargoObstacle[] {
 }
 
 export async function fetchVehicles(companyId: string): Promise<Vehicle[]> {
-  const { data, error } = await getSupabase().from('vehicles').select(COLUMNS).eq('company_id', companyId).order('plate')
+  const load = (columns: string) => getSupabase().from('vehicles').select(columns).eq('company_id', companyId).order('plate')
+  let { data, error } = await load(`${COLUMNS}, deadline_checks`)
+  // Bez migrácie 0210 overenia termínov nie sú.
+  if (isMissingColumn(error, 'deadline_checks')) ({ data, error } = await load(COLUMNS))
   if (error) throw error
-  return (data as Row[]).map((row) => ({
+  return (data as unknown as Row[]).map((row) => ({
     id: row.id,
     plate: row.plate,
     model: row.model,
@@ -75,6 +81,7 @@ export async function fetchVehicles(companyId: string): Promise<Vehicle[]> {
     cargoObstacles: readObstacles(row.cargo_obstacles),
     technicianId: row.technician_id,
     note: row.note,
+    deadlineChecks: readChecks(row.deadline_checks),
   }))
 }
 
@@ -106,6 +113,12 @@ export async function saveVehicle(companyId: string, id: string | null, values: 
     : await table.insert({ ...fields, company_id: companyId }).select('id').single()
   if (error) throw error
   return (data as { id: string }).id
+}
+
+/** Po overení na oficiálnej stránke: uloží dátum platnosti; kto a kedy overil, zapíše server (0210). */
+export async function verifyVehicleDeadline(vehicleId: string, key: CheckKey, until: string) {
+  const { error } = await getSupabase().rpc('verify_vehicle_deadline', { _vehicle_id: vehicleId, _key: key, _until: until })
+  if (error) throw error
 }
 
 export async function setVehiclePhoto(companyId: string, id: string, path: string) {

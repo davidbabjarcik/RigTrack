@@ -22,7 +22,7 @@ const task = (patch: Partial<Task>): Task => ({
 })
 const vehicle = (patch: Partial<Vehicle>): Vehicle => ({
   id: 'v1', plate: 'SP123AB', model: '', vin: '', status: 'active', driver: '', odometerKm: null, photoPath: '', payloadKg: null, cargoLengthCm: null, cargoWidthCm: null, cargoHeightCm: null, cargoObstacles: [], technicianId: null, note: '',
-  stkUntil: null, ekUntil: null, vignetteUntil: null, pzpUntil: null, cascoUntil: null, leasingUntil: null, ...patch,
+  stkUntil: null, ekUntil: null, vignetteUntil: null, pzpUntil: null, cascoUntil: null, leasingUntil: null, deadlineChecks: {}, ...patch,
 })
 const none: NotificationSources = { equipment: [], loans: [], tasks: [], vehicles: [], invitations: [] }
 const notify = (patch: Partial<NotificationSources>) =>
