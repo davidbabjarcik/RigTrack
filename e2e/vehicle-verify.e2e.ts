@@ -34,6 +34,41 @@ test('termíny vozidla: overené, Overiť a potvrdenie', async ({ page }, info) 
   expect((await request).postDataJSON()).toEqual({ _vehicle_id: ID, _key: 'vignette', _until: '2027-01-31' })
 })
 
+test('termíny vozidla: Overiť bez Overené svieti na červeno, kým sa nepotvrdí', async ({ page, context }, info) => {
+  await signIn(page)
+  await context.route(/stkonline\.sk|eznamka\.sk/, (route) => route.fulfill({ body: 'ok' }))
+  await fakeBackend(page, { vehicles: [vehicle], 'rpc:verify_vehicle_deadline': [{}] })
+  await page.goto(`/vehicles/${ID}`)
+  // EK má overený iný dátum, takže kliknutie na Overiť ostane nedokončené.
+  const ek = page.getByRole('listitem').filter({ hasText: /^Emisná kontrola/ })
+  const warning = ek.getByRole('alert')
+  await expect(warning).toHaveCount(0)
+  const popup = context.waitForEvent('page')
+  await ek.getByRole('link', { name: 'Overiť' }).click()
+  await (await popup).close()
+  await expect(warning).toContainText('Overenie nie je dokončené')
+  // Upozornenie vydrží aj po obnovení stránky.
+  await page.reload()
+  await expect(warning).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^STK/ }).getByRole('alert')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath(`vozidlo-neoverene-${info.project.name}.png`), fullPage: true })
+  // Aj na prehľade.
+  await page.goto('/')
+  const home = page.getByRole('alert').filter({ hasText: 'Nedokončené overenie termínov' })
+  await expect(home).toContainText('UK-123AA · Emisná kontrola')
+  await home.getByRole('link').click()
+  await expect(page).toHaveURL(new RegExp(`/vehicles/${ID}$`))
+
+  await ek.getByRole('button', { name: 'Overené' }).click()
+  await page.getByRole('button', { name: 'Potvrdiť' }).click()
+  await expect(warning).toHaveCount(0)
+  await page.reload()
+  await expect(ek.getByText('neoverené')).toBeVisible()
+  await expect(warning).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.getByText('Nedokončené overenie termínov')).toHaveCount(0)
+})
+
 test('termíny vozidla: bez práva upravovať len Overiť', async ({ page }) => {
   await signIn(page)
   const viewer = { role: 'technik', company: { id: COMPANY_ID, name: 'Ukážková firma' }, profile: { email: 'tester@example.com', full_name: 'Tester' }, user_id: USER_ID, company_id: COMPANY_ID }

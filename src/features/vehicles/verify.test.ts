@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkOf, cleanPlate, readChecks, verifyUrl } from './verify'
+import { checkOf, cleanPlate, isPending, readChecks, readPending, verifyUrl, writePending } from './verify'
 
 describe('overenie termínov vozidla', () => {
   it('EČV bez medzier a pomlčiek, veľkými písmenami', () => {
@@ -33,5 +33,24 @@ describe('overenie termínov vozidla', () => {
     expect(checkOf(checks, 'stkUntil', '2027-04-01')).toBeNull()
     expect(checkOf(checks, 'cascoUntil', '2027-03-01')).toBeNull()
     expect(checkOf(checks, 'ekUntil', '2027-03-01')).toBeNull()
+  })
+})
+
+describe('nedokončené overenie', () => {
+  it('svieti, kým niekto nepotvrdí dátum v deň kliknutia alebo neskôr', () => {
+    const check = { until: '2027-03-01', on: '2026-12-02', byName: 'A' }
+    expect(isPending(undefined, null)).toBe(false)
+    expect(isPending('2026-12-02', null)).toBe(true)
+    expect(isPending('2026-12-03', check)).toBe(true)
+    expect(isPending('2026-12-02', check)).toBe(false)
+  })
+
+  it('pamätá si len platné dni', () => {
+    localStorage.setItem('rigtrack.verifyPending.v1', JSON.stringify({ stk: '2026-12-02', ek: 'x', casco: '2026-12-02' }))
+    expect(readPending('v1')).toEqual({ stk: '2026-12-02' })
+    writePending('v1', {})
+    expect(localStorage.getItem('rigtrack.verifyPending.v1')).toBeNull()
+    localStorage.setItem('rigtrack.verifyPending.v2', '{zle')
+    expect(readPending('v2')).toEqual({})
   })
 })

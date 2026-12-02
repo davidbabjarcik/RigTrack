@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-12.19-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-12.19.1-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **12.19.1** | Nedokončené overenie termínu vozidla svieti na červeno |
 | **12.19** | Overenie STK, EK, PZP a diaľničnej známky s menom a dátumom |
 | **12.18** | Viac počítadiel hodín pri technike (beh hlavy, výbojka…) |
 | **12.17** | Káble z rackov v pack liste akcie |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **12.13** | Prístroje v racku nakreslené spredu aj zozadu |
 | **12.12** | Knižnica prístrojov v editore racku – kategórie, výrobca, môj materiál a databáza |
 | **12.11** | Súhrn racku – prístroje, U, hmotnosť a prúd pri 230 V |
-| **12.10.3** | Cases a racky na jednej stránke |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

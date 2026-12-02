@@ -48,3 +48,38 @@ export function checkOf(checks: DeadlineChecks, key: DeadlineKey, date: string |
   const check = checks[target.check]
   return check && check.until === date ? check : null
 }
+
+/** Rozpracované overenia (kliknuté Overiť, nepotvrdené Overené) – len v tomto prehliadači. */
+export type PendingChecks = Partial<Record<CheckKey, string>>
+
+const pendingKey = (vehicleId: string) => `rigtrack.verifyPending.${vehicleId}`
+
+export function readPending(vehicleId: string): PendingChecks {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(pendingKey(vehicleId)) ?? '{}')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+    const result: PendingChecks = {}
+    for (const key of ['stk', 'ek', 'pzp', 'vignette'] as const) {
+      const day = (value as Record<string, unknown>)[key]
+      if (typeof day === 'string' && DATE.test(day)) result[key] = day
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
+
+export function writePending(vehicleId: string, pending: PendingChecks) {
+  try {
+    if (Object.keys(pending).length === 0) localStorage.removeItem(pendingKey(vehicleId))
+    else localStorage.setItem(pendingKey(vehicleId), JSON.stringify(pending))
+  } catch {
+    // Bez úložiska sa upozornenie len neukáže.
+  }
+}
+
+/** Overenie ostalo nedokončené: od kliknutia na Overiť nikto nepotvrdil aktuálny dátum. */
+export function isPending(openedOn: string | undefined, check: DeadlineCheck | null) {
+  if (!openedOn) return false
+  return !check || check.on < openedOn
+}

@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 12.19.1
+
+- **Unfinished verification shows in red**: whoever clicks **Verify** on a vehicle deadline but does not confirm it with
+  **Verified** sees a red “Verification is not finished” warning at that deadline. It stays after a page reload and
+  disappears only once the date is confirmed. The same warning with a list of such deadlines is on the Overview too.
+
 ### 12.19
 
 - **Verifying vehicle deadlines**: for the MOT (STK), emissions check and liability insurance the **Verify** button

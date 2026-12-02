@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 12.19.1 – 2. 12. 2026
+
+- **Nedokončené overenie svieti na červeno**: kto pri termíne vozidla klikne na **Overiť**, ale nepotvrdí ho tlačidlom
+  **Overené**, uvidí pri termíne červené upozornenie „Overenie nie je dokončené“. Vydrží aj po obnovení stránky a zmizne
+  až po potvrdení dátumu. Rovnaké upozornenie so zoznamom takých termínov je aj na Prehľade.
+
 ### 12.19 – 2. 12. 2026
 
 - **Overenie termínov vozidla**: pri STK, emisnej kontrole a PZP tlačidlo **Overiť** otvorí overenie na stkonline.sk

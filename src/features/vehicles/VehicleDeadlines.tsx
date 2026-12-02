@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, ExternalLink } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
@@ -9,7 +9,7 @@ import { errorDetail } from '@/lib/supabase/errors'
 import { vehicleKeys, verifyVehicleDeadline } from './api'
 import { DeadlineLine } from './DeadlineBadge'
 import { DEADLINES, vehicleDeadlines, type DeadlineKey, type Vehicle } from './model'
-import { checkOf, cleanPlate, VERIFIABLE, verifyUrl } from './verify'
+import { checkOf, cleanPlate, isPending, readPending, VERIFIABLE, verifyUrl, writePending, type CheckKey, type PendingChecks } from './verify'
 
 /**
  * Termíny vozidla. Pri STK, EK, PZP a diaľničnej známke: Overiť otvorí oficiálnu stránku (CAPTCHA vyrieši človek),
@@ -21,10 +21,22 @@ export function VehicleDeadlines({ companyId, vehicle, canEdit }: { companyId: s
   const [editing, setEditing] = useState<DeadlineKey | null>(null)
   const [date, setDate] = useState('')
   const [copied, setCopied] = useState(false)
+  // Kliknuté Overiť bez potvrdenia – kým sa nepotvrdí, svieti červené upozornenie (len pre toho, kto môže potvrdiť).
+  const [pending, setPending] = useState<PendingChecks>(() => (canEdit ? readPending(vehicle.id) : {}))
+  const updatePending = (key: CheckKey, day: string | null) => {
+    setPending((current) => {
+      const next = { ...current }
+      if (day) next[key] = day
+      else delete next[key]
+      writePending(vehicle.id, next)
+      return next
+    })
+  }
   const verify = useMutation({
     mutationFn: (key: DeadlineKey) => verifyVehicleDeadline(vehicle.id, VERIFIABLE[key]!.check, date),
-    onSuccess: async () => {
+    onSuccess: async (_data, key) => {
       setEditing(null)
+      updatePending(VERIFIABLE[key]!.check, null)
       await queryClient.invalidateQueries({ queryKey: vehicleKeys.list(companyId) })
     },
   })
@@ -44,6 +56,7 @@ export function VehicleDeadlines({ companyId, vehicle, canEdit }: { companyId: s
         const target = VERIFIABLE[row.key]
         const check = checkOf(vehicle.deadlineChecks, row.key, vehicle[row.key])
         const open = editing === row.key
+        const unfinished = canEdit && !!target && isPending(pending[target.check], check)
         return (
           <li key={row.key} className="px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -76,6 +89,7 @@ export function VehicleDeadlines({ companyId, vehicle, canEdit }: { companyId: s
                     rel="noopener noreferrer"
                     className="inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-sm hover:bg-muted"
                     onClick={() => {
+                      if (canEdit) updatePending(target.check, today)
                       // eznamka.sk sa nedá otvoriť s EČV – skopíruje sa, stačí ho tam vložiť.
                       if (target.site !== 'vignette') return
                       void navigator.clipboard?.writeText(cleanPlate(vehicle.plate)).then(() => setCopied(true), () => setCopied(false))
@@ -101,6 +115,12 @@ export function VehicleDeadlines({ companyId, vehicle, canEdit }: { companyId: s
                 </div>
               )}
             </div>
+            {unfinished && !open && (
+              <p role="alert" className="mt-2 flex items-start gap-1.5 rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-sm font-medium text-destructive">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {tx('Overenie nie je dokončené – overte termín poriadne a potvrďte ho tlačidlom Overené.')}
+              </p>
+            )}
             {target?.site === 'vignette' && copied && !open && <p className="mt-1 text-xs text-muted-foreground">{tf('EČV {0} je skopírované – vložte ho na stránke eznamka.sk.', cleanPlate(vehicle.plate))}</p>}
             {open && (
               <form

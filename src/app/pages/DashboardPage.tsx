@@ -9,6 +9,7 @@ import { LoanAlerts } from '@/features/loans/LoanAlerts'
 import { MyAttendance } from '@/features/attendance/MyAttendance'
 import { SideWidgets } from '@/features/dashboard/SideWidgets'
 import { GlobalSearch } from '@/features/search/GlobalSearch'
+import { PendingVerifyAlert } from '@/features/vehicles/PendingVerifyAlert'
 import { VehicleDeadlineAlerts } from '@/features/vehicles/VehicleDeadlineAlerts'
 import { visibleNavItems } from '@/lib/navigation'
 import { tx, useLang, useT } from '@/lib/i18n'
@@ -61,6 +62,7 @@ export function DashboardPage() {
               {isAdminRole(active.role) && <MigrationBanner />}
               <MyAttendance companyId={active.companyId} />
               <LoanAlerts companyId={active.companyId} />
+              <PendingVerifyAlert companyId={active.companyId} />
               <VehicleDeadlineAlerts companyId={active.companyId} />
               <RestockList companyId={active.companyId} />
             </>
