@@ -159,7 +159,7 @@ export function IoTools({ companyId, event, lines, outputs, equipment, canEdit, 
             )}
           </>
         )}
-        {lines.length > 0 && <X32SceneTool eventName={event.name} lines={lines} outputs={outputs} />}
+        {lines.length > 0 && <X32SceneTool companyId={companyId} eventId={event.id} eventName={event.name} lines={lines} outputs={outputs} canEdit={canEdit} />}
         <input ref={csvInput} type="file" accept=".csv,text/csv,.txt" className="sr-only" tabIndex={-1} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void readCsv(file) }} />
         <input ref={riderInput} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void readRider(file) }} />
       </div>

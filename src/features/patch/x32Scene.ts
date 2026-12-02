@@ -1,5 +1,6 @@
 import type { ChannelColor, PatchLine } from './model'
 import type { OutputLine } from './outputs'
+import { inputRouting, outputRouting, type ConsoleSetup } from './x32Routing'
 
 // Scéna Behringer X32 / M32 (.scn): textový súbor, riadok = OSC adresa a hodnoty, napr.
 //   #4.0# "Nazov" "" %000000000 1
@@ -8,6 +9,7 @@ import type { OutputLine } from './outputs'
 //   /headamp/032 +23.0 ON              (zisk, phantom; 000–031 lokálne vstupy, 032–079 AES50 A, 080–127 AES50 B)
 //   /bus/01/config "Wedge 1" 1 CY
 // RigTrack nevyrába scénu od nuly – upraví scénu stiahnutú z pultu, ostatné nastavenia nechá tak.
+// So zostavou pultu (x32Routing) nastaví aj routing vstupov, zdroje kanálov a výstupy.
 
 export const X32_COLORS: Record<ChannelColor, string> = { red: 'RD', green: 'GN', yellow: 'YE', blue: 'BL', magenta: 'MG', cyan: 'CY', white: 'WH' }
 const COLOR_TOKENS = new Set(['OFF', 'RD', 'GN', 'YE', 'BL', 'MG', 'CY', 'WH', 'OFFi', 'RDi', 'GNi', 'YEi', 'BLi', 'MGi', 'CYi', 'WHi'])
@@ -56,9 +58,15 @@ const pad = (value: number, size: number) => String(value).padStart(size, '0')
 
 /**
  * Do scény z pultu zapíše input list (mená a farby kanálov 1–32, phantom podľa routingu)
- * a mená busov z output listu („Mix 3“ → bus 3). Vráti nový text, zoznam zmien a varovania.
+ * a mená busov z output listu („Mix 3“ → bus 3). So zostavou pultu aj routing vstupov a výstupov.
+ * Vráti nový text, zoznam zmien a varovania.
  */
-export function applyToScene(scene: string, lines: Pick<PatchLine, 'channel' | 'name' | 'color' | 'phantom'>[], outputs: Pick<OutputLine, 'name' | 'mix'>[]): SceneResult {
+export function applyToScene(
+  scene: string,
+  lines: (Pick<PatchLine, 'channel' | 'name' | 'color' | 'phantom'> & Partial<Pick<PatchLine, 'stagebox' | 'stageboxInput'>>)[],
+  outputs: (Pick<OutputLine, 'name' | 'mix'> & Partial<Pick<OutputLine, 'id' | 'stereo'>>)[],
+  setup?: ConsoleSetup,
+): SceneResult {
   const eol = scene.includes('\r\n') ? '\r\n' : '\n'
   const rows = scene.split(/\r?\n/)
   if (!/^#\d+\.\d+#/.test(rows[0] ?? '')) throw new Error('not-a-scene')
@@ -69,13 +77,29 @@ export function applyToScene(scene: string, lines: Pick<PatchLine, 'channel' | '
     const address = row.split(' ', 1)[0]
     if (address.startsWith('/')) indexOf.set(address, index)
   })
-  const routingRow = indexOf.get('/config/routing/IN')
-  const routingIn = routingRow === undefined ? [] : tokens(rows[routingRow]).slice(1)
   const replace = (index: number, next: string) => {
     if (rows[index] === next) return
     changes.push({ before: rows[index], after: next })
     rows[index] = next
   }
+  /** Zmení tokeny riadku (index tokenu → hodnota, 0 = adresa); bez riadku varovanie. */
+  const setTokens = (address: string, values: Map<number, string>) => {
+    if (values.size === 0) return
+    const index = indexOf.get(address)
+    if (index === undefined) return void warnings.push(`V scéne chýba riadok ${address}`)
+    const parts = tokens(rows[index])
+    for (const [at, value] of values) if (at < parts.length) parts[at] = value
+    replace(index, parts.join(' '))
+  }
+  const shift = (values: Map<number, string>) => new Map([...values].map(([at, value]) => [at + 1, value]))
+
+  const routed = setup ? inputRouting(lines, setup) : null
+  if (routed) {
+    warnings.push(...routed.warnings)
+    setTokens('/config/routing/IN', new Map(routed.blocks.flatMap((block, at) => (block ? [[at + 1, block] as [number, string]] : []))))
+  }
+  const routingRow = indexOf.get('/config/routing/IN')
+  const routingIn = routingRow === undefined ? [] : tokens(rows[routingRow]).slice(1)
 
   const over = lines.filter((line) => line.channel > 32).map((line) => line.channel)
   if (over.length > 0) warnings.push(`Kanály nad 32 sa do scény nezapíšu (${over.join(', ')})`)
@@ -87,7 +111,8 @@ export function applyToScene(scene: string, lines: Pick<PatchLine, 'channel' | '
       warnings.push(`V scéne chýba riadok ${address}`)
       continue
     }
-    const [, , icon = '1', color = 'OFF', source = '0', ...rest] = tokens(rows[index])
+    const [, , icon = '1', color = 'OFF', was = '0', ...rest] = tokens(rows[index])
+    const source = String(routed?.sources.get(line.channel) ?? was)
     const nextColor = line.color ? X32_COLORS[line.color] + (color.endsWith('i') ? 'i' : '') : COLOR_TOKENS.has(color) ? color : 'OFF'
     replace(index, [address, `"${x32Name(line.name)}"`, icon, nextColor, source, ...rest].join(' '))
     const headamp = headampFor(Number(source), routingIn)
@@ -113,6 +138,15 @@ export function applyToScene(scene: string, lines: Pick<PatchLine, 'channel' | '
     if (index === undefined) continue
     const [, , icon = '1', color = 'OFF', ...rest] = tokens(rows[index])
     replace(index, [address, `"${x32Name(output.name)}"`, icon, color, ...rest].join(' '))
+  }
+  if (setup) {
+    const out = outputRouting(outputs, setup)
+    warnings.push(...out.warnings)
+    setTokens('/config/routing/AES50A', shift(out.aes50a))
+    setTokens('/config/routing/AES50B', shift(out.aes50b))
+    setTokens('/config/routing/OUT', shift(out.local))
+    for (const [n, source] of out.main) setTokens(`/outputs/main/${pad(n, 2)}`, new Map([[1, String(source)]]))
+    for (const [n, source] of out.p16) setTokens(`/outputs/p16/${pad(n, 2)}`, new Map([[1, String(source)]]))
   }
   return { text: rows.join(eol), changes, warnings }
 }

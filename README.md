@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.0-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.1-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.1** | Zostava pultu X32 / M32: stageboxy, routing vstupov a výstupov do scény |
 | **13.0** | Poradie nakladania pre tím: pri dverách / pri kabíne, pevné vozidlo, pohľad z boku |
 | **12.19.1** | Nedokončené overenie termínu vozidla svieti na červeno |
 | **12.19** | Overenie STK, EK, PZP a diaľničnej známky s menom a dátumom |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **12.15** | Automatické zapojenie káblov v racku |
 | **12.14** | Prepojenia a káble medzi prístrojmi v racku |
 | **12.13** | Prístroje v racku nakreslené spredu aj zozadu |
-| **12.12** | Knižnica prístrojov v editore racku – kategórie, výrobca, môj materiál a databáza |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

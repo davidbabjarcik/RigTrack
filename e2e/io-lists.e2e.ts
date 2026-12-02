@@ -52,6 +52,58 @@ test('scéna X32 / M32: mená, farby a phantom do scény z pultu', async ({ page
   await page.screenshot({ path: info.outputPath(`x32-scena-${info.project.name}.png`), fullPage: true })
 })
 
+test('scéna X32 / M32: zostava pultu – stagebox na AES50 A, routing vstupov a výstupov', async ({ page }, info) => {
+  await signIn(page)
+  await fakeBackend(page, {
+    events: [event],
+    equipment: [mic],
+    event_patch: [{ ...patch('p1', 1, 'Spev'), stagebox_input: 9, phantom: true }],
+    event_outputs: [output, { ...output, id: 'o2', number: 2, name: 'PA', kind: 'pa', mix: 'Main', stereo: true }],
+  })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+  await page.getByRole('button', { name: 'Zostava pultu' }).click()
+  const region = page.getByRole('region', { name: 'Zostava pultu' })
+  await region.getByLabel('Pult').selectOption('x32compact')
+  await region.getByLabel('AES50 A – typ').selectOption('s16')
+  const saved = page.waitForRequest((req) => req.url().includes('/event_console_setups') && req.method() === 'POST')
+  await region.getByLabel('AES50 A – meno v input liste').fill('SB1')
+  await region.getByLabel('Zásuvka: Wedge spev').selectOption('A:1')
+  await region.getByLabel('Zásuvka: PA').selectOption('L:7')
+  await expect(region.getByLabel('Výsledný routing')).toContainText('A9-16')
+  await expect(region.getByLabel('Výsledný routing')).toContainText('AES50 A: blok 1 = OUT9-16')
+  expect((await saved).postDataJSON()).toMatchObject({ event_id: EVENT_ID, company_id: COMPANY_ID, setup: { model: 'x32compact' } })
+  // Stereo PA na zásuvku 8 by pretieklo za 8 výstupov Compactu.
+  await region.getByLabel('Zásuvka: PA').selectOption('L:8')
+  await expect(region.getByText('Zásuvka mimo rozsahu pultu alebo stageboxu: PA')).toBeVisible()
+  await region.getByLabel('Zásuvka: PA').selectOption('L:7')
+  await region.screenshot({ path: info.outputPath(`x32-zostava-${info.project.name}.png`) })
+
+  const scene = [
+    '#4.0# "Ukazka" "" %000000000 1',
+    '/config/routing/IN AN1-8 AN9-16 AN17-24 AN25-32 AUX1-4',
+    '/config/routing/AES50A OUT1-8 OUT9-16 OUT1-8 OUT9-16 P161-8 P169-16',
+    '/config/routing/OUT OUT1-4 OUT5-8 OUT9-12 OUT13-16',
+    '/ch/01/config "" 1 OFF 1',
+    '/bus/01/config "" 1 CY',
+    '/headamp/000 +30.0 OFF',
+    '/headamp/032 +30.0 OFF',
+    '/outputs/main/07 4 POST OFF',
+    '/outputs/main/08 4 POST OFF',
+    '/outputs/main/09 12 POST OFF',
+    '',
+  ].join('\n')
+  await page.locator('input[type=file][accept=".scn"]').setInputFiles({ name: 'zaklad.scn', mimeType: 'application/octet-stream', buffer: Buffer.from(scene) })
+  const panel = page.getByRole('dialog', { name: 'Scéna X32 / M32' })
+  // Vstup 9 stageboxu na AES50 A → blok A9-16 na mieste kanála 1; headamp stageboxu (040) v tejto scéne nie je.
+  await expect(panel.getByText('/config/routing/IN A9-16 AN9-16 AN17-24 AN25-32 AUX1-4')).toBeVisible()
+  await expect(panel.getByText('/ch/01/config "Spev" 1 OFF 1')).toBeVisible()
+  await expect(panel.getByText('/headamp/000 +30.0 ON')).toHaveCount(0)
+  await expect(panel.getByText('/config/routing/AES50A OUT9-16 OUT9-16 OUT1-8 OUT9-16 P161-8 P169-16')).toBeVisible()
+  await expect(panel.getByText('/outputs/main/07 1 POST OFF')).toBeVisible()
+  await expect(panel.getByText('/outputs/main/08 2 POST OFF')).toBeVisible()
+  await expect(panel.getByText('/outputs/main/09 4 POST OFF')).toBeVisible()
+})
+
 test('zdieľanie input listu: zoznam odkazov a stránka pre príjemcu so zmenami', async ({ page }, info) => {
   await signIn(page)
   const share = { id: 's1', company_id: COMPANY_ID, doc_type: 'iolist', doc_id: EVENT_ID, recipient: 'FOH technik klubu', token: 'a'.repeat(64), expires_on: null, revoked_at: null, created_at: '2026-11-20T10:00:00Z', view_count: 2, last_viewed_at: '2026-11-21T18:30:00Z', last_viewed_version: 1, doc_share_views: [{ version: 1, viewed_at: '2026-11-21T18:30:00Z' }] }

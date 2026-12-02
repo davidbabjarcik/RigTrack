@@ -5,6 +5,20 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.1 – 2. 12. 2026
+
+- **Zostava pultu X32 / M32**: v input liste pribudlo tlačidlo **Zostava pultu** – model pultu (X32, Compact, Producer,
+  Rack, Core, M32 Live, M32R, M32C), stageboxy na AES50 A a B (S16, SD16, DL16, S32, DL32) s menom ako v stĺpci
+  Stagebox a osobné mixy P16. Zostava sa ukladá k eventu pre celý tím.
+- **Routing vstupov**: zo stageboxu a čísla vstupu v input liste sa vypočíta routing vstupov pultu (4 bloky po 8) aj
+  zdroj každého kanála; phantom ide na predzosilňovač stageboxu, kde mikrofón naozaj je.
+- **Zásuvky výstupov**: každý výstup z output listu sa dá dať na výstup pultu alebo stageboxu (stereo na dve).
+  Scéna dostane zdroje výstupov (Mix, Main, Matrix) a routing AES50 – stagebox využije voľný blok výstupov pultu
+  alebo slotov P16 (tie sa nechajú, ak sú zapojené osobné mixy).
+- Pred stiahnutím scény je vidno výsledný routing, zmenené riadky a varovania (obsadená zásuvka, vstup mimo rozsahu,
+  neznámy mix). Formát overený na scénach z pultov X32 aj M32.
+- Migrácia `0212_event_console_setups.sql`.
+
 ### 13.0 – 2. 12. 2026
 
 - **Poradie nakladania pre celý tím**: pri každom case a technike na evente sa dá zvoliť **Pri dverách** (naloží sa

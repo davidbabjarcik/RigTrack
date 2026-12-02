@@ -5,6 +5,20 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.1
+
+- **X32 / M32 console setup**: the input list has a new **Console setup** button – console model (X32, Compact,
+  Producer, Rack, Core, M32 Live, M32R, M32C), stage boxes on AES50 A and B (S16, SD16, DL16, S32, DL32) named as in
+  the Stagebox column, and P16 personal mixers. The setup is saved with the event for the whole team.
+- **Input routing**: from the stage box and input number in the input list the console input routing (4 blocks of 8)
+  and the source of each channel are worked out; phantom goes to the preamp of the stage box the mic is really on.
+- **Output sockets**: every output from the output list can be put on a console or stage box output (stereo on two).
+  The scene gets the output sources (Mix, Main, Matrix) and the AES50 routing – a stage box uses a free block of
+  console outputs or P16 slots (those are left alone when personal mixers are connected).
+- Before downloading the scene you see the resulting routing, the changed lines and warnings (socket used twice, input
+  out of range, unknown mix). The format is checked against scenes from X32 and M32 consoles.
+- Migration `0212_event_console_setups.sql`.
+
 ### 13.0
 
 - **Loading order for the whole team**: every case and piece of gear on an event can be set to **By the doors** (loaded
