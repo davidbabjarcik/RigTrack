@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Cable, SlidersHorizontal } from 'lucide-react'
+import { Cable, Printer, SlidersHorizontal } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { tf, tx } from '@/lib/i18n'
@@ -90,6 +91,12 @@ export function X32SceneTool({ companyId, eventId, eventName, lines, outputs, ca
       {open && (
         <div className="basis-full rounded-xl border bg-muted/30 p-3" role="region" aria-label={tx('Zostava pultu')}>
           <X32SetupPanel setup={setup ?? DEFAULT_SETUP} lines={lines} outputs={outputs} canEdit={canEdit} onChange={change} />
+          {setup && (
+            <Link to={`/events/${eventId}/patch`} className="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline">
+              <Printer className="size-4" aria-hidden />
+              {tx('Nákres zapojenia a patch sheet pultu – tlač / PDF')}
+            </Link>
+          )}
           {save.isError && (
             <p role="alert" className="mt-2 text-sm text-destructive">
               {tx('Zostavu sa nepodarilo uložiť.')} {errorDetail(save.error)}

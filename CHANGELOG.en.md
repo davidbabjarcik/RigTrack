@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.6
+
+- **Console wiring drawing and patch sheet**: once an X32 / M32 console setup is saved, the input list printout
+  (also PDF) has a new **Console and stagebox wiring** part – a drawing of the console and stageboxes on AES50 A/B
+  (Cat5e STP), P16 personal mixers on Ultranet, and how many inputs and outputs each device uses.
+- Below it a **patch sheet** for the console and every stagebox: which input is which channel (with 48V) and what
+  leaves each output – a stereo output as L and R. “Console setup” links straight to the printout.
+
 ### 13.5
 
 - **Faster first load**: opening the app downloads about 16 % less (from 378 to 319 kB). The part of React needed only

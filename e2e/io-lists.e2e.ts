@@ -131,3 +131,27 @@ test('zdieľanie input listu: zoznam odkazov a stránka pre príjemcu so zmenami
   await expect(page.getByRole('row', { name: /Wedge spev/ })).toHaveClass(/bg-amber-100/)
   await page.screenshot({ path: info.outputPath(`zdielany-input-list-${info.project.name}.png`), fullPage: true })
 })
+
+test('tlač input listu: nákres zapojenia pultu a patch sheet stageboxu', async ({ page }, info) => {
+  await signIn(page)
+  await fakeBackend(page, {
+    events: [event],
+    equipment: [mic],
+    event_patch: [{ ...patch('p1', 1, 'Spev'), stagebox_input: 9, phantom: true }, { ...patch('p2', 2, 'Gitara'), stagebox: '', stagebox_input: 3 }],
+    event_outputs: [output, { ...output, id: 'o2', number: 2, name: 'PA', kind: 'pa', mix: 'Main', stereo: true }],
+    event_console_setups: [{ event_id: EVENT_ID, company_id: COMPANY_ID, setup: { model: 'x32compact', aes50a: { type: 's16', name: 'SB1' }, aes50b: { type: 'none', name: '' }, ultranet: true, outs: { o1: 'A:1', o2: 'L:7' } } }],
+  })
+  await page.goto(`/events/${EVENT_ID}/patch`)
+  await expect(page.getByRole('heading', { name: 'Zapojenie pultu a stageboxov' })).toBeVisible()
+  const wiring = page.getByRole('img', { name: 'Nákres zapojenia pultu a stageboxov' })
+  await expect(wiring).toContainText('AES50 A (Cat5e STP)')
+  await expect(wiring).toContainText('Osobné mixy P16')
+  await expect(wiring).toContainText('1/16 vstupov · 1/8 výstupov')
+  const box = page.locator('div').filter({ has: page.getByRole('heading', { name: 'AES50 A – SB1' }) }).last()
+  await expect(box.getByRole('row', { name: /^9 1 Spev · 48V$/ })).toBeVisible()
+  await expect(box.getByRole('row', { name: /^1 Wedge spev Mix 1$/ })).toBeVisible()
+  const desk = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Behringer X32 Compact', exact: true }) }).last()
+  await expect(desk.getByRole('row', { name: /^3 2 Gitara$/ })).toBeVisible()
+  await expect(desk.getByRole('row', { name: /^8 PA R Main$/ })).toBeVisible()
+  await page.screenshot({ path: info.outputPath(`patch-zapojenie-${info.project.name}.png`), fullPage: true })
+})

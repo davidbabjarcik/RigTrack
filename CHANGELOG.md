@@ -5,6 +5,14 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.6 – 4. 12. 2026
+
+- **Nákres zapojenia pultu a patch sheet**: tlač input listu (aj PDF) má po uložení zostavy pultu X32 / M32 novú
+  časť **Zapojenie pultu a stageboxov** – nákres pult ↔ stageboxy na AES50 A/B (Cat5e STP), pri Ultranete osobné mixy
+  P16, a pri každom zariadení počet použitých vstupov a výstupov.
+- Pod nákresom **patch sheet** pre pult a každý stagebox: ktorý vstup je ktorý kanál (s 48V) a čo ide z ktorého
+  výstupu – stereo výstup ako L a R. Na tlač sa dostanete aj priamo zo „Zostava pultu“.
+
 ### 13.5 – 4. 12. 2026
 
 - **Rýchlejšie prvé načítanie**: pri otvorení appky sa sťahuje o približne 16 % menej (z 378 na 319 kB). Časť Reactu
