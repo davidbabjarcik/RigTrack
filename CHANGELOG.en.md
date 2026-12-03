@@ -5,6 +5,13 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.7
+
+- **Daily database backups**: the encrypted backup (roles, schema, data) now runs every day instead of weekly and is
+  kept for 14 days – 14 restore points instead of 4.
+- Each backup is checked after it is made (companies, equipment, events and cases data, schema, size) – an empty or
+  incomplete backup fails instead of passing. The Supabase CLI version is pinned.
+
 ### 13.6
 
 - **Console wiring drawing and patch sheet**: once an X32 / M32 console setup is saved, the input list printout

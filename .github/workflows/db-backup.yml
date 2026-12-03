@@ -1,7 +1,7 @@
-# Týždenná záloha databázy RigTracku (role, schéma a dáta) cez Supabase CLI.
+# Denná záloha databázy RigTracku (role, schéma a dáta) cez Supabase CLI.
 #
 # Repozitár je verejný, preto sa záloha NEUKLADÁ do repozitára: zašifruje sa (GPG, AES-256) heslom
-# BACKUP_PASSPHRASE a uloží ako artefakt behu na 30 dní. Bez hesla sa súbor nedá otvoriť.
+# BACKUP_PASSPHRASE a uloží ako artefakt behu na 14 dní (14 denných záloh). Bez hesla sa súbor nedá otvoriť.
 #
 # Nastavenie (raz, GitHub → Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_URL     – Session pooler connection string (Supabase → Connect), napr.
@@ -16,7 +16,7 @@ name: Záloha databázy
 
 on:
   schedule:
-    - cron: '0 2 * * 0' # nedeľa 2:00 UTC
+    - cron: '0 2 * * *' # každý deň 2:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -47,7 +47,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.check.outputs.ready == 'true'
         with:
-          version: latest
+          # Pevná verzia (nie „latest“) – záloha nezávisí od práve vydanej, neoverenej verzie CLI.
+          version: 3.2.0
 
       - name: Záloha (role, schéma, dáta)
         if: steps.check.outputs.ready == 'true'
@@ -58,6 +59,19 @@ jobs:
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --data-only --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"
           date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/created-at.txt
+
+      - name: Kontrola obsahu zálohy
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          # Prázdna alebo neúplná záloha nesmie prejsť ako úspešná.
+          for table in companies company_members equipment events cases; do
+            grep -q "COPY \"public\".\"$table\"\|COPY public.$table " backup/data.sql || { echo "V zálohe chýbajú dáta tabuľky $table"; exit 1; }
+          done
+          grep -q "CREATE TABLE.*public.*events" backup/schema.sql || { echo "V zálohe chýba schéma"; exit 1; }
+          size=$(stat -c %s backup/data.sql)
+          [ "$size" -gt 50000 ] || { echo "Záloha dát je podozrivo malá ($size B)"; exit 1; }
+          echo "Dáta: $size B, schéma: $(stat -c %s backup/schema.sql) B"
 
       - name: Zašifrovať
         if: steps.check.outputs.ready == 'true'
@@ -75,5 +89,5 @@ jobs:
         with:
           name: rigtrack-backup-${{ github.run_id }}
           path: rigtrack-backup.tar.gz.gpg
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: error

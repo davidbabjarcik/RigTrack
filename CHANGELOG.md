@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.7 – 4. 12. 2026
+
+- **Zálohy databázy každý deň**: šifrovaná záloha (role, schéma, dáta) sa robí denne namiesto raz týždenne a drží sa
+  14 dní – 14 bodov obnovy namiesto 4.
+- Záloha sa po vytvorení skontroluje (dáta firiem, techniky, eventov a cases, schéma, veľkosť) – prázdna alebo
+  neúplná záloha skončí chybou, nie „úspechom“. Supabase CLI má pevnú verziu.
+
 ### 13.6 – 4. 12. 2026
 
 - **Nákres zapojenia pultu a patch sheet**: tlač input listu (aj PDF) má po uložení zostavy pultu X32 / M32 novú
