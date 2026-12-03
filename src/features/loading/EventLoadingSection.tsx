@@ -18,7 +18,8 @@ import { LoadingChoices } from './LoadingChoices'
 import { EMPTY_PREFS, spotLabel, fetchLoadPrefs, loadingKeys, saveLoadPrefs, withExcluded, type LoadPrefs } from './prefs'
 import { byCapacity, cargoSpaceOf, contentWeights, looseParcels, parcelOf, placementLink } from './sources'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { packKeys, setPackCheck, usePackChecks, type PackCheck } from '@/features/pack/api'
+import { packKeys, setPackCheck, usePackChecks, type PackPhase } from '@/features/pack/api'
+import { packCheckFor, packItem } from './packChecks'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { DevNotice } from '@/components/feedback/DevNotice'
 import { tx, tf } from '@/lib/i18n'
@@ -33,10 +34,11 @@ const REASONS: Record<Unplaced['reason'], string> = {
   'pinned-full': 'nezmestí sa do zvoleného vozidla',
 }
 
-/** Položka pack listu pre kus v pláne: case, alebo technika mimo cases („eq:<id>#<kus>“ – odškrtáva sa celá). */
-function packItem(placementId: string): { caseId?: string; equipmentId?: string } {
-  return placementId.startsWith('eq:') ? { equipmentId: placementId.slice(3).split('#')[0] } : { caseId: placementId }
-}
+
+const PHASES: { id: PackPhase; label: string; done: string; count: string; by: string }[] = [
+  { id: 'out', label: 'Cesta na event', done: 'Naložené: {0}', count: 'Naložené {0} z {1}', by: 'Naložil(a) {0}' },
+  { id: 'back', label: 'Návrat', done: 'Vrátené: {0}', count: 'Vrátené {0} z {1}', by: 'Vrátil(a) {0}' },
+]
 
 type Props = { companyId: string; event: CompanyEvent; canEdit: boolean }
 
@@ -58,12 +60,12 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
   // Odškrtnutia pri nakladaní – tie isté ako v pack liste (fáza Nakladanie), vidí ich celý tím.
   const queryClient = useQueryClient()
   const checks = usePackChecks(companyId, event.id)
-  const checkFor = (placementId: string): PackCheck | undefined => {
-    const item = packItem(placementId)
-    return (checks.data ?? []).find((check) => check.phase === 'out' && (item.caseId ? check.caseId === item.caseId : check.equipmentId === item.equipmentId))
-  }
+  // Cesta na event = fáza Nakladanie v pack liste, návrat = fáza Návrat.
+  const [phase, setPhase] = useState<PackPhase>('out')
+  const phaseInfo = PHASES.find((item) => item.id === phase)!
+  const checkFor = (placementId: string, at: PackPhase = phase) => packCheckFor(checks.data ?? [], placementId, at)
   const tick = useMutation({
-    mutationFn: ({ placementId, checked }: { placementId: string; checked: boolean }) => setPackCheck(companyId, event.id, packItem(placementId), 'out', checked, checkFor(placementId)?.id),
+    mutationFn: ({ placementId, checked }: { placementId: string; checked: boolean }) => setPackCheck(companyId, event.id, packItem(placementId), phase, checked, checkFor(placementId)?.id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: packKeys.ofEvent(companyId, event.id) }),
   })
   const change = (next: LoadPrefs) => {
@@ -103,6 +105,12 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
     spaces.filter((space) => !prefs.excluded.includes(space.id)),
     parcels,
   )
+  // Pri návrate: čo sa naložilo na event, ale ešte nie je odškrtnuté ako vrátené (kus raz, aj keď je rozdelený).
+  const allPlaced = plan.loads.flatMap((item) => item.placements.map((placement) => ({ placement, vehicle: item.space.name })))
+  const missingBack = [...new Map(allPlaced.map(({ placement }) => [baseId(placement.id), placement])).values()]
+    .filter((placement) => checkFor(placement.id, 'out') && !checkFor(placement.id, 'back'))
+    .map((placement) => ({ ...placement, name: placement.name.replace(/ \(\d+\/\d+\)$/, '') }))
+  const load = (placementId: string) => allPlaced.find(({ placement }) => placement.id === placementId)?.vehicle ?? ''
   const vehicleWord = (count: number) => (count === 1 ? 'vozidlo' : count < 5 ? tx('vozidlá') : 'vozidiel')
 
   return (
@@ -167,6 +175,45 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
                     <Link to={`/cases/${item.id}/edit`} className="underline">
                       {item.name}
                     </Link>{' '}{tx('– nemá zapísané rozmery')}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {plan.loads.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex gap-2" role="group" aria-label={tx('Odškrtávanie')}>
+                {PHASES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={phase === item.id}
+                    onClick={() => setPhase(item.id)}
+                    className={
+                      phase === item.id
+                        ? 'h-9 rounded-lg border bg-primary px-3 text-sm font-medium text-primary-foreground'
+                        : 'h-9 rounded-lg border bg-surface px-3 text-sm font-medium hover:bg-muted'
+                    }
+                  >
+                    {tx(item.label)}
+                  </button>
+                ))}
+              </div>
+              <span className="text-sm text-muted-foreground">
+                {phase === 'out' ? tx('Odškrtávate, čo je naložené na cestu na event.') : tx('Odškrtávate, čo sa vrátilo z eventu.')}
+              </span>
+            </div>
+          )}
+
+          {phase === 'back' && missingBack.length > 0 && (
+            <div role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+              <p className="font-medium">{tf('Na event sa naložilo, ale ešte sa nevrátilo ({0})', missingBack.length)}</p>
+              <ul className="mt-1 list-disc pl-5">
+                {missingBack.map((placement) => (
+                  <li key={placement.id}>
+                    {placement.name}
+                    <span className="text-amber-800/80 dark:text-amber-200/80"> · {load(placement.id)}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -248,7 +295,7 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
                 )}
                 <ObstacleLegend obstacles={load.space.obstacles} />
                 <p className="mt-3 text-xs text-muted-foreground">
-                  {tf('Naložené {0} z {1}', order.filter((placement) => checkFor(placement.id)).length, order.length)}
+                  {tf(phaseInfo.count, order.filter((placement) => checkFor(placement.id)).length, order.length)}
                 </p>
                 <ol className="mt-1 flex flex-col gap-1 text-sm">
                   {order.map((placement, index) => (
@@ -256,8 +303,8 @@ export function EventLoadingSection({ companyId, event, canEdit }: Props) {
                       <input
                         type="checkbox"
                         className="mt-0.5 size-4 shrink-0"
-                        aria-label={tf('Naložené: {0}', placement.name)}
-                        title={checkFor(placement.id) ? tf('Naložil(a) {0}', checkFor(placement.id)!.checkedByName) : undefined}
+                        aria-label={tf(phaseInfo.done, placement.name)}
+                        title={checkFor(placement.id) ? tf(phaseInfo.by, checkFor(placement.id)!.checkedByName) : undefined}
                         checked={Boolean(checkFor(placement.id))}
                         disabled={tick.isPending || !checks.isSuccess}
                         onChange={(event) => tick.mutate({ placementId: placement.id, checked: event.target.checked })}

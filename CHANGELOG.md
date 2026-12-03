@@ -5,6 +5,14 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.4 – 4. 12. 2026
+
+- **Návrat v pláne nakladania**: v sekcii Nakladanie sa prepína **Cesta na event** / **Návrat**. Pri návrate sa pri
+  každom kuse odškrtáva „vrátené“ (pri vozidle „Vrátené X z Y“) – sú to tie isté odškrtnutia ako vo fáze Návrat v pack
+  liste.
+- Upozornenie **„Na event sa naložilo, ale ešte sa nevrátilo“** so zoznamom kusov a vozidlom, v ktorom išli – aby na
+  mieste nič neostalo.
+
 ### 13.3 – 2. 12. 2026
 
 - **Zdieľanie plánu nakladania**: v sekcii Nakladanie je „Uložiť verziu na zdieľanie“ a pod ňou odkaz pre šoféra

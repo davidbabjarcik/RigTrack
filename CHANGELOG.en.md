@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.4
+
+- **Return in the loading plan**: the Loading section switches between **Trip to the event** and **Return**. On the
+  return every item gets a “returned” tick (each vehicle shows “Returned X of Y”) – the same ticks as the pack list's
+  Return phase.
+- A warning **“Loaded for the event but not back yet”** lists the items and the vehicle they went in, so nothing is left
+  behind at the venue.
+
 ### 13.3
 
 - **Sharing the loading plan**: the Loading section has “Save version for sharing” and below it a link for the

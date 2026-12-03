@@ -182,6 +182,13 @@ test('nakladanie: uložené voľby vidí aj posádka bez práva upravovať', asy
   await expect(page.getByRole('checkbox', { name: /UK-123AA/ })).toBeDisabled()
   await expect(page.getByText('Naložené 1 z 1')).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Naložené: Ukážkový case' })).toBeChecked()
+  // Návrat: naložený case sa ešte nevrátil – upozornenie a odškrtnutie do fázy Návrat.
+  await page.getByRole('group', { name: 'Odškrtávanie' }).getByRole('button', { name: 'Návrat' }).click()
+  await expect(page.getByText('Vrátené 0 z 1')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Na event sa naložilo, ale ešte sa nevrátilo (1)' })).toContainText('Ukážkový case · UK-123AA')
+  const back = page.waitForRequest((req) => req.url().includes('/event_pack_checks') && req.method() === 'POST')
+  await page.getByRole('checkbox', { name: 'Vrátené: Ukážkový case' }).click()
+  expect((await back).postDataJSON()).toMatchObject({ event_id: EVENT_ID, case_id: CASE, phase: 'back' })
 })
 
 test('po skončení eventu sa cenová ponuka neponúka', async ({ page }) => {
