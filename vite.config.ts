@@ -115,7 +115,8 @@ export default defineConfig({
         // Knižnice zvlášť od kódu appky: pri novej verzii RigTracku ich prehliadač nesťahuje znova.
         advancedChunks: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+            // Bez react-dom/server – ten potrebujú len PDF exporty (HF plán, synoptika) a stiahne sa až s nimi.
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/](?!server|cjs[\\/]react-dom-server)/ },
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
             { name: 'vendor', test: /node_modules[\\/](@tanstack|zod|lucide-react)[\\/]/ },
             // Formuláre až pri otvorení formulára – úvodná obrazovka ich nepotrebuje.

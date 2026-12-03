@@ -5,6 +5,11 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.5 – 4. 12. 2026
+
+- **Rýchlejšie prvé načítanie**: pri otvorení appky sa sťahuje o približne 16 % menej (z 378 na 319 kB). Časť Reactu
+  potrebná len na PDF export HF plánu a synoptiky sa už nesťahuje hneď, ale až pri exporte.
+
 ### 13.4 – 4. 12. 2026
 
 - **Návrat v pláne nakladania**: v sekcii Nakladanie sa prepína **Cesta na event** / **Návrat**. Pri návrate sa pri

@@ -5,6 +5,11 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.5
+
+- **Faster first load**: opening the app downloads about 16 % less (from 378 to 319 kB). The part of React needed only
+  for the RF plan and synoptic PDF export is no longer downloaded up front, only when exporting.
+
 ### 13.4
 
 - **Return in the loading plan**: the Loading section switches between **Trip to the event** and **Return**. On the

@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.4-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.5-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.5** | Rýchlejšie prvé načítanie appky |
 | **13.4** | Návrat v pláne nakladania – odškrtávanie a upozornenie, čo sa nevrátilo |
 | **13.3** | Zdieľanie plánu nakladania odkazom a tlač do PDF |
 | **13.2** | Pravidlá ukladania case (nič navrch, len podlaha, neotáčať) a odškrtávanie nakladania |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **12.19** | Overenie STK, EK, PZP a diaľničnej známky s menom a dátumom |
 | **12.18** | Viac počítadiel hodín pri technike (beh hlavy, výbojka…) |
 | **12.17** | Káble z rackov v pack liste akcie |
-| **12.16** | Káble v zdieľanom racku, názvy portov po anglicky |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
