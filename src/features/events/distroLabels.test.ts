@@ -59,6 +59,7 @@ describe('rozpisky rozvodu', () => {
     expect(labels.map((label) => label.title)).toEqual(['Pódium · Antoník 1', 'Pódium · Antoník 2'])
     expect(labels[0].circuits).toHaveLength(6)
     expect(labels[0].phases.map((phase) => [phase.capacityA, phase.percent])).toEqual([[16, 54], [16, 54], [16, 54]])
+    expect(labels[0]).toMatchObject({ totalW: 6000, maxPhase: { phase: 1, loadA: 8.7, percent: 54 } })
     // Prívod 32 A: všetkých 6 svetiel na jeden antoník.
     const big = distroLabels(Array.from({ length: 6 }, () => load('Ukážkový spot 2 kW', 2000)), 'antonik', '', { feedAmps: 32, outlets: 9 })
     expect(big.labels).toHaveLength(1)

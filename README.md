@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.9-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.9.1-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.9.1** | Celkové vyťaženie na štítkoch rozpisky rozvodu |
 | **13.9** | Antoník (malý rozvádzač CEE → 230 V) v rozpiskách rozvodu |
 | **13.8.1** | Harting 16-pin v rozpiskách rozvodu |
 | **13.8** | Rozpisky rozvodu elektriny (Socapex, 230 V, 400 V) – okruhy, fázy a štítky na tlač |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **13.4** | Návrat v pláne nakladania – odškrtávanie a upozornenie, čo sa nevrátilo |
 | **13.3** | Zdieľanie plánu nakladania odkazom a tlač do PDF |
 | **13.2** | Pravidlá ukladania case (nič navrch, len podlaha, neotáčať) a odškrtávanie nakladania |
-| **13.1** | Zostava pultu X32 / M32: stageboxy, routing vstupov a výstupov do scény |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

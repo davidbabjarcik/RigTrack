@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.9.1
+
+- **Load on the distribution label**: below the phases the label shows its total load in kW and the most loaded phase
+  in amps and percent (e.g. “Total 10.0 kW · highest on phase L1: 17.4 A (54 %)”). The place summary in Power shows kW
+  too.
+
 ### 13.9
 
 - **Small distro (“antoník”) in power distribution labels**: a small distro fed by **CEE 16 / 32 / 63 A** with **3, 6,

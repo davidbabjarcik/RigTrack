@@ -525,7 +525,7 @@ function DistroChoice({ zone, loads, canEdit, onChange }: { zone: PowerZone; loa
       {result && (
         <p className="mt-2">
           {tf('Rozpiska: {0} štítkov, {1} obsadených okruhov', result.labels.length, circuits)}
-          {result.labels.map((label) => ` · ${label.title}: ${label.phases.map((phase) => `L${phase.phase} ${phase.percent} %`).join(', ')}`).join('')}
+          {result.labels.map((label) => ` · ${label.title}: ${kw(label.totalW)}, ${label.phases.map((phase) => `L${phase.phase} ${phase.percent} %`).join(', ')}`).join('')}
         </p>
       )}
       {result && result.tooBig.length > 0 && (

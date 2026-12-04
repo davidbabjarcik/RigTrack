@@ -35,7 +35,8 @@ const round1 = (value: number) => Math.round(value * 10) / 10
 export type Phase = 1 | 2 | 3
 export type LabelCircuit = { n: number; phase: Phase; capacityA: number; loadA: number; percent: number; items: { name: string; count: number }[] }
 export type LabelPhase = { phase: Phase; capacityA: number; loadA: number; percent: number }
-export type DistroLabel = { number: number; title: string; kind: DistroKind; circuits: LabelCircuit[]; phases: LabelPhase[] }
+/** `totalW` = celý odber štítku, `maxPhase` = najviac zaťažená fáza (to rozhoduje o prívode). */
+export type DistroLabel = { number: number; title: string; kind: DistroKind; circuits: LabelCircuit[]; phases: LabelPhase[]; totalW: number; maxPhase: LabelPhase }
 export type DistroResult = { labels: DistroLabel[]; tooBig: string[]; dimmed: string[] }
 
 /**
@@ -103,7 +104,9 @@ export function distroLabels(loads: Load[], kind: DistroKind, name: string, opti
       return { phase, capacityA, loadA: round1(loadA), percent: capacityA ? Math.round((loadA / capacityA) * 100) : 0 }
     })
     const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'antonik' ? `Antoník ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
-    labels.push({ number: label + 1, title: name.trim() ? `${name.trim()} · ${unit}` : unit, kind, circuits: labelCircuits, phases })
+    const totalW = own.reduce((sum, circuit) => sum + circuit.loads.reduce((part, load) => part + load.watts, 0), 0)
+    const maxPhase = phases.reduce((top, phase) => (phase.percent > top.percent ? phase : top), phases[0])
+    labels.push({ number: label + 1, title: name.trim() ? `${name.trim()} · ${unit}` : unit, kind, circuits: labelCircuits, phases, totalW: Math.round(totalW), maxPhase })
   }
   return { labels, tooBig: [...new Set(tooBig)], dimmed: [...new Set(dimmed)] }
 }

@@ -60,7 +60,15 @@ function Label({ label, zone, event, options }: { label: DistroLabel; zone: stri
           </div>
         ))}
       </div>
-      <p className="mt-0.5 text-right text-[10px] text-neutral-600">{label.phases[0].capacityA} A / fáza</p>
+      <p className="mt-0.5 flex flex-wrap justify-between gap-x-3 text-[11px]">
+        <span>
+          Spolu <strong>{(label.totalW / 1000).toLocaleString('sk-SK', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kW</strong> · najviac na fáze L{label.maxPhase.phase}:{' '}
+          <strong>
+            {amps(label.maxPhase.loadA)} A ({label.maxPhase.percent} %)
+          </strong>
+        </span>
+        <span className="text-neutral-600">{label.phases[0].capacityA} A / fáza</span>
+      </p>
       <div className="mt-1 grid divide-x divide-neutral-400 border-t border-neutral-400" style={{ gridTemplateColumns: `repeat(${label.circuits.length}, minmax(0, 1fr))` }}>
         {label.circuits.map((circuit) => (
           <section key={circuit.n} className="min-h-24 px-1.5 pt-1" aria-label={`Okruh ${circuit.n}`}>

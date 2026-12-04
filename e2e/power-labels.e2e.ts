@@ -30,7 +30,7 @@ test('elektrika: rozvod Socapex pri mieste a rozpisky na tlač', async ({ page }
   const saved = page.waitForRequest((req) => req.url().includes('/event_power_plans') && ['PATCH', 'POST'].includes(req.method()))
   await page.getByLabel('Rozvod pre rozpisky').selectOption('socapex')
   await page.getByLabel('Označenie rozvádzača (nepovinné)').fill('Rozvádzač D')
-  await expect(page.getByText(/Rozpiska: 1 štítkov, 5 obsadených okruhov · Rozvádzač D · SOX 1: L1 54 %, L2 54 %, L3 27 %/)).toBeVisible()
+  await expect(page.getByText(/Rozpiska: 1 štítkov, 5 obsadených okruhov · Rozvádzač D · SOX 1: 10 kW, L1 54 %, L2 54 %, L3 27 %/)).toBeVisible()
   expect((await saved).postDataJSON().plan.zones[0]).toMatchObject({ distro: 'socapex' })
   await expect(page.getByRole('link', { name: 'Rozpisky rozvodu na štítky – tlač / PDF' })).toHaveAttribute('href', `/events/${EVENT_ID}/power-labels`)
 
@@ -47,6 +47,7 @@ test('elektrika: rozvod Socapex pri mieste a rozpisky na tlač', async ({ page }
   await expect(label.getByRole('region', { name: 'Okruh 1' })).toContainText('8,7 / 16 A')
   await expect(label.getByRole('region', { name: 'Okruh 6' })).toContainText('voľný')
   await expect(label).toContainText('32 A / fáza')
+  await expect(label).toContainText('Spolu 10,0 kW · najviac na fáze L1: 17,4 A (54 %)')
   await page.screenshot({ path: info.outputPath(`rozpisky-${info.project.name}.png`), fullPage: true })
 })
 

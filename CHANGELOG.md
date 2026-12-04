@@ -5,6 +5,11 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.9.1 – 4. 12. 2026
+
+- **Vyťaženie na štítku rozpisky**: pod fázami je celkový odber štítku v kW a najviac zaťažená fáza v ampéroch aj
+  percentách (napr. „Spolu 10,0 kW · najviac na fáze L1: 17,4 A (54 %)“). Súhrn pri mieste v Elektrike ukazuje aj kW.
+
 ### 13.9 – 4. 12. 2026
 
 - **Antoník v rozpiskách rozvodu**: malý rozvádzač s prívodom **CEE 16 / 32 / 63 A** a **3, 6, 9 alebo 12 zásuvkami
