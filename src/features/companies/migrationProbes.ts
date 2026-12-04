@@ -100,6 +100,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0211', label: 'poradie nakladania pre tím', table: 'event_loading_prefs', column: 'places' },
   { migration: '0212', label: 'zostava pultu X32 / M32', table: 'event_console_setups', column: 'setup' },
   { migration: '0213', label: 'pravidlá ukladania case', table: 'cases', column: 'load_rules' },
+  { migration: '0215', label: 'firmvér techniky', table: 'firmware_models', column: 'detected_version' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

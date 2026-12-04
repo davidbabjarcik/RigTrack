@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.10
+
+- **Equipment firmware** (Equipment → Firmware): tracked models with the latest version and manufacturer page,
+  firmware version per item or per unit, how many units are behind and an “All units to …” button. The version shows
+  in the equipment detail too.
+- **Weekly manufacturer page check**: RigTrack looks at the page once a week (or right away with a button), sends a
+  notification when it finds a higher version and proposes it – a person confirms it. Only https pages of known makers.
+- Pages that load via JavaScript or block automated reading are not bypassed – for those RigTrack reminds you to check
+  manually once a month.
+
 ### 13.9.1
 
 - **Load on the distribution label**: below the phases the label shows its total load in kW and the most loaded phase

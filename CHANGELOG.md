@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.10 – 4. 12. 2026
+
+- **Firmvér techniky** (Technika → Firmvér): sledované modely s najnovšou verziou a stránkou výrobcu, verzia
+  firmvéru pri položke alebo po kusoch, koľko kusov je pozadu a tlačidlo „Všetky kusy na …“. Verzia aj v detaile techniky.
+- **Týždenná kontrola stránky výrobcu**: RigTrack stránku pozrie raz za týždeň (alebo hneď tlačidlom), pri vyššom čísle
+  verzie pošle upozornenie a navrhne ju – potvrdí ju človek. Len https stránky známych výrobcov.
+- Stránky, ktoré sa načítavajú cez JavaScript alebo automatické čítanie blokujú, sa neobchádzajú – pri nich RigTrack
+  raz za mesiac pripomenie ručnú kontrolu.
+
 ### 13.9.1 – 4. 12. 2026
 
 - **Vyťaženie na štítku rozpisky**: pod fázami je celkový odber štítku v kW a najviac zaťažená fáza v ampéroch aj
