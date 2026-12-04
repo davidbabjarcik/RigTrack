@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.8 – 4. 12. 2026
+
+- **Rozpisky rozvodu elektriny**: pri mieste v Elektrike eventu (strecha, rampy…) sa volí rozvod – **Socapex** (6
+  okruhov po 16 A), **230 V zásuvky 16 A** alebo **400 V CEE 16 / 32 / 63 A** – a nepovinné označenie rozvádzača.
+  RigTrack rozdelí svetlá na okruhy a fázy sám: od najväčšieho odberu na najmenej zaťaženú fázu, okruh najviac do 80 %.
+- **Štítky na tlač / PDF**: pre každý Socapex, rozbočku alebo CEE zásuvku štítok s fázami L1–L3 (percentá zaťaženia),
+  okruhmi (fáza, ampéry z 16 A, percentá) a čo je v ktorom okruhu („2× Ukážkový wash“), voľné okruhy označené.
+- Upozornenie na svetlo, ktoré sa nezmestí do jedného okruhu, a zoznam svetiel cez externý dimmer.
+- Sekcia Elektrika je celá aj po anglicky.
+
 ### 13.7 – 4. 12. 2026
 
 - **Zálohy databázy každý deň**: šifrovaná záloha (role, schéma, dáta) sa robí denne namiesto raz týždenne a drží sa

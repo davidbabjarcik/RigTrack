@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { distroLabels } from './distroLabels'
+
+const load = (name: string, watts: number, dimmed = false) => ({ name, watts, dimmed })
+const times = (count: number, item: ReturnType<typeof load>) => Array.from({ length: count }, () => item)
+
+describe('rozpisky rozvodu', () => {
+  it('Socapex: 5 svetiel po 2 kW – po jednom na okruh, fázy L1 L2 L3 L1 L2 L3, posledný okruh voľný', () => {
+    const { labels, tooBig } = distroLabels(times(5, load('Ukážkový spot 2 kW', 2000)), 'socapex', 'Rozvádzač D')
+    expect(tooBig).toEqual([])
+    expect(labels).toHaveLength(1)
+    const [label] = labels
+    expect(label.title).toBe('Rozvádzač D · SOX 1')
+    expect(label.circuits.map((circuit) => [circuit.n, circuit.phase, circuit.loadA, circuit.percent, circuit.items.length])).toEqual([
+      [1, 1, 8.7, 54, 1],
+      [2, 2, 8.7, 54, 1],
+      [3, 3, 8.7, 54, 1],
+      [4, 1, 8.7, 54, 1],
+      [5, 2, 8.7, 54, 1],
+      [6, 3, 0, 0, 0],
+    ])
+    expect(label.phases.map((phase) => [phase.phase, phase.capacityA, phase.percent])).toEqual([
+      [1, 32, 54],
+      [2, 32, 54],
+      [3, 32, 27],
+    ])
+  })
+
+  it('okruh sa plní najviac do 80 %, potom ďalší Socapex; rovnaké kusy sa v okruhu zlúčia', () => {
+    const { labels } = distroLabels(times(20, load('Ukážkový wash', 700)), 'socapex', '')
+    // 16 A × 80 % = 12,8 A ≈ 2944 W → 4 kusy po 700 W na okruh, 20 kusov = 5 okruhov… rozložených na fázy.
+    const used = labels.flatMap((label) => label.circuits).filter((circuit) => circuit.items.length > 0)
+    expect(used.every((circuit) => circuit.loadA <= 12.8)).toBe(true)
+    expect(used.reduce((sum, circuit) => sum + circuit.items[0].count, 0)).toBe(20)
+    expect(labels[0].title).toBe('SOX 1')
+  })
+
+  it('400 V CEE: tri fázy ako tri stĺpce, veľké svetlo mimo, dimmer mimo', () => {
+    const { labels, tooBig, dimmed } = distroLabels([load('Ukážkový blinder', 2600), load('Ukážkový blinder', 2600), load('Ukážkový fresnel', 1000, true), load('Ukážkový sledovák', 12000)], 'cee32', 'Strecha')
+    expect(tooBig).toEqual(['Ukážkový sledovák'])
+    expect(dimmed).toEqual(['Ukážkový fresnel'])
+    expect(labels).toHaveLength(1)
+    expect(labels[0].title).toBe('Strecha · CEE 32 A – 1')
+    expect(labels[0].circuits.map((circuit) => [circuit.phase, circuit.items.length])).toEqual([[1, 1], [2, 1], [3, 0]])
+    expect(labels[0].phases[0]).toMatchObject({ capacityA: 32, loadA: 11.3, percent: 35 })
+  })
+
+  it('230 V zásuvky: rozbočky po 6, nič na rozvod = žiadny štítok', () => {
+    expect(distroLabels([], 'outlets', '').labels).toEqual([])
+    expect(distroLabels([load('Ukážkový pult', 300)], 'outlets', '').labels[0].title).toBe('Rozbočka 1')
+  })
+})

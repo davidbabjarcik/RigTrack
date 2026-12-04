@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2, TriangleAlert, X, Zap } from 'lucide-react'
+import { Plus, Printer, Trash2, TriangleAlert, X, Zap } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { DISTRO_INFO, DISTRO_KINDS, distroLabels, type DistroKind } from './distroLabels'
 import { useEffect, useRef, useState } from 'react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { Button } from '@/components/ui/button'
@@ -257,6 +259,13 @@ function ZonesPlan({ companyId, event, equipment, plan, canEdit, onChange }: { c
         </p>
       )}
 
+      {plan.zones.some((zone) => zone.distro) && (
+        <Link to={`/events/${event.id}/power-labels`} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline">
+          <Printer className="size-4" aria-hidden />
+          {tx('Rozpisky rozvodu na štítky – tlač / PDF')}
+        </Link>
+      )}
+
       {canEdit && <AddZones existing={plan.zones.map((zone) => zone.name)} onAdd={(zone) => onChange({ ...plan, zones: [...plan.zones, zone] })} />}
 
       <div className="rounded-xl border bg-surface p-3 text-sm">
@@ -441,7 +450,8 @@ function ZoneCard({ zone, equipment, free, canEdit, onChange, onRemove }: {
           <FeedTable advice={advice} />
         </>
       )}
-      {socapex && (
+      <DistroChoice zone={zone} loads={loads} canEdit={canEdit} onChange={onChange} />
+      {socapex && !zone.distro && (
         <p className="mt-2">{tf('Socapex: {0} okruhov po 16 A', socapex.circuits)}{socapex.cables > 1 ? tf(' – {0} káble po 6 okruhoch', socapex.cables) : tx(' – stačí 1 kábel (6 okruhov)')}</p>
       )}
       {dimmer && (
@@ -453,6 +463,60 @@ function ZoneCard({ zone, equipment, free, canEdit, onChange, onRemove }: {
         </p>
       )}
       {unknown.length > 0 && <p className="mt-2 text-muted-foreground">{tx('Bez zadaného výkonu (nerátajú sa):')}{' '}{unknown.join(', ')}</p>}
+    </div>
+  )
+}
+
+/** Rozvod k miestu pre rozpisky: druh (Socapex, 230 V, 400 V CEE), označenie rozvádzača a súhrn okruhov. */
+function DistroChoice({ zone, loads, canEdit, onChange }: { zone: PowerZone; loads: ReturnType<typeof zoneLoads>['loads']; canEdit: boolean; onChange: (zone: PowerZone) => void }) {
+  if (!canEdit && !zone.distro) return null
+  const result = zone.distro ? distroLabels(loads, zone.distro, zone.distroName ?? '') : null
+  const circuits = result ? result.labels.flatMap((label) => label.circuits).filter((circuit) => circuit.items.length > 0).length : 0
+  return (
+    <div className="mt-3 rounded-lg border p-2">
+      {canEdit ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <SelectField
+            label={tx('Rozvod pre rozpisky')}
+            value={zone.distro ?? ''}
+            onChange={(e) => {
+              const distro = e.target.value as DistroKind | ''
+              onChange(distro ? { ...zone, distro } : { ...zone, distro: undefined, distroName: undefined })
+            }}
+          >
+            <option value="">{tx('— bez rozpisky —')}</option>
+            {DISTRO_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {tx(DISTRO_INFO[kind].label)}
+              </option>
+            ))}
+          </SelectField>
+          {zone.distro && (
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">{tx('Označenie rozvádzača (nepovinné)')}</span>
+              <input
+                className={inputClass}
+                maxLength={40}
+                placeholder={tx('napr. Rozvádzač D')}
+                value={zone.distroName ?? ''}
+                onChange={(e) => onChange({ ...zone, distroName: e.target.value })}
+              />
+            </label>
+          )}
+        </div>
+      ) : (
+        <p className="font-medium">{tx(DISTRO_INFO[zone.distro!].label)}{zone.distroName ? ` · ${zone.distroName}` : ''}</p>
+      )}
+      {result && (
+        <p className="mt-2">
+          {tf('Rozpiska: {0} štítkov, {1} obsadených okruhov', result.labels.length, circuits)}
+          {result.labels.map((label) => ` · ${label.title}: ${label.phases.map((phase) => `L${phase.phase} ${phase.percent} %`).join(', ')}`).join('')}
+        </p>
+      )}
+      {result && result.tooBig.length > 0 && (
+        <p className="mt-1 text-destructive">{tx('Nezmestí sa do jedného okruhu (treba silnejší prívod):')}{' '}{result.tooBig.join(', ')}</p>
+      )}
+      {result && result.dimmed.length > 0 && <p className="mt-1 text-muted-foreground">{tx('Cez externý dimmer (nie je v rozpiske):')}{' '}{result.dimmed.join(', ')}</p>}
     </div>
   )
 }

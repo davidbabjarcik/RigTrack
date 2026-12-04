@@ -3,6 +3,7 @@
 import type { Equipment } from '@/features/equipment/model'
 import type { EventEquipment } from './model'
 import { unitWatts } from './eventPower'
+import { DISTRO_KINDS, type DistroKind } from './distroLabels'
 
 export const ZONE_KINDS = ['light', 'sound', 'video', 'stage', 'other'] as const
 export type ZoneKind = (typeof ZONE_KINDS)[number]
@@ -23,7 +24,17 @@ export const ZONE_PRESETS: { name: string; kind: ZoneKind }[] = [
 ]
 
 export type ZoneItem = { equipmentId: string; quantity: number }
-export type PowerZone = { id: string; name: string; kind: ZoneKind; items: ZoneItem[]; /** Ďalší odber mimo techniky (kW), napr. bar. */ extraKw: number }
+export type PowerZone = {
+  id: string
+  name: string
+  kind: ZoneKind
+  items: ZoneItem[]
+  /** Ďalší odber mimo techniky (kW), napr. bar. */
+  extraKw: number
+  /** Rozvod k miestu pre rozpisky (Socapex, 230 V zásuvky, 400 V CEE) a označenie rozvádzača. */
+  distro?: DistroKind
+  distroName?: string
+}
 export type Generator = { id: string; name: string; kva: number; /** Firma, od ktorej je požičaná (prázdne = vlastná). */ supplier: string; partnerId: string | null; note: string }
 export type PowerPlan = { zones: PowerZone[]; generators: Generator[] }
 
@@ -188,7 +199,8 @@ export function readPowerPlan(raw: unknown): PowerPlan {
       const i = item as Record<string, unknown>
       return item && typeof i.equipmentId === 'string' && num(i.quantity, 10000) >= 1 ? [{ equipmentId: i.equipmentId, quantity: Math.floor(num(i.quantity, 10000)) }] : []
     })
-    return [{ id: text(z.id, 40) || crypto.randomUUID(), name: text(z.name, 80), kind, items, extraKw: num(z.extraKw, 2000) }]
+    const distro = DISTRO_KINDS.includes(z.distro as DistroKind) ? { distro: z.distro as DistroKind, distroName: text(z.distroName, 40) } : {}
+    return [{ id: text(z.id, 40) || crypto.randomUUID(), name: text(z.name, 80), kind, items, extraKw: num(z.extraKw, 2000), ...distro }]
   })
   const generators = (Array.isArray(value.generators) ? value.generators : []).slice(0, 20).flatMap((generator): Generator[] => {
     if (!generator || typeof generator !== 'object') return []

@@ -5,6 +5,17 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.8
+
+- **Power distribution labels**: each place in the event's Power section (roof, trusses…) can pick a distribution –
+  **Socapex** (6 circuits of 16 A), **230 V 16 A outlets** or **400 V CEE 16 / 32 / 63 A** – and an optional distro
+  name. RigTrack splits the lights over circuits and phases itself: largest load first onto the least loaded phase,
+  each circuit up to 80 %.
+- **Labels to print / PDF**: for every Socapex, splitter or CEE outlet a label with phases L1–L3 (load percentage),
+  circuits (phase, amps out of 16 A, percentage) and what is on each circuit (“2× Sample wash”), free circuits marked.
+- A warning for a light that does not fit one circuit and a list of lights on an external dimmer.
+- The whole Power section is now in English too.
+
 ### 13.7
 
 - **Daily database backups**: the encrypted backup (roles, schema, data) now runs every day instead of weekly and is
