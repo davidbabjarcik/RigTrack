@@ -5,6 +5,10 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.8.1 – 4. 12. 2026
+
+- **Harting 16-pin** v rozpiskách rozvodu: 6 okruhov po 16 A ako Socapex, štítky „Harting 1, 2…“.
+
 ### 13.8 – 4. 12. 2026
 
 - **Rozpisky rozvodu elektriny**: pri mieste v Elektrike eventu (strecha, rampy…) sa volí rozvod – **Socapex** (6

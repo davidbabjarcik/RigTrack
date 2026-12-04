@@ -1,14 +1,15 @@
-// Rozpisky rozvodu elektriny k miestu eventu (štítok na rozvádzač / Socapex): ktoré svetlo ide do ktorého okruhu,
+// Rozpisky rozvodu elektriny k miestu eventu (štítok na rozvádzač / Socapex / Harting): ktoré svetlo ide do ktorého okruhu,
 // na ktorej fáze, koľko ampér a koľko percent okruhu aj fázy to je. Rozdelí sa automaticky – od najväčšieho
 // odberu na fázu, ktorá je zatiaľ najmenej zaťažená, okruh sa plní najviac do 80 % (trvalá záťaž).
 import { CONTINUOUS_LOAD, type Load } from './powerPlan'
 
-export const DISTRO_KINDS = ['socapex', 'outlets', 'cee16', 'cee32', 'cee63'] as const
+export const DISTRO_KINDS = ['socapex', 'harting', 'outlets', 'cee16', 'cee32', 'cee63'] as const
 export type DistroKind = (typeof DISTRO_KINDS)[number]
 
 type KindInfo = { label: string; short: string; circuitAmps: number; perLabel: number; threePhaseOutlet: boolean }
 export const DISTRO_INFO: Record<DistroKind, KindInfo> = {
   socapex: { label: 'Socapex 19p – 6 okruhov po 16 A (230 V)', short: 'SOX', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
+  harting: { label: 'Harting 16-pin – 6 okruhov po 16 A (230 V)', short: 'Harting', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
   outlets: { label: '230 V zásuvky 16 A (Schuko / powerCON)', short: 'Rozbočka', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
   cee16: { label: '400 V CEE 16 A (3 fázy)', short: 'CEE 16', circuitAmps: 16, perLabel: 3, threePhaseOutlet: true },
   cee32: { label: '400 V CEE 32 A (3 fázy)', short: 'CEE 32', circuitAmps: 32, perLabel: 3, threePhaseOutlet: true },
@@ -84,7 +85,7 @@ export function distroLabels(loads: Load[], kind: DistroKind, name: string): Dis
       const loadA = onPhase.reduce((sum, circuit) => sum + circuit.loadA, 0)
       return { phase, capacityA, loadA: round1(loadA), percent: capacityA ? Math.round((loadA / capacityA) * 100) : 0 }
     })
-    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
+    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
     labels.push({ number: label + 1, title: name.trim() ? `${name.trim()} · ${unit}` : unit, kind, circuits: labelCircuits, phases })
   }
   return { labels, tooBig: [...new Set(tooBig)], dimmed: [...new Set(dimmed)] }

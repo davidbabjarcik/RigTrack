@@ -45,6 +45,14 @@ describe('rozpisky rozvodu', () => {
     expect(labels[0].phases[0]).toMatchObject({ capacityA: 32, loadA: 11.3, percent: 35 })
   })
 
+  it('Harting 16-pin: 6 okruhov ako Socapex, štítky „Harting 1, 2…“', () => {
+    const { labels } = distroLabels(Array.from({ length: 7 }, () => load('Ukážkový spot 2,6 kW', 2600)), 'harting', '')
+    // 2600 W = 11,3 A – do okruhu (max 12,8 A) sa zmestí len jeden, siedmy ide na druhý Harting.
+    expect(labels.map((label) => label.title)).toEqual(['Harting 1', 'Harting 2'])
+    expect(labels[0].circuits.every((circuit) => circuit.items.length === 1)).toBe(true)
+    expect(labels[1].circuits.filter((circuit) => circuit.items.length > 0)).toHaveLength(1)
+  })
+
   it('230 V zásuvky: rozbočky po 6, nič na rozvod = žiadny štítok', () => {
     expect(distroLabels([], 'outlets', '').labels).toEqual([])
     expect(distroLabels([load('Ukážkový pult', 300)], 'outlets', '').labels[0].title).toBe('Rozbočka 1')

@@ -5,6 +5,10 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.8.1
+
+- **Harting 16-pin** in power distribution labels: 6 circuits of 16 A like Socapex, labels “Harting 1, 2…”.
+
 ### 13.8
 
 - **Power distribution labels**: each place in the event's Power section (roof, trusses…) can pick a distribution –
