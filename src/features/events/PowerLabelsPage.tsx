@@ -8,7 +8,7 @@ import { PrintButton } from '@/components/print/PrintButton'
 import { useCompany } from '@/features/companies/company-context'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { formatDate } from '@/lib/format'
-import { DISTRO_INFO, distroLabels, type DistroLabel, type Phase } from './distroLabels'
+import { DISTRO_INFO, distroDescription, distroLabels, type DistroLabel, type DistroOptions, type Phase } from './distroLabels'
 import { zoneLoads } from './powerPlan'
 import { usePowerPlan } from './powerPlanApi'
 import { useEvents } from './useEvents'
@@ -40,13 +40,13 @@ function Bar({ percent }: { percent: number }) {
 }
 
 /** Jeden štítok: hlavička s fázami, pod ňou okruhy so svetlami (ako sa nalepí na rozvádzač alebo kábel). */
-function Label({ label, zone, event }: { label: DistroLabel; zone: string; event: string }) {
+function Label({ label, zone, event, options }: { label: DistroLabel; zone: string; event: string; options: DistroOptions }) {
   const info = DISTRO_INFO[label.kind]
   return (
     <article className="break-inside-avoid rounded-lg border-2 border-dashed border-neutral-400 p-3" aria-label={`Štítok ${label.title}`}>
       <header className="flex flex-wrap items-baseline gap-x-3 border-b border-black pb-1">
         <h2 className="text-xl font-extrabold">{label.title}</h2>
-        <span className="text-xs text-neutral-700">{info.label}</span>
+        <span className="text-xs text-neutral-700">{distroDescription(label.kind, options)}</span>
         <span className="ml-auto text-[10px] text-neutral-600">
           {zone} · {event}
         </span>
@@ -103,7 +103,7 @@ export function PowerLabelsPage() {
   if (!event || plan.isError || equipment.isError) return <ErrorBlock message="Rozpisky sa nepodarilo načítať." />
 
   const when = event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`
-  const zones = plan.data.zones.filter((zone) => zone.distro).map((zone) => ({ zone, result: distroLabels(zoneLoads(zone, equipment.data).loads, zone.distro!, zone.distroName ?? '') }))
+  const zones = plan.data.zones.filter((zone) => zone.distro).map((zone) => ({ zone, options: { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }, result: distroLabels(zoneLoads(zone, equipment.data).loads, zone.distro!, zone.distroName ?? '', { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }) }))
 
   return (
     <div className="min-h-dvh bg-muted p-2 text-black sm:p-6 print:bg-white print:p-0">
@@ -122,10 +122,10 @@ export function PowerLabelsPage() {
         </header>
         {zones.length === 0 && <p className="text-sm">Pri miestach v Elektrike nie je zvolený rozvod pre rozpisky.</p>}
         <div className="flex flex-col gap-3">
-          {zones.map(({ zone, result }) => (
+          {zones.map(({ zone, options, result }) => (
             <div key={zone.id} className="flex flex-col gap-3">
               {result.labels.map((label) => (
-                <Label key={label.number} label={label} zone={zone.name} event={event.name} />
+                <Label key={label.number} label={label} zone={zone.name} event={event.name} options={options} />
               ))}
               {result.labels.length === 0 && <p className="text-sm">{zone.name}: zatiaľ nič na rozvod.</p>}
               {result.tooBig.length > 0 && <p className="text-sm font-medium text-red-700">{zone.name} – nezmestí sa do jedného okruhu: {result.tooBig.join(', ')}</p>}

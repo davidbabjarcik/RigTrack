@@ -53,6 +53,19 @@ describe('rozpisky rozvodu', () => {
     expect(labels[1].circuits.filter((circuit) => circuit.items.length > 0)).toHaveLength(1)
   })
 
+  it('antoník: fáza obmedzená prívodom CEE 16 A, potom ďalší antoník; počet zásuviek podľa voľby', () => {
+    // 6 × 2 kW: na fáze CEE 16 A (max 12,8 A) sa zmestí len jedno svetlo (8,7 A), takže 3 na antoník.
+    const { labels } = distroLabels(Array.from({ length: 6 }, () => load('Ukážkový spot 2 kW', 2000)), 'antonik', 'Pódium', { feedAmps: 16, outlets: 6 })
+    expect(labels.map((label) => label.title)).toEqual(['Pódium · Antoník 1', 'Pódium · Antoník 2'])
+    expect(labels[0].circuits).toHaveLength(6)
+    expect(labels[0].phases.map((phase) => [phase.capacityA, phase.percent])).toEqual([[16, 54], [16, 54], [16, 54]])
+    // Prívod 32 A: všetkých 6 svetiel na jeden antoník.
+    const big = distroLabels(Array.from({ length: 6 }, () => load('Ukážkový spot 2 kW', 2000)), 'antonik', '', { feedAmps: 32, outlets: 9 })
+    expect(big.labels).toHaveLength(1)
+    expect(big.labels[0].circuits).toHaveLength(9)
+    expect(big.labels[0].phases.map((phase) => phase.capacityA)).toEqual([32, 32, 32])
+  })
+
   it('230 V zásuvky: rozbočky po 6, nič na rozvod = žiadny štítok', () => {
     expect(distroLabels([], 'outlets', '').labels).toEqual([])
     expect(distroLabels([load('Ukážkový pult', 300)], 'outlets', '').labels[0].title).toBe('Rozbočka 1')

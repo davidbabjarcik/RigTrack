@@ -3,7 +3,7 @@
 import type { Equipment } from '@/features/equipment/model'
 import type { EventEquipment } from './model'
 import { unitWatts } from './eventPower'
-import { DISTRO_KINDS, type DistroKind } from './distroLabels'
+import { ANTONIK_FEEDS, ANTONIK_OUTLETS, DISTRO_KINDS, type DistroKind } from './distroLabels'
 
 export const ZONE_KINDS = ['light', 'sound', 'video', 'stage', 'other'] as const
 export type ZoneKind = (typeof ZONE_KINDS)[number]
@@ -34,6 +34,9 @@ export type PowerZone = {
   /** Rozvod k miestu pre rozpisky (Socapex, 230 V zásuvky, 400 V CEE) a označenie rozvádzača. */
   distro?: DistroKind
   distroName?: string
+  /** Antoník: prívod CEE (A na fázu) a počet 230 V zásuviek. */
+  distroFeed?: number
+  distroOutlets?: number
 }
 export type Generator = { id: string; name: string; kva: number; /** Firma, od ktorej je požičaná (prázdne = vlastná). */ supplier: string; partnerId: string | null; note: string }
 export type PowerPlan = { zones: PowerZone[]; generators: Generator[] }
@@ -199,7 +202,13 @@ export function readPowerPlan(raw: unknown): PowerPlan {
       const i = item as Record<string, unknown>
       return item && typeof i.equipmentId === 'string' && num(i.quantity, 10000) >= 1 ? [{ equipmentId: i.equipmentId, quantity: Math.floor(num(i.quantity, 10000)) }] : []
     })
-    const distro = DISTRO_KINDS.includes(z.distro as DistroKind) ? { distro: z.distro as DistroKind, distroName: text(z.distroName, 40) } : {}
+    const distro = DISTRO_KINDS.includes(z.distro as DistroKind) ? {
+          distro: z.distro as DistroKind,
+          distroName: text(z.distroName, 40),
+          ...((ANTONIK_FEEDS as readonly unknown[]).includes(z.distroFeed) ? { distroFeed: z.distroFeed as number } : {}),
+          ...((ANTONIK_OUTLETS as readonly unknown[]).includes(z.distroOutlets) ? { distroOutlets: z.distroOutlets as number } : {}),
+        }
+      : {}
     return [{ id: text(z.id, 40) || crypto.randomUUID(), name: text(z.name, 80), kind, items, extraKw: num(z.extraKw, 2000), ...distro }]
   })
   const generators = (Array.isArray(value.generators) ? value.generators : []).slice(0, 20).flatMap((generator): Generator[] => {

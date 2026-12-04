@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Printer, Trash2, TriangleAlert, X, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DISTRO_INFO, DISTRO_KINDS, distroLabels, type DistroKind } from './distroLabels'
+import { ANTONIK_FEEDS, ANTONIK_OUTLETS, DISTRO_INFO, DISTRO_KINDS, distroDescription, distroLabels, type DistroKind } from './distroLabels'
 import { useEffect, useRef, useState } from 'react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { Button } from '@/components/ui/button'
@@ -470,7 +470,8 @@ function ZoneCard({ zone, equipment, free, canEdit, onChange, onRemove }: {
 /** Rozvod k miestu pre rozpisky: druh (Socapex, 230 V, 400 V CEE), označenie rozvádzača a súhrn okruhov. */
 function DistroChoice({ zone, loads, canEdit, onChange }: { zone: PowerZone; loads: ReturnType<typeof zoneLoads>['loads']; canEdit: boolean; onChange: (zone: PowerZone) => void }) {
   if (!canEdit && !zone.distro) return null
-  const result = zone.distro ? distroLabels(loads, zone.distro, zone.distroName ?? '') : null
+  const options = { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }
+  const result = zone.distro ? distroLabels(loads, zone.distro, zone.distroName ?? '', options) : null
   const circuits = result ? result.labels.flatMap((label) => label.circuits).filter((circuit) => circuit.items.length > 0).length : 0
   return (
     <div className="mt-3 rounded-lg border p-2">
@@ -481,7 +482,7 @@ function DistroChoice({ zone, loads, canEdit, onChange }: { zone: PowerZone; loa
             value={zone.distro ?? ''}
             onChange={(e) => {
               const distro = e.target.value as DistroKind | ''
-              onChange(distro ? { ...zone, distro } : { ...zone, distro: undefined, distroName: undefined })
+              onChange(distro ? { ...zone, distro } : { ...zone, distro: undefined, distroName: undefined, distroFeed: undefined, distroOutlets: undefined })
             }}
           >
             <option value="">{tx('— bez rozpisky —')}</option>
@@ -503,9 +504,23 @@ function DistroChoice({ zone, loads, canEdit, onChange }: { zone: PowerZone; loa
               />
             </label>
           )}
+          {zone.distro === 'antonik' && (
+            <>
+              <SelectField label={tx('Prívod antoníka')} value={String(zone.distroFeed ?? 16)} onChange={(e) => onChange({ ...zone, distroFeed: Number(e.target.value) })}>
+                {ANTONIK_FEEDS.map((amps) => (
+                  <option key={amps} value={amps}>{tf('CEE {0} A (400 V)', amps)}</option>
+                ))}
+              </SelectField>
+              <SelectField label={tx('Zásuvky 230 V na antoníku')} value={String(zone.distroOutlets ?? 6)} onChange={(e) => onChange({ ...zone, distroOutlets: Number(e.target.value) })}>
+                {ANTONIK_OUTLETS.map((count) => (
+                  <option key={count} value={count}>{tf('{0} zásuviek', count)}</option>
+                ))}
+              </SelectField>
+            </>
+          )}
         </div>
       ) : (
-        <p className="font-medium">{tx(DISTRO_INFO[zone.distro!].label)}{zone.distroName ? ` · ${zone.distroName}` : ''}</p>
+        <p className="font-medium">{zone.distro === 'antonik' ? tf('Antoník – prívod CEE {0} A → {1}× 230 V 16 A', options.feedAmps ?? 16, options.outlets ?? 6) : tx(distroDescription(zone.distro!))}{zone.distroName ? ` · ${zone.distroName}` : ''}</p>
       )}
       {result && (
         <p className="mt-2">

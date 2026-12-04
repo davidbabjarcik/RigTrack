@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.9
+
+- **Small distro (“antoník”) in power distribution labels**: a small distro fed by **CEE 16 / 32 / 63 A** with **3, 6,
+  9 or 12 230 V 16 A outlets**. No phase is loaded beyond the feed (on CEE 16 A at most 80 % of 16 A per phase) – when
+  it is full, another distro is added. Label “Antoník 1, 2…” with the feed, phases and what is in each outlet.
+
 ### 13.8.1
 
 - **Harting 16-pin** in power distribution labels: 6 circuits of 16 A like Socapex, labels “Harting 1, 2…”.

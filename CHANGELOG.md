@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.9 – 4. 12. 2026
+
+- **Antoník v rozpiskách rozvodu**: malý rozvádzač s prívodom **CEE 16 / 32 / 63 A** a **3, 6, 9 alebo 12 zásuvkami
+  230 V 16 A**. Fáza sa nepreťaží nad prívod (pri CEE 16 A najviac 80 % zo 16 A na fázu) – keď sa zaplní, pridá sa ďalší
+  antoník. Štítok „Antoník 1, 2…“ s prívodom, fázami a čo je v ktorej zásuvke.
+
 ### 13.8.1 – 4. 12. 2026
 
 - **Harting 16-pin** v rozpiskách rozvodu: 6 okruhov po 16 A ako Socapex, štítky „Harting 1, 2…“.

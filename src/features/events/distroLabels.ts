@@ -3,17 +3,29 @@
 // odberu na fázu, ktorá je zatiaľ najmenej zaťažená, okruh sa plní najviac do 80 % (trvalá záťaž).
 import { CONTINUOUS_LOAD, type Load } from './powerPlan'
 
-export const DISTRO_KINDS = ['socapex', 'harting', 'outlets', 'cee16', 'cee32', 'cee63'] as const
+export const DISTRO_KINDS = ['socapex', 'harting', 'antonik', 'outlets', 'cee16', 'cee32', 'cee63'] as const
 export type DistroKind = (typeof DISTRO_KINDS)[number]
 
 type KindInfo = { label: string; short: string; circuitAmps: number; perLabel: number; threePhaseOutlet: boolean }
 export const DISTRO_INFO: Record<DistroKind, KindInfo> = {
   socapex: { label: 'Socapex 19p – 6 okruhov po 16 A (230 V)', short: 'SOX', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
   harting: { label: 'Harting 16-pin – 6 okruhov po 16 A (230 V)', short: 'Harting', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
+  antonik: { label: 'Antoník – malý rozvádzač (CEE → zásuvky 230 V 16 A)', short: 'Antoník', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
   outlets: { label: '230 V zásuvky 16 A (Schuko / powerCON)', short: 'Rozbočka', circuitAmps: 16, perLabel: 6, threePhaseOutlet: false },
   cee16: { label: '400 V CEE 16 A (3 fázy)', short: 'CEE 16', circuitAmps: 16, perLabel: 3, threePhaseOutlet: true },
   cee32: { label: '400 V CEE 32 A (3 fázy)', short: 'CEE 32', circuitAmps: 32, perLabel: 3, threePhaseOutlet: true },
   cee63: { label: '400 V CEE 63 A (3 fázy)', short: 'CEE 63', circuitAmps: 63, perLabel: 3, threePhaseOutlet: true },
+}
+
+/** Antoník: prívod (A na fázu) a počet 230 V zásuviek. */
+export const ANTONIK_FEEDS = [16, 32, 63] as const
+export const ANTONIK_OUTLETS = [3, 6, 9, 12] as const
+export type DistroOptions = { feedAmps?: number; outlets?: number }
+
+/** Popis rozvodu na štítok (pri antoníku s prívodom a počtom zásuviek). */
+export function distroDescription(kind: DistroKind, options: DistroOptions = {}) {
+  if (kind !== 'antonik') return DISTRO_INFO[kind].label
+  return `Antoník – prívod CEE ${options.feedAmps ?? 16} A → ${options.outlets ?? 6}× 230 V 16 A`
 }
 
 const VOLTS = 230
@@ -30,8 +42,13 @@ export type DistroResult = { labels: DistroLabel[]; tooBig: string[]; dimmed: st
  * Rozpiska pre jedno miesto. Svetlá na externom dimmeri sa sem nerátajú (idú cez dimmer). Kus väčší než
  * 80 % jedného okruhu sa vráti v `tooBig` (napr. 5 kW svetlo na 16 A okruh – treba silnejší prívod).
  */
-export function distroLabels(loads: Load[], kind: DistroKind, name: string): DistroResult {
-  const info = DISTRO_INFO[kind]
+export function distroLabels(loads: Load[], kind: DistroKind, name: string, options: DistroOptions = {}): DistroResult {
+  const base = DISTRO_INFO[kind]
+  const antonik = kind === 'antonik'
+  const info = antonik ? { ...base, perLabel: options.outlets ?? 6 } : base
+  // Antoník: fáza je obmedzená prívodom (CEE 16 A = 16 A na fázu), nielen súčtom zásuviek.
+  const feedLimit = antonik ? (options.feedAmps ?? 16) * CONTINUOUS_LOAD : Infinity
+  const labelPhase = (label: number, phase: Phase) => circuits.filter((circuit) => circuit.label === label && circuit.phase === phase).reduce((sum, circuit) => sum + circuit.loadA, 0)
   const limit = info.circuitAmps * CONTINUOUS_LOAD
   const circuits: { phase: Phase; label: number; loads: Load[]; loadA: number }[] = []
   const phaseTotals = [0, 0, 0]
@@ -51,7 +68,7 @@ export function distroLabels(loads: Load[], kind: DistroKind, name: string): Dis
     const pick = () =>
       circuits
         .map((circuit, index) => ({ circuit, index }))
-        .filter(({ circuit }) => circuit.loadA + need <= limit + 1e-9)
+        .filter(({ circuit }) => circuit.loadA + need <= limit + 1e-9 && labelPhase(circuit.label, circuit.phase) + need <= feedLimit + 1e-9)
         .sort((a, b) => phaseTotals[a.circuit.phase - 1] - phaseTotals[b.circuit.phase - 1] || a.circuit.loadA - b.circuit.loadA || a.index - b.index)[0]?.circuit
     let target = pick()
     if (!target) {
@@ -81,11 +98,11 @@ export function distroLabels(loads: Load[], kind: DistroKind, name: string): Dis
     const phases: LabelPhase[] = ([1, 2, 3] as const).map((phase) => {
       const onPhase = own.filter((circuit) => circuit.phase === phase)
       // Socapex / zásuvky: fáza nesie všetky svoje okruhy (2 × 16 A = 32 A); CEE: ampéry zásuvky.
-      const capacityA = info.threePhaseOutlet ? info.circuitAmps : onPhase.length * info.circuitAmps
+      const capacityA = info.threePhaseOutlet ? info.circuitAmps : antonik ? Math.min(options.feedAmps ?? 16, onPhase.length * info.circuitAmps) : onPhase.length * info.circuitAmps
       const loadA = onPhase.reduce((sum, circuit) => sum + circuit.loadA, 0)
       return { phase, capacityA, loadA: round1(loadA), percent: capacityA ? Math.round((loadA / capacityA) * 100) : 0 }
     })
-    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
+    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'antonik' ? `Antoník ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
     labels.push({ number: label + 1, title: name.trim() ? `${name.trim()} · ${unit}` : unit, kind, circuits: labelCircuits, phases })
   }
   return { labels, tooBig: [...new Set(tooBig)], dimmed: [...new Set(dimmed)] }

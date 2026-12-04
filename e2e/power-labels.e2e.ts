@@ -49,3 +49,33 @@ test('elektrika: rozvod Socapex pri mieste a rozpisky na tlač', async ({ page }
   await expect(label).toContainText('32 A / fáza')
   await page.screenshot({ path: info.outputPath(`rozpisky-${info.project.name}.png`), fullPage: true })
 })
+
+test('elektrika: antoník s prívodom CEE 16 A – svetlá na dva antoníky', async ({ page }) => {
+  await signIn(page)
+  await fakeBackend(page, {
+    events: [event],
+    equipment: [spot],
+    event_equipment: [{ company_id: COMPANY_ID, event_id: EVENT_ID, equipment_id: SPOT, quantity: 5, case_id: null }],
+    event_power_plans: [{ company_id: COMPANY_ID, event_id: EVENT_ID, plan: { zones: [zone], generators: [] } }],
+  })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+  await page.getByLabel('Rozvod pre rozpisky').selectOption('antonik')
+  await expect(page.getByLabel('Prívod antoníka')).toHaveValue('16')
+  await expect(page.getByText(/Rozpiska: 2 štítkov, 5 obsadených okruhov · Antoník 1/)).toBeVisible()
+  const saved = page.waitForRequest((req) => req.url().includes('/event_power_plans') && ['PATCH', 'POST'].includes(req.method()) && (req.postData() ?? '').includes('"distroOutlets":9'))
+  await page.getByLabel('Prívod antoníka').selectOption('32')
+  await page.getByLabel('Zásuvky 230 V na antoníku').selectOption('9')
+  await expect(page.getByText(/Rozpiska: 1 štítkov, 5 obsadených okruhov · Antoník 1/)).toBeVisible()
+  expect((await saved).postDataJSON().plan.zones[0]).toMatchObject({ distro: 'antonik', distroFeed: 32 })
+
+  await fakeBackend(page, {
+    events: [event],
+    equipment: [spot],
+    event_power_plans: [{ company_id: COMPANY_ID, event_id: EVENT_ID, plan: { zones: [{ ...zone, distro: 'antonik', distroFeed: 32, distroOutlets: 9 }], generators: [] } }],
+  })
+  await page.goto(`/events/${EVENT_ID}/power-labels`)
+  const label = page.getByRole('article', { name: 'Štítok Antoník 1' })
+  await expect(label).toContainText('Antoník – prívod CEE 32 A → 9× 230 V 16 A')
+  await expect(label.getByRole('region', { name: 'Okruh 9' })).toBeVisible()
+  await expect(label).toContainText('32 A / fáza')
+})
