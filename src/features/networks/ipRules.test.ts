@@ -21,6 +21,11 @@ describe('proposeIps', () => {
     expect(result.map((row) => row.ip)).toEqual(['192.168.1.11', '192.168.1.12', '192.168.1.151', '192.168.1.160'])
   })
 
+  it('skips equipment that takes its address from DHCP', () => {
+    const result = proposeIps(network, DEFAULT_IP_RULES, [item('wash', { kind: 'light', attributes: { ipDhcp: true } }), item('beam', { kind: 'light' })], [])
+    expect(result.map((row) => [row.ip, row.dhcp ?? false])).toEqual([[null, true], ['192.168.1.151', false]])
+  })
+
   it('reports a full range and works on other prefixes', () => {
     const rules = [{ label: 'Svetlo', kind: 'light' as const, match: '', from: 2, to: 3 }]
     const items = [item('a', { kind: 'light' }), item('b', { kind: 'light' }), item('c', { kind: 'light' })]

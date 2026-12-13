@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/field'
-import { equipmentKeys, saveEquipmentIp } from '@/features/equipment/api'
+import { equipmentKeys, saveEquipmentIp, setEquipmentDhcp } from '@/features/equipment/api'
 import { EQUIPMENT_KINDS, isGone, KIND_LABELS, type Equipment } from '@/features/equipment/model'
 import { tf, tx } from '@/lib/i18n'
 import { ipRuleKeys, saveIpRules, useIpRules } from './api'
@@ -98,18 +98,26 @@ export function IpAssign({
   // Predvolene technika, ktorá je v sieti (má MAC), no nemá IP ani DHCP.
   const [picked, setPicked] = useState<string[]>(() => active.filter((item) => item.macAddress && !item.ipAddress && !item.attributes?.ipDhcp).map((item) => item.id))
   const [saved, setSaved] = useState<number | null>(null)
-  const chosen = active.filter((item) => picked.includes(item.id))
+  // Technika, ktorá má na zariadení nastavené DHCP – pevnú IP nedostane, len sa tak označí.
+  const [dhcpIds, setDhcpIds] = useState<string[]>([])
+  const chosen = active
+    .filter((item) => picked.includes(item.id))
+    .map((item) => (dhcpIds.includes(item.id) ? { ...item, attributes: { ...item.attributes, ipDhcp: true } } : item))
   const inThis = network ? usedIps.filter((ip) => inNetwork(ip, network)) : []
   const proposals = network ? proposeIps(network, rules, chosen, inThis) : []
   const changes = proposals.filter((proposal) => proposal.ip && !active.find((item) => item.id === proposal.equipmentId)?.ipAddress)
+  const dhcpMarks = active.filter((item) => picked.includes(item.id) && dhcpIds.includes(item.id) && !item.attributes?.ipDhcp)
+  const dhcpCount = active.filter((item) => item.attributes?.ipDhcp && !item.ipAddress).length
   const save = useMutation({
     mutationFn: async () => {
       for (const proposal of changes) await saveEquipmentIp(companyId, active.find((item) => item.id === proposal.equipmentId)!, proposal.ip!)
-      return changes.length
+      for (const item of dhcpMarks) await setEquipmentDhcp(companyId, item)
+      return changes.length + dhcpMarks.length
     },
     onSuccess: (count) => {
       setSaved(count)
       setPicked([])
+      setDhcpIds([])
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: equipmentKeys.list(companyId) }),
   })
@@ -118,7 +126,7 @@ export function IpAssign({
     <div className="mb-3 flex flex-col gap-3 rounded-xl border bg-surface p-4 print:hidden">
       <div>
         <p className="font-medium">{tx('Prideliť IP podľa pravidiel')}</p>
-        <p className="text-sm text-muted-foreground">{tx('Technika bez IP dostane prvú voľnú adresu z rozsahu svojho druhu. Obsadené adresy, router a rozsah DHCP sa vynechajú, existujúce IP sa nemenia. Uloží sa až po potvrdení.')}</p>
+        <p className="text-sm text-muted-foreground">{tx('Technika bez IP dostane prvú voľnú adresu z rozsahu svojho druhu. Ak má zariadenie nastavené DHCP, zaškrtnite DHCP – adresu mu pridelí router. Obsadené adresy, router a rozsah DHCP sa vynechajú, existujúce IP sa nemenia. Uloží sa až po potvrdení.')}</p>
       </div>
       {usable.length === 0 ? (
         <p className="text-sm text-muted-foreground">{tx('Najprv pri sieti vyplňte IP rozsah (napr. 192.168.1.0/24) alebo IP routera.')}</p>
@@ -144,7 +152,7 @@ export function IpAssign({
             >
               <option value="">{tx('— vyberte techniku bez IP —')}</option>
               {active
-                .filter((item) => !item.ipAddress && !picked.includes(item.id))
+                .filter((item) => !item.ipAddress && !item.attributes?.ipDhcp && !picked.includes(item.id))
                 .map((item) => (
                   <option key={item.id} value={item.id}>
                     {[item.name, item.inventoryNumber].filter(Boolean).join(' · ')}
@@ -152,7 +160,8 @@ export function IpAssign({
                 ))}
             </select>
           </label>
-          {saved !== null && <p className="text-sm text-emerald-700 dark:text-emerald-300">{tf('Pridelené IP adresy: {0}.', saved)}</p>}
+          {dhcpCount > 0 && <p className="text-sm text-muted-foreground">{tf('Technika s DHCP na zariadení ({0}) sa vynecháva – adresu jej pridelí router.', dhcpCount)}</p>}
+          {saved !== null && <p className="text-sm text-emerald-700 dark:text-emerald-300">{tf('Uložené: {0}.', saved)}</p>}
           {proposals.length > 0 && (
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full min-w-[32rem] text-sm">
@@ -161,6 +170,7 @@ export function IpAssign({
                     <th className="px-3 py-2 font-medium">{tx('Technika')}</th>
                     <th className="px-3 py-2 font-medium">{tx('Pravidlo')}</th>
                     <th className="px-3 py-2 font-medium">{tx('Navrhnutá IP')}</th>
+                    <th className="px-3 py-2 font-medium">{tx('DHCP')}</th>
                     <th className="w-10" />
                   </tr>
                 </thead>
@@ -171,7 +181,22 @@ export function IpAssign({
                       <tr key={proposal.equipmentId}>
                         <td className="px-3 py-2 font-medium">{item.name}</td>
                         <td className="px-3 py-2 text-muted-foreground">{proposal.rule ? `${proposal.rule.label ? tx(proposal.rule.label) : tx('bez názvu')} (${proposal.rule.from}–${proposal.rule.to})` : tx('žiadne pravidlo nesedí')}</td>
-                        <td className="px-3 py-2 font-mono">{proposal.ip ?? <span className="font-sans text-destructive">{proposal.rule ? tx('rozsah je plný') : '—'}</span>}</td>
+                        <td className="px-3 py-2 font-mono">
+                          {proposal.dhcp ? (
+                            <span className="font-sans text-muted-foreground">{tx('pridelí router')}</span>
+                          ) : (
+                            (proposal.ip ?? <span className="font-sans text-destructive">{proposal.rule ? tx('rozsah je plný') : '—'}</span>)
+                          )}
+                        </td>
+                        <td className="px-3 py-2">
+                          <input
+                            type="checkbox"
+                            className="size-4"
+                            aria-label={tf('{0} má na zariadení DHCP', item.name)}
+                            checked={dhcpIds.includes(item.id)}
+                            onChange={(event) => setDhcpIds(event.target.checked ? [...dhcpIds, item.id] : dhcpIds.filter((id) => id !== item.id))}
+                          />
+                        </td>
                         <td className="px-2 py-2">
                           <Button variant="ghost" size="sm" aria-label={tf('Nepriraďovať {0}', item.name)} onClick={() => setPicked(picked.filter((id) => id !== item.id))}>
                             <X className="size-4" aria-hidden />
@@ -186,8 +211,8 @@ export function IpAssign({
           )}
           {save.isError && <p role="alert" className="text-sm text-destructive">{tx('Niektoré IP adresy sa nepodarilo uložiť. Skontrolujte oprávnenie „Vidieť IP a MAC adresy“.')}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button disabled={changes.length === 0 || save.isPending} onClick={() => save.mutate()}>
-              {save.isPending ? tx('Ukladám…') : tf('Prideliť IP ({0})', changes.length)}
+            <Button disabled={changes.length + dhcpMarks.length === 0 || save.isPending} onClick={() => save.mutate()}>
+              {save.isPending ? tx('Ukladám…') : tf('Uložiť ({0})', changes.length + dhcpMarks.length)}
             </Button>
             <Button variant="ghost" onClick={onClose}>{tx('Zavrieť')}</Button>
           </div>

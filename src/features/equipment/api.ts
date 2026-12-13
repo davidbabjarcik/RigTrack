@@ -277,6 +277,14 @@ export async function saveUnitInfo(companyId: string, equipmentId: string, unitI
 /** Čo sa pri „Upraviť všetky naraz“ prenesie na ostatné časti rozdelenej techniky (nie počet, čísla kusov, case, stav). */
 const GROUP_COLUMNS = ['name', 'kind', 'attributes', 'category_id', 'manufacturer', 'model', 'service_interval_months', 'hours_interval_months', 'rental_price', 'min_quantity', 'note', 'photo_path', 'owner_staff_id']
 
+/** Technika berie adresu z DHCP (nastavené na zariadení) – pevná IP sa jej nepriraďuje. */
+export async function setEquipmentDhcp(companyId: string, item: Pick<Equipment, 'id' | 'attributes'>) {
+  const next: EquipmentAttributes = { ...item.attributes, ipDhcp: true }
+  const { data, error } = await getSupabase().from('equipment').update({ attributes: next }).eq('company_id', companyId).eq('id', item.id).select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('Not updated')
+}
+
 /** Kábel na hárku s obsahom case ako príslušenstvo (karta) namiesto tabuľky dĺžok. */
 export async function setSheetAccessory(companyId: string, equipmentId: string, attributes: EquipmentAttributes, on: boolean) {
   const next: EquipmentAttributes = { ...attributes, sheetAccessory: on }

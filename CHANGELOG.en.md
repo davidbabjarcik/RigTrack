@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.17
+
+- **Equipment on DHCP is skipped when assigning IPs**: a device set to DHCP ("DHCP" in the equipment form) gets no
+  fixed address – the router assigns one. In the proposal each item can be ticked as **DHCP**; saving marks it so instead
+  of assigning an IP.
+
 ### 13.16
 
 - **Demo updated with 12.18–13.15**: the sample company has a light with two hour counters and readings, tracked firmware

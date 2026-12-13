@@ -38,11 +38,12 @@ export function ruleFor(item: Pick<Equipment, 'kind' | 'name' | 'model' | 'manuf
 
 const toIp = (value: number) => [24, 16, 8, 0].map((shift) => Math.floor(value / 2 ** shift) % 256).join('.')
 
-export type IpProposal = { equipmentId: string; ip: string | null; rule: IpRule | null }
+/** `dhcp` = technika berie adresu z DHCP (nastavené na zariadení), pevná IP sa jej nedáva. */
+export type IpProposal = { equipmentId: string; ip: string | null; rule: IpRule | null; dhcp?: boolean }
 
 /**
  * Návrh adries pre vybranú techniku: z rozsahu jej pravidla prvá adresa, ktorú nemá nikto iný, nie je to router,
- * nepatrí do rozsahu DHCP a je v sieti. Nič existujúce sa nemení – technika s IP sa preskočí.
+ * nepatrí do rozsahu DHCP a je v sieti. Nič existujúce sa nemení – technika s IP alebo s DHCP sa preskočí.
  */
 export function proposeIps(
   network: Pick<WifiNetwork, 'subnet' | 'routerIp' | 'dhcp' | 'dhcpStart' | 'dhcpEnd'>,
@@ -63,6 +64,7 @@ export function proposeIps(
     .map((item) => {
       const rule = ruleFor(item, rules) ?? null
       if (item.ipAddress) return { equipmentId: item.id, ip: item.ipAddress, rule }
+      if (item.attributes?.ipDhcp) return { equipmentId: item.id, ip: null, rule, dhcp: true }
       if (!rule) return { equipmentId: item.id, ip: null, rule }
       for (let offset = rule.from; offset <= Math.min(rule.to, size - 2); offset++) {
         const value = start + offset

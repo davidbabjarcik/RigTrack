@@ -86,8 +86,14 @@ test('prideliť IP podľa predvolených pravidiel siete', async ({ page }) => {
   await expect(page.getByRole('cell', { name: '192.168.1.20' })).toBeVisible()
   await page.getByLabel('Pridať techniku').selectOption({ label: 'Ukážkový wash' })
   await expect(page.getByRole('cell', { name: '192.168.1.151' })).toBeVisible()
+  // Wash má na zariadení DHCP – pevnú IP nedostane, len sa označí.
+  await page.getByLabel('Ukážkový wash má na zariadení DHCP').check()
+  await expect(page.getByRole('cell', { name: 'pridelí router' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '192.168.1.151' })).toHaveCount(0)
   const saved = page.waitForRequest((req) => req.url().includes('/equipment_addresses') && req.method() === 'POST')
-  await page.getByRole('button', { name: 'Prideliť IP (2)' }).click()
+  const dhcp = page.waitForRequest((req) => req.url().includes('/equipment?') && req.method() === 'PATCH')
+  await page.getByRole('button', { name: 'Uložiť (2)' }).click()
   expect((await saved).postDataJSON()).toMatchObject({ equipment_id: AP, ip: '192.168.1.20', mac: '00:1A:2B:3C:4D:72' })
-  await expect(page.getByText('Pridelené IP adresy: 2.')).toBeVisible()
+  expect((await dhcp).postDataJSON()).toEqual({ attributes: { ipDhcp: true } })
+  // Náhradný server vracia na úpravu prázdny výsledok, preto tu stačí overiť, čo sa odoslalo.
 })

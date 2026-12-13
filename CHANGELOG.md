@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.17 – 13. 12. 2026
+
+- **Technika s DHCP sa pri prideľovaní IP vynechá**: zariadenie, ktoré má nastavené DHCP (v úprave techniky „DHCP“),
+  pevnú adresu nedostane – adresu mu pridelí router. V návrhu sa dá pri každom kuse zaškrtnúť **DHCP** a uložením sa
+  technika tak označí namiesto pridelenia IP.
+
 ### 13.16 – 13. 12. 2026
 
 - **Demo doplnené o novinky 12.18–13.15**: ukážková firma má svetlo s dvoma počítadlami hodín a odčítaniami, sledovaný
