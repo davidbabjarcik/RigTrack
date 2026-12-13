@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.10-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.11-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.11** | Čistejší vzhľad – menej kariet, bez farebných ľavých pruhov a iskričiek |
 | **13.10** | Firmvér techniky – verzie po kusoch, kusy pozadu a týždenná kontrola stránky výrobcu |
 | **13.9.1** | Celkové vyťaženie na štítkoch rozpisky rozvodu |
 | **13.9** | Antoník (malý rozvádzač CEE → 230 V) v rozpiskách rozvodu |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **13.6** | Nákres zapojenia pultu a stageboxov a patch sheet do PDF |
 | **13.5** | Rýchlejšie prvé načítanie appky |
 | **13.4** | Návrat v pláne nakladania – odškrtávanie a upozornenie, čo sa nevrátilo |
-| **13.3** | Zdieľanie plánu nakladania odkazom a tlač do PDF |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

@@ -251,7 +251,7 @@ function PartChildren({ part, index, equipment, defaultDays, remaining, eventIte
     onChange(next)
   }
   return (
-    <div className="flex flex-col gap-3 border-l-2 border-accent/30 pl-3">
+    <div className="flex flex-col gap-3 border-l pl-3">
       {part.parts.map((child, subIndex) => (
         <PartEditor
           key={child.id}

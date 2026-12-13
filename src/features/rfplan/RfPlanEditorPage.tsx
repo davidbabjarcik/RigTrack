@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, FileDown, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeft, FileDown, ListPlus, Plus, Save, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
@@ -144,7 +144,7 @@ function Editor({ event, initial }: { event: CompanyEvent; initial: RfPlan }) {
           </select>
         )}
         <Button size="sm" disabled={draft.channels.length === 0} onClick={runSuggest}>
-          <Sparkles className="size-4" aria-hidden />{tx('Navrhnúť chýbajúce frekvencie')}
+          <ListPlus className="size-4" aria-hidden />{tx('Navrhnúť chýbajúce frekvencie')}
         </Button>
         <Button size="sm" variant="ghost" disabled={draft.channels.every((channel) => channel.locked || channel.freq_mhz === null)} onClick={clearUnlocked}>{tx('Vymazať nezamknuté')}</Button>
       </div>

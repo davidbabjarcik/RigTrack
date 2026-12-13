@@ -404,8 +404,9 @@ function CandidateList({ list, empty, onAdd, onDrag }: { list: Candidate[]; empt
               if (candidate.used || event.pointerType !== 'mouse') return
               onDrag(candidate)
             }}
-            className={cn('flex w-full items-center gap-2 rounded-lg border-l-4 px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-40', kindColor(candidate.kind).split(' ')[0])}
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-40"
           >
+            <span className={cn('size-3 shrink-0 rounded-sm border', kindColor(candidate.kind))} aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{candidate.name}</span>
               <span className="block truncate text-xs text-muted-foreground">{candidate.used ? tx('už v racku') : candidate.detail}</span>

@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.11
+
+- **Cleaner look**: the About page no longer has a row of icon cards – the short points and the feature list are
+  separated by lines. The home page lost the numbering of feature groups and the arrow on the button.
+- Coloured left-edge stripes were replaced by the icon colour, a dot or a tint: calendar, tasks, event equipment
+  import, picking equipment for a rack and obstacles in a vehicle's cargo space.
+- Sparkle icons were replaced by icons that say what they do (news, suggesting frequencies, filling in details).
+
 ### 13.10
 
 - **Equipment firmware** (Equipment → Firmware): tracked models with the latest version and manufacturer page,

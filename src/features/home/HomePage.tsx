@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   Boxes,
   CalendarDays,
   FileText,
@@ -211,8 +210,8 @@ export function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               {signedIn ? (
                 <Link to="/" className={primary}>
+                  <LogIn className="size-4" aria-hidden />
                   {signIn}
-                  <ArrowRight className="size-4" aria-hidden />
                 </Link>
               ) : (
                 <>
@@ -243,13 +242,12 @@ export function HomePage() {
           <div className="mx-auto max-w-6xl px-4 py-16">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('Čo RigTrack robí', 'What RigTrack does')}</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">
-              {t('Namiesto tabuliek, papierov a správ – jedno miesto pre celý tím, v poradí, v akom práca naozaj ide.', 'Instead of spreadsheets, paper and messages – one place for the whole team, in the order the work really goes.')}
+              {t('Namiesto tabuliek, papierov a správ – jedno miesto pre celý tím, v poradí, v akom ide práca.', 'Instead of spreadsheets, paper and messages – one place for the whole team, in the order the work goes.')}
             </p>
             <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-2">
               {GROUPS.map((group, index) => (
                 <section key={group.title[0]} aria-labelledby={`skupina-${index}`}>
-                  <p className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, '0')}</p>
-                  <h3 id={`skupina-${index}`} className="mt-1 text-lg font-semibold">{pick(group.title)}</h3>
+                  <h3 id={`skupina-${index}`} className="text-lg font-semibold">{pick(group.title)}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{pick(group.lead)}</p>
                   <ul className="mt-4">
                     {group.items.map((item) => (

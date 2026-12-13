@@ -64,7 +64,7 @@ function weekday(isoDate: string) {
 function EntryRow({ entry, showDate }: { entry: AgendaEntry; showDate?: boolean }) {
   const Icon = ICONS[entry.kind]
   return (
-    <Link to={entry.to} className={cn('flex items-center gap-3 border-l-4 px-4 py-3 hover:bg-muted', KIND_STYLES[entry.kind].bar)}>
+    <Link to={entry.to} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
       <Icon className={cn('size-5 shrink-0', KIND_STYLES[entry.kind].text)} aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{entry.title}</span>

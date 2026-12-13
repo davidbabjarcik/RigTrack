@@ -115,14 +115,14 @@ function Review({ companyId, event, report, equipment, aliases }: { companyId: s
           const owned = target ? ownedUnderName(target, equipment) : null
           const tone =
             row.decision === ''
-              ? 'border-l-destructive'
+              ? 'bg-red-50 dark:bg-red-950/30'
               : row.match.status === 'suggested' && row.decision === row.match.equipmentId
-                ? 'border-l-amber-500'
+                ? 'bg-amber-50 dark:bg-amber-950/30'
                 : row.decision === SKIP
-                  ? 'border-l-muted'
-                  : 'border-l-emerald-500'
+                  ? ''
+                  : 'bg-emerald-50/60 dark:bg-emerald-950/20'
           return (
-            <li key={row.key} className={cn('flex flex-wrap items-end gap-3 border-l-4 px-4 py-3', tone)}>
+            <li key={row.key} className={cn('flex flex-wrap items-end gap-3 px-4 py-3', tone)}>
               <Field
                 label={tx('Počet')}
                 type="number"

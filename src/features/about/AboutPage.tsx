@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, ListChecks, Sparkles, ShieldCheck, Smartphone, UserRound } from 'lucide-react'
+import { ArrowLeft, Megaphone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CheckUpdateButton } from '@/components/feedback/CheckUpdateButton'
 import { useAuth } from '@/features/auth/auth-context'
@@ -19,14 +19,14 @@ export function AboutPage() {
         {signedIn ? tx('Späť') : tx('Prihlásenie')}
       </Link>
 
-      <header className="flex flex-col gap-5 rounded-2xl border bg-surface p-6 sm:flex-row sm:items-center sm:p-8">
-        <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-20 shrink-0 rounded-2xl" />
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-16 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold tracking-tight">{tx('O aplikácii RigTrack')}</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">{tx('Evidencia techniky a eventov pre zvukárov, osvetľovačov a celé produkčné firmy – od skladu cez nakladanie až po vyúčtovanie.')}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link to="/changelog" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90">
-              <Sparkles className="size-4" aria-hidden />{tx('Čo je nové vo verzii')}{' '}{APP_VERSION}
+              <Megaphone className="size-4" aria-hidden />{tx('Čo je nové vo verzii')}{' '}{APP_VERSION}
             </Link>
             <CheckUpdateButton />
             {!signedIn && (
@@ -36,28 +36,26 @@ export function AboutPage() {
         </div>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={tx('V skratke')}>
+      <dl className="grid gap-x-8 sm:grid-cols-2" aria-label={tx('V skratke')}>
         {[
-          { icon: Building2, title: tx('Viac firiem'), text: tx('Jeden účet, prepínanie medzi firmami.') },
-          { icon: UserRound, title: tx('Môj profil'), text: tx('Profil, technika a zariadenia raz pre všetky firmy.') },
-          { icon: Smartphone, title: tx('Na mobile'), text: 'Pridajte si appku na plochu, funguje aj s push upozorneniami.' },
-          { icon: ShieldCheck, title: tx('Oprávnenia'), text: tx('Admin určí, kto čo vidí a smie meniť.') },
+          { title: tx('Viac firiem'), text: tx('Jeden účet, prepínanie medzi firmami.') },
+          { title: tx('Môj profil'), text: tx('Profil, technika a zariadenia raz pre všetky firmy.') },
+          { title: tx('Na mobile'), text: tx('Pridajte si appku na plochu, funguje aj s push upozorneniami.') },
+          { title: tx('Oprávnenia'), text: tx('Admin určí, kto čo vidí a smie meniť.') },
         ].map((item) => (
-          <div key={item.title} className="rounded-xl border bg-surface p-4">
-            <item.icon className="size-5 text-accent" aria-hidden />
-            <p className="mt-2 font-medium">{item.title}</p>
-            <p className="text-sm text-muted-foreground">{item.text}</p>
+          <div key={item.title} className="border-t py-3">
+            <dt className="font-medium">{item.title}</dt>
+            <dd className="text-sm text-muted-foreground">{item.text}</dd>
           </div>
         ))}
-      </section>
+      </dl>
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-          <ListChecks className="size-5 text-accent" aria-hidden />{tx('Čo vie')}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="mb-2 text-lg font-semibold">{tx('Čo vie')}</h2>
+        <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {modules.map((item) => (
-            <li key={item.id} className="flex items-start gap-3 rounded-xl border bg-surface p-4">
-              <item.icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+            <li key={item.id} className="flex items-start gap-3 border-t py-3">
+              <item.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span>
                 <span className="block font-medium">{tx(item.label)}</span>
                 <span className="block text-sm text-muted-foreground">{tx(item.description)}</span>
@@ -67,8 +65,8 @@ export function AboutPage() {
         </ul>
       </section>
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
-      <section className="rounded-xl border bg-surface p-5 text-sm">
+      <div className="grid items-start gap-x-8 gap-y-6 md:grid-cols-2">
+      <section className="border-t pt-4 text-sm">
         <h2 className="mb-2 text-base font-semibold">{tx('Ako začať')}</h2>
         <ol className="list-decimal space-y-1.5 pl-5 leading-relaxed">
           <li>{tx('Prihláste sa e-mailom a vytvorte firmu – alebo prijmite pozvánku od admina vašej firmy.')}</li>
@@ -78,7 +76,7 @@ export function AboutPage() {
         </ol>
       </section>
 
-      <section className="rounded-xl border bg-surface p-5 text-sm">
+      <section className="border-t pt-4 text-sm">
         <h2 className="mb-2 text-base font-semibold">{tx('Vaše údaje')}</h2>
         <ul className="list-disc space-y-1.5 pl-5 leading-relaxed">
           <li>{tx('Každá firma vidí len svoje údaje; čo kto smie vidieť a meniť, určuje admin firmy.')}</li>

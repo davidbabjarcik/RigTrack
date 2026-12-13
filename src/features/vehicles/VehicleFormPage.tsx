@@ -190,8 +190,8 @@ function VehicleForm({ companyId, current }: { companyId: string; current: Vehic
             {obstacles.fields.map((field, index) => (
               <li
                 key={field.id}
-                className="grid grid-cols-2 items-end gap-3 rounded-lg border border-l-8 p-3 sm:grid-cols-4 lg:grid-cols-7"
-                style={{ borderLeftColor: obstacleFill(index) }}
+                className="grid grid-cols-2 items-end gap-3 rounded-lg border-2 p-3 sm:grid-cols-4 lg:grid-cols-7"
+                style={{ borderColor: obstacleFill(index) }}
               >
                 <Field
                   label={tf('{0} – názov', obstacleLetter(index))}

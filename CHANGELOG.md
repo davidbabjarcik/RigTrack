@@ -5,6 +5,14 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.11 – 13. 12. 2026
+
+- **Čistejší vzhľad**: stránka O aplikácii bez rady kariet s ikonami – krátke body a zoznam funkcií sú oddelené
+  čiarami. Na úvodnej stránke zmizlo číslovanie skupín funkcií a šípka na tlačidle.
+- Farebné pruhy na ľavom okraji nahradila farba ikony, bodka alebo podfarbenie: kalendár, úlohy, import techniky
+  k eventu, výber techniky do racku a prekážky v nákladnom priestore vozidla.
+- Ikony iskričiek nahradili ikony podľa významu (novinky, navrhnutie frekvencií, doplnenie údajov).
+
 ### 13.10 – 4. 12. 2026
 
 - **Firmvér techniky** (Technika → Firmvér): sledované modely s najnovšou verziou a stránkou výrobcu, verzia

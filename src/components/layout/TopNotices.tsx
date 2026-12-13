@@ -1,6 +1,6 @@
 import { profileComplete, usePersonalProfile } from '@/features/profile/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, FileChartColumn, Gift, ShieldCheck, Smartphone, Sparkles, UserRoundPen, X } from 'lucide-react'
+import { Bell, CheckCheck, FileChartColumn, Gift, ShieldCheck, Smartphone, UserRoundPen, Megaphone, PackageCheck, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -129,7 +129,7 @@ function UpdateNotice() {
   }
   return (
     <div role="status" className="flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm dark:border-emerald-900 dark:bg-emerald-950/40">
-      <Sparkles className="size-5 shrink-0 text-emerald-600" aria-hidden />
+      <Megaphone className="size-5 shrink-0 text-emerald-600" aria-hidden />
       <span className="flex-1">
         <span className="font-medium">{tx('RigTrack má novú verziu')}{' '}{APP_VERSION}.</span>{' '}
         <Link to="/changelog" className="text-accent hover:underline" onClick={close}>{tx('Pozrite, čo je nové')}</Link>
@@ -183,7 +183,7 @@ function IncompleteEquipmentNotice({ companyId, userId }: { companyId: string; u
     <div className="mx-auto flex w-full max-w-5xl px-4 pt-2 md:px-8 print:hidden">
       <div className="flex flex-1 flex-col gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
         <div className="flex items-start gap-3">
-          <Sparkles className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+          <PackageCheck className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
           <button type="button" className="flex-1 text-left hover:underline" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="font-medium">{list.length === 1 ? tx('Doplňte údaje k technike, ktorú ste pridali:') : tx('Doplňte údaje k technike, ktorú ste pridali')}</span>{' '}
             {list.length === 1 ? `${list[0].name} – chýba ${list[0].missing.join(', ')}` : `(${list.length}) – ${list.slice(0, 3).map((item) => item.name).join(', ')}${list.length > 3 ? '…' : ''}`}
