@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.15 – 13. 12. 2026
+
+- **Prideliť IP podľa pravidiel** (Siete → IP tabuľka): technika bez IP dostane prvú voľnú adresu z rozsahu svojho druhu
+  – predvolene pulty .10–.19, zvuk .20–.49, bezdrôty .50–.69, DJ .70–.89, ostatné .90–.99, svetlo .100–.199, video
+  .200–.229, IT .230–.249. Obsadené adresy, router a rozsah DHCP sa vynechajú, existujúce IP sa nemenia a uloží sa až
+  po potvrdení návrhu.
+- **Pravidlá siete**: firma si pri každej sieti upraví rozsahy, druh techniky a slová v názve (napr. pult|mix); bez
+  nastavenia platia predvolené.
+- Databáza: migrácia 0217 (pravidlá pri sieti).
+
 ### 13.14 – 13. 12. 2026
 
 - **Sériové číslo zo štítku**: tlačidlo pri sériovom čísle techniky aj pri každom kuse odfotí štítok a doplní hodnotu

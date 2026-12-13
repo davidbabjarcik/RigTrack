@@ -68,3 +68,26 @@ test('MAC zo štítku: fotka sa prečíta v prehliadači a ponúkne obe adresy',
   expect(requests.filter((line) => /storage|attachments|equipment/.test(line) && !/^(GET|HEAD|OPTIONS) /.test(line))).toEqual([])
   expect(external).toEqual([])
 })
+
+test('prideliť IP podľa predvolených pravidiel siete', async ({ page }) => {
+  await signIn(page)
+  const NET = '00000000-0000-4000-8000-0000000000a9'
+  const wifi = { id: NET, company_id: COMPANY_ID, ssid: 'Ukážková sieť', security: 'WPA', hidden: false, router_model: '', dhcp: true, equipment_id: null, place: '', note: '', scope: 'company', ip_rules: [] }
+  const address = { id: NET, subnet: '192.168.1.0/24', routerIp: '192.168.1.1', managementIp: '', dhcpStart: '192.168.1.100', dhcpEnd: '192.168.1.150' }
+  await fakeBackend(page, {
+    equipment: [...equipment, equipmentRow({ id: '00000000-0000-4000-8000-0000000000a3', name: 'Ukážkový wash', kind: 'light' })],
+    equipment_addresses: [{ equipment_id: PULT, ip: '192.168.1.10', mac: '' }, { equipment_id: AP, ip: '', mac: '00:1A:2B:3C:4D:72' }],
+    wifi_networks: [wifi],
+    'rpc:network_addresses': [{ wifi: [address] }],
+  })
+  await page.goto('/networks?tab=ip')
+  await page.getByRole('button', { name: 'Prideliť IP' }).click()
+  // Access point má MAC, ale nie IP – je v návrhu (druh zvuk bez slova pult → rozsah 20–49); wash pridaný ručne → svetlo za DHCP.
+  await expect(page.getByRole('cell', { name: '192.168.1.20' })).toBeVisible()
+  await page.getByLabel('Pridať techniku').selectOption({ label: 'Ukážkový wash' })
+  await expect(page.getByRole('cell', { name: '192.168.1.151' })).toBeVisible()
+  const saved = page.waitForRequest((req) => req.url().includes('/equipment_addresses') && req.method() === 'POST')
+  await page.getByRole('button', { name: 'Prideliť IP (2)' }).click()
+  expect((await saved).postDataJSON()).toMatchObject({ equipment_id: AP, ip: '192.168.1.20', mac: '00:1A:2B:3C:4D:72' })
+  await expect(page.getByText('Pridelené IP adresy: 2.')).toBeVisible()
+})

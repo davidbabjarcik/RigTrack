@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
 import type { GuestDevice, RouterLogin, WifiFormValues, WifiNetwork, WifiSecurity } from './model'
+import { parseIpRules, type IpRule } from './ipRules'
 
 export const networkKeys = {
   list: (companyId: string) => ['company', companyId, 'wifi'] as const,
@@ -190,4 +191,26 @@ export async function saveGuestDevice(companyId: string, id: string | null, gues
 export async function deleteGuestDevice(companyId: string, id: string) {
   const { error } = await getSupabase().from('guest_devices').delete().eq('company_id', companyId).eq('id', id)
   if (error) throw error
+}
+
+// Pravidlá prideľovania IP (0217) – zvlášť, aby chýbajúci stĺpec nezhodil načítanie sietí.
+export const ipRuleKeys = { list: (companyId: string) => ['company', companyId, 'ip-rules'] as const }
+
+export async function fetchIpRules(companyId: string): Promise<Map<string, IpRule[]>> {
+  const { data, error } = await getSupabase().from('wifi_networks').select('id, ip_rules').eq('company_id', companyId)
+  if (error) {
+    if (/ip_rules/.test(error.message ?? '')) return new Map()
+    throw error
+  }
+  return new Map((data as { id: string; ip_rules: unknown }[]).map((row) => [row.id, parseIpRules(row.ip_rules)]))
+}
+
+export function useIpRules(companyId: string) {
+  return useQuery({ queryKey: ipRuleKeys.list(companyId), queryFn: () => fetchIpRules(companyId), retry: false })
+}
+
+export async function saveIpRules(companyId: string, networkId: string, rules: IpRule[]) {
+  const { data, error } = await getSupabase().from('wifi_networks').update({ ip_rules: rules }).eq('company_id', companyId).eq('id', networkId).select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('Not updated')
 }

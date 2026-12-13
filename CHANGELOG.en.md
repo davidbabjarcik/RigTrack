@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.15
+
+- **Assign IPs by rules** (Networks → IP table): equipment without an IP gets the first free address from the range for
+  its type – by default consoles .10–.19, sound .20–.49, wireless .50–.69, DJ .70–.89, other .90–.99, lighting .100–.199,
+  video .200–.229, IT .230–.249. Used addresses, the router and the DHCP range are skipped, existing IPs never change and
+  nothing is saved until you confirm the proposal.
+- **Network rules**: for each network the company can adjust the ranges, equipment type and name words
+  (e.g. console|mix); without its own rules the defaults apply.
+
 ### 13.14
 
 - **Serial number from label**: a button next to the equipment serial number and each unit photographs the label and fills in

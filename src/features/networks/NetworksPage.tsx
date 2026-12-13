@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { errorDetail } from '@/lib/supabase/errors'
-import { AlertTriangle, FileUp, Fingerprint, Laptop, ListOrdered, Plus, Printer, Search, Speaker, Tag, UserRoundPlus, Wifi, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, FileUp, Fingerprint, Network, Laptop, ListOrdered, Plus, Printer, Search, Speaker, Tag, UserRoundPlus, Wifi, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { fetchGuestDevices, fetchRouterLogins, networkKeys, useNetworks } from './api'
 import { GuestDeviceForm } from './GuestDeviceForm'
 import { LeaseImport } from './LeaseImport'
+import { IpAssign } from './IpAssign'
 import { addressRows, matchesAddress, suggestFreeIp } from './model'
 import { WifiCard } from './WifiCard'
 import { WifiForm } from './WifiForm'
@@ -46,6 +47,7 @@ export function NetworksPage() {
   const guests = useQuery({ queryKey: networkKeys.guests(companyId), queryFn: () => fetchGuestDevices(companyId), enabled: canEdit, retry: false })
   const [guestEditing, setGuestEditing] = useState<string | 'new' | null>(null)
   const [importing, setImporting] = useState(false)
+  const [assigning, setAssigning] = useState(false)
   const staff = useStaff(companyId)
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   const [query, setQuery] = useState('')
@@ -208,6 +210,10 @@ export function NetworksPage() {
           </SelectField>
           <LinkButton variant="outline" to={`/networks/print?tab=${tab}${networkFilter ? `&network=${networkFilter}` : ''}`}>
             <Printer className="size-4" aria-hidden />{tx('Tlačiť / PDF')}</LinkButton>
+          {canEdit && canAddresses && items.length > 0 && allNetworks.length > 0 && (
+            <Button variant="outline" aria-expanded={assigning} onClick={() => setAssigning((value) => !value)}>
+              <Network className="size-4" aria-hidden />{tx('Prideliť IP')}</Button>
+          )}
           {canEdit && canAddresses && items.length > 0 && (
             <Button variant="outline" aria-expanded={importing} onClick={() => setImporting((value) => !value)}>
               <FileUp className="size-4" aria-hidden />{tx('MAC zo zoznamu routera')}</Button>
@@ -218,6 +224,9 @@ export function NetworksPage() {
             </LinkButton>
           )}
         </div>
+        {assigning && (
+          <IpAssign companyId={companyId} networks={allNetworks} equipment={items} usedIps={rows.map((row) => row.ip)} onClose={() => setAssigning(false)} />
+        )}
         {importing && (
           <LeaseImport companyId={companyId} equipment={items} devices={devices.data ?? []} guests={guests.data ?? []} onClose={() => setImporting(false)} />
         )}

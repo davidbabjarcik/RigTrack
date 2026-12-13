@@ -161,6 +161,14 @@ async function saveAddresses(companyId: string, equipmentId: string, ip: string,
   if (error) throw error
 }
 
+/** Len IP techniky (automatické pridelenie podľa pravidiel siete); MAC ostane, ako bola. */
+export async function saveEquipmentIp(companyId: string, item: Pick<Equipment, 'id' | 'macAddress'>, ip: string) {
+  if (addressTable) return saveAddresses(companyId, item.id, ip, item.macAddress)
+  const { data, error } = await getSupabase().from('equipment').update({ ip_address: ip }).eq('company_id', companyId).eq('id', item.id).select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('Not updated')
+}
+
 /** Len MAC techniky (napr. zo zoznamu z routera); IP ostane, ako bola. */
 export async function saveEquipmentMac(companyId: string, item: Pick<Equipment, 'id' | 'ipAddress'>, mac: string) {
   if (addressTable) return saveAddresses(companyId, item.id, item.ipAddress, mac)
