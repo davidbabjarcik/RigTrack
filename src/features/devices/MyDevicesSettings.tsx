@@ -7,10 +7,42 @@ import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/field'
 import { useNetworks } from '@/features/networks/api'
 import { deleteDevice, deviceKeys, isDuplicateMac, saveDevice, useDevices } from './api'
+import { detectPlatform, guessDevice, MAC_GUIDE, PLATFORM_LABELS, PLATFORMS, type Platform } from './macGuide'
+import { MacLabelButton } from './MacLabelButton'
 import { DEVICE_KIND_LABELS, DEVICE_KINDS, deviceSchema, isRandomMac, type DeviceFormInput, type DeviceFormValues, type DeviceKind, type MemberDevice } from './model'
 import { tx, tf } from '@/lib/i18n'
 
 const DEVICE_ICONS: Record<DeviceKind, LucideIcon> = { phone: Smartphone, laptop: Laptop, tablet: Tablet, other: Wifi }
+
+const here = () => (typeof navigator === 'undefined' ? { userAgent: '', touchPoints: 0 } : { userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints ?? 0 })
+
+/** Návod, kde nájsť MAC, pre systém, na ktorom je appka otvorená (dá sa prepnúť na iný). */
+export function MacGuide({ open }: { open?: boolean }) {
+  const { userAgent, touchPoints } = here()
+  const [platform, setPlatform] = useState<Platform>(() => detectPlatform(userAgent, touchPoints))
+  const guide = MAC_GUIDE[platform]
+  return (
+    <details open={open} className="text-sm">
+      <summary className="cursor-pointer text-accent">{tx('Kde nájdem MAC adresu?')}</summary>
+      <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={tx('Systém zariadenia')}>
+        {PLATFORMS.map((item) => (
+          <Button key={item} size="sm" variant={item === platform ? 'default' : 'outline'} aria-pressed={item === platform} onClick={() => setPlatform(item)}>
+            {tx(PLATFORM_LABELS[item])}
+          </Button>
+        ))}
+      </div>
+      <ol className="mt-2 list-decimal pl-5 text-muted-foreground">
+        {guide.find.map((step) => (
+          <li key={step}>{tx(step)}</li>
+        ))}
+      </ol>
+      <p className="mt-1 text-muted-foreground">
+        <span className="font-medium text-foreground">{tx('Súkromná adresa:')}</span> {tx(guide.privacy)}
+      </p>
+      <p className="mt-1 text-muted-foreground">{tx('Prehliadač MAC adresu z bezpečnostných dôvodov neprezradí, preto ju treba opísať alebo odfotiť zo štítku.')}</p>
+    </details>
+  )
+}
 
 function DeviceForm({ companyId, userId, current, onDone }: { companyId: string; userId: string; current: MemberDevice | null; onDone: () => void }) {
   const queryClient = useQueryClient()
@@ -20,12 +52,13 @@ function DeviceForm({ companyId, userId, current, onDone }: { companyId: string;
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<DeviceFormInput, unknown, DeviceFormValues>({
     resolver: zodResolver(deviceSchema),
     defaultValues: current
       ? { kind: current.kind, name: current.name, mac: current.mac, ethernetMac: current.ethernetMac, note: current.note, networks: current.networks }
-      : { kind: 'phone', name: '', mac: '', ethernetMac: '', note: '', networks: [] },
+      : { ...guessDevice(here().userAgent, here().touchPoints), mac: '', ethernetMac: '', note: '', networks: [] },
   })
   const networks = useFieldArray({ control, name: 'networks' })
   const save = useMutation({
@@ -46,8 +79,12 @@ function DeviceForm({ companyId, userId, current, onDone }: { companyId: string;
           ))}
         </SelectField>
         <Field label={tx('Názov')} placeholder={tx('napr. iPhone 15, MacBook')} error={errors.name?.message} {...register('name')} />
-        <Field label={tx('MAC Wi-Fi')} placeholder={tx('AA:BB:CC:DD:EE:FF')} autoComplete="off" autoCapitalize="characters" error={errors.mac?.message} {...register('mac')} />
+        <div className="flex flex-col gap-1">
+          <Field label={tx('MAC Wi-Fi')} placeholder={tx('AA:BB:CC:DD:EE:FF')} autoComplete="off" autoCapitalize="characters" error={errors.mac?.message} {...register('mac')} />
+          <MacLabelButton onPick={(mac) => setValue('mac', mac, { shouldDirty: true, shouldValidate: true })} />
+        </div>
       </div>
+      <MacGuide open={!current} />
       <Field
         label={tx('MAC ethernet / LAN (nepovinné)')}
         placeholder={tx('napr. notebook s káblom')}
@@ -57,6 +94,7 @@ function DeviceForm({ companyId, userId, current, onDone }: { companyId: string;
         error={errors.ethernetMac?.message}
         {...register('ethernetMac')}
       />
+      <MacLabelButton onPick={(mac) => setValue('ethernetMac', mac, { shouldDirty: true, shouldValidate: true })} />
       <Field label={tx('Poznámka')} placeholder={tx('nepovinné')} error={errors.note?.message} {...register('note')} />
 
       <fieldset className="flex flex-col gap-2">
@@ -221,16 +259,6 @@ export function MyDevicesSettings({ companyId, userId }: { companyId: string; us
   return (
     <div className="rounded-xl border bg-surface p-4">
       <p className="text-sm text-muted-foreground">{tx('Zapíšte svoje mobily, notebooky a tablety s MAC adresou a pri každej Wi-Fi sieti aj IP adresu. Nie je to technika firmy – uvidí ich len admin a skladník (v Sieťach a vo vašej karte zamestnanca), napr. keď treba zariadenia povoliť v sieti na akcii.')}</p>
-      <details className="mt-2 text-sm text-muted-foreground">
-        <summary className="cursor-pointer text-accent">{tx('Kde nájdem MAC adresu?')}</summary>
-        <ul className="mt-1 list-disc pl-5">
-          <li>{tx('iPhone / iPad: Nastavenia → Všeobecné → Informácie → Adresa Wi-Fi.')}</li>
-          <li>{tx('Android: Nastavenia → Informácie o telefóne → Stav (alebo Wi-Fi → sieť → Rozšírené).')}</li>
-          <li>{tx('Windows: Nastavenia → Sieť → Wi-Fi → Vlastnosti hardvéru → Fyzická adresa (MAC).')}</li>
-          <li>{tx('Mac: Systémové nastavenia → Wi-Fi → Podrobnosti → Hardvér → Adresa MAC.')}</li>
-          <li>{tx('Mobily používajú pre každú Wi-Fi „súkromnú adresu“. Pre firemnú sieť ju vypnite, inak sa MAC mení.')}</li>
-        </ul>
-      </details>
       <DeviceList companyId={companyId} userId={userId} canEdit />
     </div>
   )

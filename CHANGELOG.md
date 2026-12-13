@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.12 – 13. 12. 2026
+
+- **MAC zo štítku**: tlačidlo „MAC zo štítku“ pri technike, pri zariadeniach členov aj hostí odfotí štítok a nájde na ňom
+  MAC adresu (aj z čiarového kódu, kde to prehliadač vie). Pri viacerých adresách (Wi-Fi a LAN) ponúkne výber. Text sa
+  číta priamo v zariadení – fotka sa nikam neposiela ani neukladá.
+- **MAC zo zoznamu routera** (Siete → IP / MAC): vložte zoznam pripojených zariadení z routera alebo výpis `arp -a`
+  a RigTrack ponúkne MAC k technike podľa IP alebo názvu. Zariadenia členov a hostí spozná a technike ich nepriradí.
+- **Návod, kde nájsť MAC**, pri pridaní zariadenia rovno pre systém, na ktorom je appka otvorená (iPhone, Android,
+  Windows, Mac), aj s tým, ako pre sieť akcie vypnúť súkromnú (náhodnú) adresu. Druh a názov zariadenia sa predvyplnia.
+
 ### 13.11 – 13. 12. 2026
 
 - **Čistejší vzhľad**: stránka O aplikácii bez rady kariet s ikonami – krátke body a zoznam funkcií sú oddelené

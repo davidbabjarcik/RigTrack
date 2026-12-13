@@ -69,6 +69,7 @@ import { Group } from './FormGroup'
 import { AudioFields } from './AudioFields'
 import { LightingFields } from './LightingFields'
 import { VideoFields } from './VideoFields'
+import { MacLabelButton } from '@/features/devices/MacLabelButton'
 import { tx, tf } from '@/lib/i18n'
 
 /** Prázdna technika na prevod údajov z katalógu do formulára (toFormValues). */
@@ -1114,14 +1115,17 @@ function EquipmentForm({ companyId, equipment, copyFrom, categories, locations, 
               }} />{tx('Zariadenie je v sieti (má IP alebo MAC adresu)')}</label>
           {showNetwork && (
           <Group title={tx('Sieť')}>
-            <Field
-              label={tx('MAC adresa')}
-              placeholder="00:1A:2B:3C:4D:5E"
-              autoComplete="off"
-              autoCapitalize="characters"
-              error={errors.macAddress?.message}
-              {...register('macAddress')}
-            />
+            <div className="flex flex-col gap-1">
+              <Field
+                label={tx('MAC adresa')}
+                placeholder="00:1A:2B:3C:4D:5E"
+                autoComplete="off"
+                autoCapitalize="characters"
+                error={errors.macAddress?.message}
+                {...register('macAddress')}
+              />
+              <MacLabelButton onPick={(mac) => setValue('macAddress', mac, { shouldDirty: true, shouldValidate: true })} />
+            </div>
             <Field
               label={tx('IP adresa')}
               placeholder="192.168.1.10"

@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -50,6 +51,35 @@ function securityHeaders(): Plugin {
   }
 }
 
+// Čítanie MAC zo štítku (tesseract.js) beží celé v prehliadači: worker, jadro a jazykové dáta servíruje appka sama
+// z priečinka tesseract/ (nie z CDN). Stiahnu sa až pri prvom použití, do offline shellu nepatria.
+const requireModule = createRequire(import.meta.url)
+const TESSERACT_FILES: Record<string, string> = {
+  'worker.min.js': 'tesseract.js/dist/worker.min.js',
+  'tesseract-core-lstm.wasm.js': 'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'tesseract-core-relaxedsimd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js',
+  'eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+}
+const tesseractFile = (name: string) => readFileSync(requireModule.resolve(TESSERACT_FILES[name]))
+
+function tesseractAssets(): Plugin {
+  return {
+    name: 'rigtrack-tesseract',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const match = /\/tesseract\/([\w.-]+)$/.exec((request.url ?? '').split('?')[0])
+        if (!match || !TESSERACT_FILES[match[1]]) return next()
+        response.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/octet-stream' : 'text/javascript')
+        response.end(tesseractFile(match[1]))
+      })
+    },
+    generateBundle() {
+      for (const name of Object.keys(TESSERACT_FILES)) this.emitFile({ type: 'asset', fileName: `tesseract/${name}`, source: tesseractFile(name) })
+    },
+  }
+}
+
 export default defineConfig({
   base,
   // Verzia z package.json, aby sa v aplikácii ukazovala tá istá ako pri vydaní.
@@ -71,6 +101,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     securityHeaders(),
+    tesseractAssets(),
     VitePWA({
       // Novú verziu ponúkneme používateľovi, nikdy nereloadujeme uprostred formulára.
       registerType: 'prompt',
@@ -98,7 +129,7 @@ export default defineConfig({
         // Čítanie PDF sa sťahuje až pri importe faktúry; do offline shellu nepatrí.
         // Snímky úvodnej stránky do offline shellu nepatria.
         // Zoznam noviniek (veľký, mení sa pri každej verzii) sa stiahne až pri otvorení.
-        globIgnores: ['**/pdf-*.js', 'home/**', '**/ChangelogPage-*.js'],
+        globIgnores: ['**/pdf-*.js', 'home/**', '**/ChangelogPage-*.js', 'tesseract/**', '**/tesseract-*.js'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         // Push upozornenia (public/push-sw.js): zobrazenie a otvorenie appky po ťuknutí.

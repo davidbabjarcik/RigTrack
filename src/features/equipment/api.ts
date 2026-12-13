@@ -161,6 +161,14 @@ async function saveAddresses(companyId: string, equipmentId: string, ip: string,
   if (error) throw error
 }
 
+/** Len MAC techniky (napr. zo zoznamu z routera); IP ostane, ako bola. */
+export async function saveEquipmentMac(companyId: string, item: Pick<Equipment, 'id' | 'ipAddress'>, mac: string) {
+  if (addressTable) return saveAddresses(companyId, item.id, item.ipAddress, mac)
+  const { data, error } = await getSupabase().from('equipment').update({ mac_address: mac }).eq('company_id', companyId).eq('id', item.id).select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('Not updated')
+}
+
 export async function fetchEquipmentList(companyId: string): Promise<Equipment[]> {
   return withAddresses(companyId, await fetchEquipmentRows(companyId))
 }

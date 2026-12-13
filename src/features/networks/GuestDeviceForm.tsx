@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/field'
 import { normalizeMac } from '@/features/devices/model'
+import { MacLabelButton } from '@/features/devices/MacLabelButton'
 import { deleteGuestDevice, networkKeys, saveGuestDevice } from './api'
 import type { GuestDevice, WifiNetwork } from './model'
 import { tx, tf } from '@/lib/i18n'
@@ -48,7 +49,10 @@ export function GuestDeviceForm({
       <Field label={tx('Meno a priezvisko *')} maxLength={120} autoComplete="off" value={values.personName} onChange={(e) => set({ personName: e.target.value })} />
       <Field label={tx('Kontakt (telefón / e-mail)')} maxLength={120} autoComplete="off" value={values.contact} onChange={(e) => set({ contact: e.target.value })} />
       <Field label={tx('Zariadenie')} maxLength={80} placeholder={tx('napr. MacBook, iPad s mixom')} value={values.deviceName} onChange={(e) => set({ deviceName: e.target.value })} />
-      <Field label={tx('MAC adresa')} autoComplete="off" placeholder={tx('AA:BB:CC:DD:EE:FF')} value={values.mac} onChange={(e) => set({ mac: e.target.value })} />
+      <div className="flex flex-col gap-1">
+        <Field label={tx('MAC adresa')} autoComplete="off" placeholder={tx('AA:BB:CC:DD:EE:FF')} value={values.mac} onChange={(e) => set({ mac: e.target.value })} />
+        <MacLabelButton onPick={(mac) => set({ mac })} />
+      </div>
       <SelectField label={tx('Sieť')} value={values.networkId ?? ''} onChange={(e) => set({ networkId: e.target.value || null })}>
         <option value="">—</option>
         {networks.map((network) => (

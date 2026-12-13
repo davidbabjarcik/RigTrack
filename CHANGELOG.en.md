@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.12
+
+- **MAC from label**: the “MAC from label” button on equipment, member and guest devices photographs the label and finds
+  the MAC address on it (also from barcodes where the browser supports it). With several addresses (Wi-Fi and LAN) you pick
+  one. The text is read on the device itself – the photo is never uploaded or stored.
+- **MAC from the router list** (Networks → IP / MAC): paste the router's list of connected devices or `arp -a` output and
+  RigTrack suggests MACs for equipment by IP or name. Member and guest devices are recognised and not assigned.
+- **Where to find the MAC**: when adding a device, a guide for the system the app is open on (iPhone, Android, Windows, Mac),
+  including how to turn off the private (random) address for the event network. Device type and name are prefilled.
+
 ### 13.11
 
 - **Cleaner look**: the About page no longer has a row of icon cards – the short points and the feature list are
