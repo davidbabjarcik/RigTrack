@@ -1,6 +1,7 @@
 import { LicensesSection } from '@/features/licenses/LicensesPage'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Cpu, Plus, Presentation, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight, Cpu, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
+import { openEventFaults, useServiceRequests } from '@/features/requests/api'
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
@@ -64,6 +65,8 @@ function savedFilter(): EquipmentFilter {
 export function EquipmentListPage() {
   const company = useCompany().active!
   const canWrite = can(company, 'equipment.edit')
+  // Čo na akciách nešlo a čaká na kontrolu na sklade.
+  const faults = openEventFaults(useServiceRequests(company.companyId).data ?? []).length
   // ?case=none otvorí zoznam rovno s technikou mimo cases (odkaz z prehľadu cases).
   const [params] = useSearchParams()
   // ?case= (technika v case) alebo ?q= (napr. z Moje zodpovednosti: „Beam 7R“).
@@ -236,6 +239,10 @@ export function EquipmentListPage() {
         action={
           <div className="flex flex-wrap gap-2">
             <ScanButton compact />
+            {faults > 0 && (
+              <LinkButton to="/equipment/faults" variant="outline">
+                <TriangleAlert className="size-4 text-amber-600" aria-hidden />{tf('Na kontrolu po akciách ({0})', faults)}</LinkButton>
+            )}
             <LinkButton to="/equipment/firmware" variant="outline">
               <Cpu className="size-4" aria-hidden />{tx('Firmvér')}</LinkButton>
             <LinkButton to="/equipment/poster" variant="outline">

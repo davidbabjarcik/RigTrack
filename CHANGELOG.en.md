@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.13
+
+- **What did not work at the event** (event → Equipment): after the event, mark an item that did not work properly –
+  even a specific unit and what happened (e.g. a light went dark after an hour). Equipment from the event is offered;
+  anyone in the company can mark it.
+- **Warehouse check**: the equipment shows a notice and Equipment has a “To check after events” button with a list by
+  event. The warehouse notes what it found and chooses “Works” (the record is closed) or “To service” (it continues as
+  a service request). The event shows what is waiting, checked or in service.
+
 ### 13.12
 
 - **MAC from label**: the “MAC from label” button on equipment, member and guest devices photographs the label and finds

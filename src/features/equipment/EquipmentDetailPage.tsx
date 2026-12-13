@@ -2,6 +2,7 @@ import { EquipmentPrintStatus } from '@/features/print/EquipmentPrintStatus'
 import { PaybackLine } from './PaybackLine'
 import { LicensesSection } from '@/features/licenses/LicensesPage'
 import { FirmwareSummary } from '@/features/firmware/FirmwareSummary'
+import { EquipmentFaultNotice } from '@/features/requests/EventFaults'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Copy, Pencil, QrCode, SlidersHorizontal, Trash2, Wrench } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -256,6 +257,7 @@ export function EquipmentDetailPage() {
           <Link to={`/equipment/${equipment.id}`} className="font-medium text-accent hover:underline">{tx('Zobraziť celú časť')}</Link>
         </p>
       )}
+      <EquipmentFaultNotice company={company} equipmentId={equipment.id} />
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight break-words">

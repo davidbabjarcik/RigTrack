@@ -16,6 +16,8 @@ export type ServiceRequest = {
   equipmentId: string | null
   /** Auto (0067); bez migrácie vždy null. */
   vehicleId: string | null
+  /** Akcia, na ktorej vec nešla (0216); inak null. */
+  eventId: string | null
   unitId: number | null
   title: string
   description: string
@@ -28,9 +30,10 @@ export type ServiceRequest = {
   resolvedAt: string | null
 }
 
-export type RequestFields = Pick<ServiceRequest, 'equipmentId' | 'vehicleId' | 'unitId' | 'title' | 'description' | 'priority'>
+export type RequestFields = Pick<ServiceRequest, 'equipmentId' | 'vehicleId' | 'unitId' | 'title' | 'description' | 'priority'> & { eventId?: string | null }
 
 let vehicleColumn = ', vehicle_id'
+let eventColumn = ', event_id'
 
 export const requestKeys = { list: (companyId: string) => ['company', companyId, 'service-requests'] as const }
 
@@ -38,6 +41,7 @@ type Row = {
   id: string
   equipment_id: string | null
   vehicle_id?: string | null
+  event_id?: string | null
   unit_id: number | null
   title: string
   description: string
@@ -54,7 +58,7 @@ type Row = {
 export async function fetchRequests(companyId: string): Promise<ServiceRequest[]> {
   const { data, error } = await getSupabase()
     .from('service_requests')
-    .select('id, equipment_id, unit_id, title, description, priority, status, response, requested_by, requested_by_name, created_at, resolved_at' + vehicleColumn)
+    .select('id, equipment_id, unit_id, title, description, priority, status, response, requested_by, requested_by_name, created_at, resolved_at' + vehicleColumn + eventColumn)
     .eq('company_id', companyId)
     .order('created_at', { ascending: false })
     .limit(500)
@@ -62,11 +66,16 @@ export async function fetchRequests(companyId: string): Promise<ServiceRequest[]
     vehicleColumn = ''
     return fetchRequests(companyId)
   }
+  if (eventColumn && isMissingColumn(error, 'event_id')) {
+    eventColumn = ''
+    return fetchRequests(companyId)
+  }
   if (error) throw error
   return (data as unknown as Row[]).map((row) => ({
     id: row.id,
     equipmentId: row.equipment_id,
     vehicleId: row.vehicle_id ?? null,
+    eventId: row.event_id ?? null,
     unitId: row.unit_id,
     title: row.title,
     description: row.description,
@@ -91,6 +100,7 @@ export async function createRequest(companyId: string, fields: RequestFields) {
       company_id: companyId,
       equipment_id: fields.equipmentId,
       ...(fields.vehicleId ? { vehicle_id: fields.vehicleId } : {}),
+      ...(fields.eventId ? { event_id: fields.eventId } : {}),
       unit_id: fields.unitId,
       title: fields.title.trim(),
       description: fields.description.trim(),
@@ -98,6 +108,18 @@ export async function createRequest(companyId: string, fields: RequestFields) {
     })
   if (error) throw error
 }
+
+/** Kontrola veci z akcie na sklade: funguje (uzavrie sa) alebo do servisu. */
+export async function resolveEventFault(id: string, ok: boolean, note: string) {
+  const { error } = await getSupabase().rpc('resolve_event_fault', { _request_id: id, _ok: ok, _note: note.trim() })
+  if (error) throw error
+}
+
+/** Veci z akcií, ktoré ešte nikto na sklade neskontroloval. */
+export const openEventFaults = (items: ServiceRequest[]) => items.filter((item) => item.eventId && item.status === 'open')
+
+/** Názov záznamu „nešlo na akcii“ – podľa neho ho spoznáme aj v Žiadostiach o servis. */
+export const faultTitle = (name: string, unitId: number | null) => `Nešlo na akcii: ${name}${unitId ? ` #${unitId}` : ''}`.slice(0, 160)
 
 export async function updateRequest(id: string, patch: { status?: RequestStatus; response?: string; priority?: RequestPriority }) {
   const { data, error } = await getSupabase().from('service_requests').update(patch).eq('id', id).select('id')

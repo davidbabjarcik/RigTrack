@@ -43,6 +43,7 @@ const equipmentExcel = lazyPage(() => import('@/features/equipment/EquipmentExce
 const addressPrint = lazyPage(() => import('@/features/networks/AddressPrintPage').then((m) => m.AddressPrintPage), 'networks.view')
 const wifiQrPrint = lazyPage(() => import('@/features/networks/WifiQrPrintPage').then((m) => m.WifiQrPrintPage), 'networks.view')
 const networks = lazyPage(() => import('@/features/networks/NetworksPage').then((m) => m.NetworksPage), 'networks.view')
+const eventFaults = lazyPage(() => import('@/features/requests/EventFaults').then((m) => m.EventFaultsPage), 'equipment.view')
 const firmware = lazyPage(() => import('@/features/firmware/FirmwarePage').then((m) => m.FirmwarePage), 'equipment.view')
 const licenses = lazyPage(() => import('@/features/licenses/LicensesPage').then((m) => m.LicensesPage), 'equipment.view')
 const capsules = lazyPage(() => import('@/features/capsules/CapsulesPage').then((m) => m.CapsulesPage), 'equipment.view')
@@ -230,6 +231,7 @@ export const routes: RouteObject[] = [
               { path: 'equipment/capsules', lazy: capsules },
               { path: 'equipment/licenses', lazy: licenses },
               { path: 'equipment/firmware', lazy: firmware },
+              { path: 'equipment/faults', lazy: eventFaults },
               { path: 'equipment/group', lazy: equipmentGroup },
               { path: 'equipment/poster', lazy: inventoryPoster },
               { path: 'notes', lazy: notes },

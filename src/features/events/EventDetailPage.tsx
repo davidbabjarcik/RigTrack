@@ -43,6 +43,7 @@ import { EventStagePlan } from '@/features/stage/EventStagePlan'
 import { EventEquipmentSection } from './EventEquipmentSection'
 import { EventRacksSection } from '@/features/racks/EventRacksSection'
 import { EventReturnSection } from './EventReturnSection'
+import { EventFaultsSection } from '@/features/requests/EventFaults'
 import { SaveTemplateButton } from './SaveTemplateButton'
 import { EventClientCard } from './EventClientCard'
 import { EventRatingCard } from './EventRatingCard'
@@ -273,6 +274,7 @@ export function EventDetailPage() {
           <EventEquipmentSection companyId={companyId} event={event} events={events.data} canEdit={canEdit} />
           {can(company, 'racks.view') && <EventRacksSection company={company} event={event} />}
           <EventReturnSection company={company} event={event} />
+          <EventFaultsSection company={company} event={event} />
           <EventStagePlan companyId={companyId} eventId={event.id} />
           <EventStagePlotSection companyId={companyId} companyName={company.companyName} event={event} canEdit={canEdit} />
           <EventSynopticSection companyId={companyId} companyName={company.companyName} event={event} canEdit={canEdit} />

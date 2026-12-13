@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.13 – 13. 12. 2026
+
+- **Čo nešlo na akcii** (akcia → Technika): po akcii označíte vec, ktorá nefungovala, ako mala – aj konkrétny kus
+  a čo sa dialo (napr. svetlo po hodine zhaslo). Ponúkne sa technika z akcie, označiť môže ktokoľvek z firmy.
+- **Kontrola na sklade**: pri technike sa ukáže upozornenie a v Technike tlačidlo „Na kontrolu po akciách“ so zoznamom
+  po akciách. Sklad zapíše, čo zistil, a zvolí „Funguje“ (záznam sa uzavrie) alebo „Do servisu“ (pokračuje ako žiadosť
+  o servis). Na akcii vidno, čo čaká na kontrolu, čo je skontrolované a čo je v servise.
+- Databáza: migrácia 0216 (odkaz žiadosti o servis na akciu, kontrolu môže robiť aj ten, kto upravuje techniku).
+
 ### 13.12 – 13. 12. 2026
 
 - **MAC zo štítku**: tlačidlo „MAC zo štítku“ pri technike, pri zariadeniach členov aj hostí odfotí štítok a nájde na ňom
