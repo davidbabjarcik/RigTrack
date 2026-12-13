@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.15-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.16-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.16** | Demo s novinkami 12.18–13.15 a upozornenie na prekrytie pravidiel IP s DHCP |
 | **13.15** | Automatické pridelenie IP technike podľa pravidiel siete (predvolené alebo vlastné firmy) |
 | **13.14** | Sériové číslo zo štítku a hodiny z fotky displeja (čítanie v zariadení) |
 | **13.13** | Čo nešlo na akcii – označenie kusu po akcii a kontrola na sklade (funguje / do servisu) |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **13.9.1** | Celkové vyťaženie na štítkoch rozpisky rozvodu |
 | **13.9** | Antoník (malý rozvádzač CEE → 230 V) v rozpiskách rozvodu |
 | **13.8.1** | Harting 16-pin v rozpiskách rozvodu |
-| **13.8** | Rozpisky rozvodu elektriny (Socapex, 230 V, 400 V) – okruhy, fázy a štítky na tlač |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

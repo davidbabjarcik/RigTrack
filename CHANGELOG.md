@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.16 – 13. 12. 2026
+
+- **Demo doplnené o novinky 12.18–13.15**: ukážková firma má svetlo s dvoma počítadlami hodín a odčítaniami, sledovaný
+  firmvér s kusom pozadu, MAC a IP pri technike s vlastnými pravidlami siete, pravidlá ukladania case a poradie
+  nakladania, zostavu pultu X32 so stageboxom, rozpisku elektriny (Socapex na strechu, antoník pri réžii) a vec, ktorá
+  na minulej akcii nešla a čaká na kontrolu. Existujúce ukážkové firmy sa doplnili samé.
+- **Upozornenie na DHCP v pravidlách IP**: keď sa rozsah pravidla prekrýva s adresami, ktoré rozdáva router, pravidlá
+  siete to povedia – tie adresy sa pri prideľovaní preskakujú.
+- Databáza: migrácia 0218 (demo).
+
 ### 13.15 – 13. 12. 2026
 
 - **Prideliť IP podľa pravidiel** (Siete → IP tabuľka): technika bez IP dostane prvú voľnú adresu z rozsahu svojho druhu

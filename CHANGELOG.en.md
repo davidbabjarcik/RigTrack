@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.16
+
+- **Demo updated with 12.18–13.15**: the sample company has a light with two hour counters and readings, tracked firmware
+  with a unit behind, MAC and IP addresses with custom network rules, case loading rules and loading order, an X32 console
+  setup with a stagebox, a power distribution sheet (Socapex on the roof, a small distro at FOH) and an item that did not
+  work at a past event waiting for a check. Existing sample companies were updated automatically.
+- **DHCP warning in IP rules**: when a rule's range overlaps the addresses handed out by the router, the network rules say
+  so – those addresses are skipped when assigning.
+
 ### 13.15
 
 - **Assign IPs by rules** (Networks → IP table): equipment without an IP gets the first free address from the range for

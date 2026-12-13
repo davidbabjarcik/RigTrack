@@ -31,6 +31,20 @@ describe('demo company', () => {
     expect(await t.as('anna', 'select count(*)::int as n from public.events where company_id = $1', [demo])).toEqual([{ n: 4 }])
   })
 
+  it('shows the 12.18–13.15 features (0218)', async () => {
+    const one = async (sql: string) => (await t.as('anna', sql, [demo]))[0]
+    expect(await one(`select count(*)::int as n from public.firmware_models where company_id = $1`)).toEqual({ n: 1 })
+    expect(await one(`select count(*)::int as n from public.equipment_firmware where company_id = $1`)).toEqual({ n: 1 })
+    expect(await one(`select setup -> 'aes50a' ->> 'type' as box from public.event_console_setups where company_id = $1`)).toEqual({ box: 'sd16' })
+    expect(await one(`select jsonb_array_length(plan -> 'zones') as zones from public.event_power_plans where company_id = $1`)).toEqual({ zones: 2 })
+    expect(await one(`select count(distinct counter)::int as n from public.equipment_hour_readings where company_id = $1`)).toEqual({ n: 2 })
+    expect(await one(`select count(*)::int as n from public.equipment_addresses where company_id = $1 and mac <> ''`)).toEqual({ n: 4 })
+    expect(await one(`select jsonb_array_length(ip_rules) as n from public.wifi_networks where company_id = $1 and ssid = 'DEMO-FOH'`)).toEqual({ n: 5 })
+    expect(await one(`select count(*)::int as n from public.cases where company_id = $1 and cardinality(load_rules) > 0`)).toEqual({ n: 2 })
+    expect(await one(`select count(*)::int as n from public.event_loading_prefs where company_id = $1`)).toEqual({ n: 1 })
+    expect(await one(`select status from public.service_requests where company_id = $1 and event_id is not null`)).toEqual({ status: 'open' })
+  })
+
   it('belongs to its user only', async () => {
     expect(await demoOf('boris')).toBeNull()
     expect(await t.as('boris', 'select 1 from public.equipment')).toEqual([])

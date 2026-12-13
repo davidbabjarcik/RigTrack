@@ -33,3 +33,11 @@ describe('proposeIps', () => {
     expect(parseIpRules('nope')).toEqual([])
   })
 })
+
+describe('dhcpOverlaps', () => {
+  it('lists rules that reach into the DHCP range', async () => {
+    const { dhcpOverlaps } = await import('./ipRules')
+    expect(dhcpOverlaps(network, DEFAULT_IP_RULES).map((rule) => rule.label)).toEqual(['Svetlo'])
+    expect(dhcpOverlaps({ ...network, dhcp: false }, DEFAULT_IP_RULES)).toEqual([])
+  })
+})

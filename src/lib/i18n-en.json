@@ -3250,6 +3250,7 @@
  "Rozpisky rozvodu na štítky – tlač / PDF": "Power distribution labels – print / PDF",
  "Rozpočítať adresy": "Distribute addresses",
  "Rozpracované ({0})": "In progress ({0})",
+ "Rozsah DHCP ({0} – {1}) sa prekrýva s pravidlami: {2}. Tieto adresy sa preskočia – posuňte rozsah pravidla mimo DHCP.": "The DHCP range ({0} – {1}) overlaps these rules: {2}. Those addresses are skipped – move the rule range outside DHCP.",
  "Rozsah musí byť od 1 a „do“ nesmie byť menšie ako „od“.": "The range must start at 1 or more and “to” cannot be lower than “from”.",
  "Rozsah má tvar 192.168.1.0/24": "The range looks like 192.168.1.0/24",
  "Rozsah:": "Range:",

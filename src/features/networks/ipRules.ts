@@ -81,3 +81,17 @@ export function parseIpRules(value: unknown): IpRule[] {
     .filter((rule): rule is IpRule => typeof rule === 'object' && rule !== null && typeof (rule as IpRule).from === 'number' && typeof (rule as IpRule).to === 'number')
     .map((rule) => ({ label: String(rule.label ?? '').slice(0, 60), kind: (rule.kind ?? 'any') as IpRule['kind'], match: String(rule.match ?? '').slice(0, 120), from: rule.from, to: rule.to }))
 }
+
+/**
+ * Pravidlá, ktorých rozsah zasahuje do adries, ktoré rozdáva DHCP – tie adresy sa pri prideľovaní preskočia,
+ * takže rozsah môže byť nečakane plný (napr. svetlá .100–.199 pri DHCP .100–.199).
+ */
+export function dhcpOverlaps(network: Pick<WifiNetwork, 'subnet' | 'routerIp' | 'dhcp' | 'dhcpStart' | 'dhcpEnd'>, rules: IpRule[]) {
+  const range = parseSubnet(network.subnet || network.routerIp)
+  if (!range || !network.dhcp || !network.dhcpStart || !network.dhcpEnd) return []
+  const size = 2 ** (32 - range.bits)
+  const start = Math.floor(range.value / size) * size
+  const from = ipValue(network.dhcpStart) - start
+  const to = ipValue(network.dhcpEnd) - start
+  return rules.filter((rule) => validRule(rule) && rule.from <= to && rule.to >= from)
+}

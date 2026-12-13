@@ -7,7 +7,7 @@ import { equipmentKeys, saveEquipmentIp } from '@/features/equipment/api'
 import { EQUIPMENT_KINDS, isGone, KIND_LABELS, type Equipment } from '@/features/equipment/model'
 import { tf, tx } from '@/lib/i18n'
 import { ipRuleKeys, saveIpRules, useIpRules } from './api'
-import { DEFAULT_IP_RULES, proposeIps, validRule, type IpRule } from './ipRules'
+import { DEFAULT_IP_RULES, dhcpOverlaps, proposeIps, validRule, type IpRule } from './ipRules'
 import { inNetwork, type WifiNetwork } from './model'
 
 const input = 'h-9 rounded-lg border bg-background px-2 text-sm'
@@ -50,6 +50,11 @@ function RulesEditor({ companyId, network, rules, custom }: { companyId: string;
           </li>
         ))}
       </ul>
+      {dhcpOverlaps(network, draft).length > 0 && (
+        <p className="mt-2 text-amber-700 dark:text-amber-300">
+          {tf('Rozsah DHCP ({0} – {1}) sa prekrýva s pravidlami: {2}. Tieto adresy sa preskočia – posuňte rozsah pravidla mimo DHCP.', network.dhcpStart, network.dhcpEnd, dhcpOverlaps(network, draft).map((rule) => tx(rule.label) || '?').join(', '))}
+        </p>
+      )}
       {invalid && <p className="mt-2 text-destructive">{tx('Rozsah musí byť od 1 a „do“ nesmie byť menšie ako „od“.')}</p>}
       {save.isError && <p role="alert" className="mt-2 text-destructive">{tx('Pravidlá sa nepodarilo uložiť.')}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
