@@ -60,9 +60,9 @@ test('MAC zo štítku: fotka sa prečíta v prehliadači a ponúkne obe adresy',
   })
   const network = page.getByLabel('Zariadenie je v sieti (má IP alebo MAC adresu)')
   if (!(await network.isChecked())) await network.check()
-  await page.locator('input[type=file][capture]').first().setInputFiles({ name: 'stitok.png', mimeType: 'image/png', buffer: Buffer.from(label, 'base64') })
-  await expect(page.getByText('Na štítku je viac adries:')).toBeVisible({ timeout: 60_000 })
-  await page.getByRole('button', { name: '00:1A:2B:3C:4D:61' }).click()
+  await page.locator('label', { hasText: 'MAC zo štítku' }).locator('input[type=file]').setInputFiles({ name: 'stitok.png', mimeType: 'image/png', buffer: Buffer.from(label, 'base64') })
+  await expect(page.getByText('Na fotke som našiel:')).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Použiť 00:1A:2B:3C:4D:61' }).click()
   await expect(page.getByLabel('MAC adresa')).toHaveValue('00:1A:2B:3C:4D:61')
   // Fotka nikam neodišla: nič do úložiska ani k technike a nič mimo appky (čítanie textu má appka u seba).
   expect(requests.filter((line) => /storage|attachments|equipment/.test(line) && !/^(GET|HEAD|OPTIONS) /.test(line))).toEqual([])

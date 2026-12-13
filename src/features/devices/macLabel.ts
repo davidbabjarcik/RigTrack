@@ -37,54 +37,9 @@ export function findMacs(text: string, { bare = false }: { bare?: boolean } = {}
   return found
 }
 
-type Detector = { detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]> }
-type DetectorClass = { new (options: { formats: string[] }): Detector; getSupportedFormats?: () => Promise<string[]> }
-
-/** Čiarové a 2D kódy na štítku – len kde ich prehliadač vie čítať sám (Android Chrome). */
-async function readCodes(image: ImageBitmap) {
-  const Native = (window as unknown as { BarcodeDetector?: DetectorClass }).BarcodeDetector
-  if (!Native) return []
-  try {
-    const formats = (await Native.getSupportedFormats?.()) ?? []
-    if (formats.length === 0) return []
-    return (await new Native({ formats }).detect(image)).map((code) => code.rawValue)
-  } catch {
-    return []
-  }
-}
-
-/** Fotka zmenšená na rozumnú veľkosť a v odtieňoch sivej – text sa tak číta rýchlejšie a spoľahlivejšie. */
-function prepare(image: ImageBitmap) {
-  const scale = Math.min(1, 2000 / Math.max(image.width, image.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(image.width * scale)
-  canvas.height = Math.round(image.height * scale)
-  const context = canvas.getContext('2d')!
-  context.filter = 'grayscale(1) contrast(1.4)'
-  context.drawImage(image, 0, 0, canvas.width, canvas.height)
-  return canvas
-}
-
-/** Text z fotky – tesseract.js zo súborov appky (priečinok tesseract/), nie z CDN. */
-async function readText(image: ImageBitmap) {
-  const { createWorker, OEM } = await import('tesseract.js')
-  const path = `${import.meta.env.BASE_URL}tesseract`
-  const worker = await createWorker('eng', OEM.LSTM_ONLY, { workerPath: `${path}/worker.min.js`, corePath: path, langPath: path, workerBlobURL: false })
-  try {
-    return (await worker.recognize(prepare(image))).data.text
-  } finally {
-    await worker.terminate()
-  }
-}
-
 /** MAC adresy z fotky štítku: najprv kódy (presné), potom text. */
 export async function readMacsFromImage(file: Blob) {
-  const image = await createImageBitmap(file)
-  try {
-    const fromCodes = findMacs((await readCodes(image)).join('\n'), { bare: true })
-    const fromText = findMacs(await readText(image))
-    return [...new Set([...fromCodes, ...fromText])]
-  } finally {
-    image.close()
-  }
+  const { readPhoto } = await import('@/features/scan/photoText')
+  const { codes, text } = await readPhoto(file)
+  return [...new Set([...findMacs(codes.join('\n'), { bare: true }), ...findMacs(text)])]
 }

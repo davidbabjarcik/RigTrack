@@ -70,6 +70,7 @@ import { AudioFields } from './AudioFields'
 import { LightingFields } from './LightingFields'
 import { VideoFields } from './VideoFields'
 import { MacLabelButton } from '@/features/devices/MacLabelButton'
+import { SerialLabelButton } from './SerialLabelButton'
 import { tx, tf } from '@/lib/i18n'
 
 /** Prázdna technika na prevod údajov z katalógu do formulára (toFormValues). */
@@ -989,7 +990,10 @@ function EquipmentForm({ companyId, equipment, copyFrom, categories, locations, 
         <Field label={tx('Thomann – číslo artiklu')} autoComplete="off" placeholder={tx('napr. 123456')} error={errors.thomannCode?.message} {...register('thomannCode')} />
         {/* Pri evidencii po kusoch má každý kus svoje sériové a inventárne číslo (nižšie, Údaje po kusoch). */}
         {!simple && !trackUnits && !groupMode && (
-          <Field label={tx('Sériové číslo')} autoComplete="off" error={errors.serialNumber?.message} {...register('serialNumber')} />
+          <div className="flex flex-col gap-1">
+            <Field label={tx('Sériové číslo')} autoComplete="off" error={errors.serialNumber?.message} {...register('serialNumber')} />
+            <SerialLabelButton onPick={(serial) => setValue('serialNumber', serial, { shouldDirty: true, shouldValidate: true })} />
+          </div>
         )}
         {!groupMode && (
           <Field

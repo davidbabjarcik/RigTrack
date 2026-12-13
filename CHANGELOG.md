@@ -5,6 +5,14 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.14 – 13. 12. 2026
+
+- **Sériové číslo zo štítku**: tlačidlo pri sériovom čísle techniky aj pri každom kuse odfotí štítok a doplní hodnotu
+  za „S/N“, „Serial No.“ či „Sériové číslo“ (alebo z čiarového kódu). Bez popisu na štítku nehádame.
+- **Hodiny z fotky displeja**: pri odčítaní počítadla odfotíte displej (napr. „Lamp hours 1234“) a RigTrack ponúkne nájdené
+  čísla – vybrať treba vždy ručne. Nižší stav ako posledný zostane upozornený ako doteraz.
+- Čítanie fotky beží celé v zariadení, fotka sa nikam neposiela ani neukladá. Segmentové LED displeje sa čítajú horšie.
+
 ### 13.13 – 13. 12. 2026
 
 - **Čo nešlo na akcii** (akcia → Technika): po akcii označíte vec, ktorá nefungovala, ako mala – aj konkrétny kus

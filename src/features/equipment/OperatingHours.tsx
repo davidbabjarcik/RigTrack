@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/field'
 import { formatDate, todayIso } from '@/lib/format'
+import { PhotoReadButton } from '@/features/scan/PhotoReadButton'
 import { AddCounter } from './AddCounter'
 import { addHourReadings, equipmentKeys, fetchHourReadings, hourReadingKeys } from './api'
 import { useCheckLevels } from '@/features/checks/levels'
@@ -165,16 +166,29 @@ export function OperatingHours({ companyId, equipment, canEdit, only = null }: P
               </SelectField>
             )}
             {columns.map((counter) => (
-              <Field
-                key={counter}
-                label={tf('{0} (h)', labelOf(counter))}
-                inputMode="decimal"
-                autoFocus={counter === ''}
-                placeholder={previousOf(counter) !== undefined ? tf('naposledy {0}', formatNumber(previousOf(counter)!)) : tx('napr. 1350')}
-                error={invalidHours(values[counter]) ? tx('Zadajte číslo') : undefined}
-                value={values[counter] ?? ''}
-                onChange={(e) => setValues({ ...values, [counter]: e.target.value })}
-              />
+              <div key={counter} className="flex flex-col gap-1">
+                <Field
+                  label={tf('{0} (h)', labelOf(counter))}
+                  inputMode="decimal"
+                  autoFocus={counter === ''}
+                  placeholder={previousOf(counter) !== undefined ? tf('naposledy {0}', formatNumber(previousOf(counter)!)) : tx('napr. 1350')}
+                  error={invalidHours(values[counter]) ? tx('Zadajte číslo') : undefined}
+                  value={values[counter] ?? ''}
+                  onChange={(e) => setValues({ ...values, [counter]: e.target.value })}
+                />
+                {/* Odfotený displej: appka ponúkne nájdené čísla, vybrať treba vždy ručne. */}
+                <PhotoReadButton
+                  label={columns.length > 1 ? tf('{0} z fotky displeja', labelOf(counter)) : tx('Z fotky displeja')}
+                  confirm
+                  read={async (photo) => {
+                    const [{ readPhoto }, { findHourReadings }] = await Promise.all([import('@/features/scan/photoText'), import('@/features/scan/labelText')])
+                    return findHourReadings((await readPhoto(photo)).text).map(String)
+                  }}
+                  format={(value) => `${formatNumber(Number(value))} h`}
+                  onPick={(value) => setValues((current) => ({ ...current, [counter]: value.replace('.', ',') }))}
+                  empty={tx('Na fotke som číslo nenašiel. Odfoťte displej zblízka a bez odleskov, alebo stav opíšte.')}
+                />
+              </div>
             ))}
             <Field label={tx('Dátum odčítania')} type="date" required max={today} value={readOn} onChange={(e) => setReadOn(e.target.value)} />
             <Field label={tx('Poznámka')} maxLength={500} placeholder={tx('napr. po výmene lampy')} value={note} onChange={(e) => setNote(e.target.value)} />

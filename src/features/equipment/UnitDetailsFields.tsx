@@ -1,6 +1,7 @@
 import { useController, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
 import { Field } from '@/components/ui/field'
 import { parseUnitIds, unitRange, type EquipmentFormValues } from './model'
+import { SerialLabelButton } from './SerialLabelButton'
 import { tx, tf } from '@/lib/i18n'
 
 /** Najviac kusov, pri ktorých formulár ukáže údaje po kusoch. */
@@ -52,15 +53,19 @@ export function UnitDetailsFields({ control, register, errors, unitIdsText, quan
             {units.slice(0, MAX_UNITS).map((unit) => (
               <li key={unit} className="grid grid-cols-[3rem_1fr] items-center gap-2 border-b pb-2 last:border-0 sm:grid-cols-[3rem_1fr_11rem_1fr] sm:border-0 sm:pb-0">
                 <span className="text-sm font-medium">#{unit}</span>
-                <Field
-                  label={tf('Sériové číslo kusu #{0}', unit)}
-                  hideLabel
-                  placeholder={tx('sériové číslo')}
-                  maxLength={80}
-                  autoComplete="off"
-                  value={infoOf(unit).serial}
-                  onChange={(event) => setInfo(unit, { serial: event.target.value })}
-                />
+                <div className="flex items-start gap-1">
+                  <Field
+                    label={tf('Sériové číslo kusu #{0}', unit)}
+                    hideLabel
+                    className="min-w-0 flex-1"
+                    placeholder={tx('sériové číslo')}
+                    maxLength={80}
+                    autoComplete="off"
+                    value={infoOf(unit).serial}
+                    onChange={(event) => setInfo(unit, { serial: event.target.value })}
+                  />
+                  <SerialLabelButton compact label={tf('Sériové číslo kusu #{0} zo štítku', unit)} onPick={(serial) => setInfo(unit, { serial })} />
+                </div>
                 <span className="sm:hidden" />
                 <Field label={tf('Dátum nákupu kusu #{0}', unit)} hideLabel type="date" value={dateOf(unit)} onChange={(event) => setDate(unit, event.target.value)} />
                 <span className="sm:hidden" />

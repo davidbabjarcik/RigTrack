@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.14
+
+- **Serial number from label**: a button next to the equipment serial number and each unit photographs the label and fills in
+  the value after “S/N”, “Serial No.” and similar (or from a barcode). Without such a label nothing is guessed.
+- **Hours from a display photo**: when recording a counter, photograph the display (e.g. “Lamp hours 1234”) and RigTrack
+  offers the numbers it found – you always pick one. A lower reading than the last one is still flagged.
+- The photo is read entirely on the device and is never uploaded or stored. Segment LED displays read less reliably.
+
 ### 13.13
 
 - **What did not work at the event** (event → Equipment): after the event, mark an item that did not work properly –
