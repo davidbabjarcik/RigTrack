@@ -7,6 +7,7 @@ import { Field, TextareaField } from '@/components/ui/field'
 import { fetchLogoForDisplay, type LogoStyle } from '@/features/companies/branding'
 import { logoClasses } from '@/features/companies/logoStyle'
 import { formatDate } from '@/lib/format'
+import { tf, tx } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { fetchPublicRating, isContact, rateEvent, reviewPlaces, type RatingInput, type ReviewLinks } from './ratingApi'
 
@@ -17,13 +18,14 @@ const EMPTY: RatingInput = { stars: 0, comment: '', name: '', company: '', conta
 /** Dôvod od databázy (napr. uplynulo 30 dní) je napísaný pre klienta; iné chyby len všeobecne. */
 const sendError = (error: unknown) => {
   const { code, message } = (error ?? {}) as { code?: string; message?: string }
-  return code === '23514' && message ? `${message}.` : 'Hodnotenie sa nepodarilo odoslať. Skúste to znova.'
+  return code === '23514' && message ? `${tx(message)}.` : tx('Hodnotenie sa nepodarilo odoslať. Skúste to znova.')
 }
 
 /**
  * Hodnotenie akcie klientom cez odkaz (bez prihlásenia): 1–5 hviezdičiek, poznámka, meno a kontakt. Do 30 dní sa dá
- * cez ten istý odkaz upraviť. Kto dá 4–5, uvidí odkazy na recenzie firmy (Google, Facebook, web) a svoj text si tam
- * môže skopírovať; hodnotenie samo nikam von nejde.
+ * cez ten istý odkaz upraviť. Po odoslaní uvidí odkazy na recenzie firmy (Google, Facebook, web) a svoj text si tam
+ * môže skopírovať; hodnotenie samo nikam von nejde. Ktoré odkazy klient dostane (každý, alebo len pri 4–5 hviezdičkách
+ * podľa nastavenia firmy), rozhoduje databáza – stránka ukáže, čo príde.
  */
 export function RatingPage() {
   const { token = '' } = useParams()
@@ -44,9 +46,9 @@ export function RatingPage() {
   const logoPath = rating.data?.logoPath ?? ''
   const logo = useQuery({ queryKey: ['event-rating-logo', logoPath], queryFn: () => fetchLogoForDisplay(logoPath), enabled: Boolean(logoPath), retry: false, staleTime: Infinity })
 
-  if (rating.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Načítavam…</p>
+  if (rating.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Načítavam…')}</p>
   if (!rating.data) {
-    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Odkaz na hodnotenie sa nenašiel. Kontaktujte toho, kto vám ho poslal.</p>
+    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Odkaz na hodnotenie sa nenašiel. Kontaktujte toho, kto vám ho poslal.')}</p>
   }
   const data = rating.data
   const when = data.startsOn === data.endsOn ? formatDate(data.startsOn) : `${formatDate(data.startsOn)} – ${formatDate(data.endsOn)}`
@@ -80,47 +82,47 @@ export function RatingPage() {
         ) : (
           <p className="text-sm text-muted-foreground">{data.companyName}</p>
         )}
-        <h1 className="mt-1 text-2xl font-semibold">Ako sme sa vám páčili?</h1>
+        <h1 className="mt-1 text-2xl font-semibold">{tx('Ako sme sa vám páčili?')}</h1>
         <p className="mt-1 text-muted-foreground">{data.event} · {when}</p>
       </header>
 
       {data.ratedAt && !editing ? (
         <section className="flex flex-col gap-4 rounded-xl border bg-surface p-4 shadow-sm">
-          <p className="text-lg">Ďakujeme za hodnotenie {'★'.repeat(data.stars ?? 0)}{'☆'.repeat(5 - (data.stars ?? 0))}</p>
+          <p className="text-lg">{tx('Ďakujeme za hodnotenie')} {'★'.repeat(data.stars ?? 0)}{'☆'.repeat(5 - (data.stars ?? 0))}</p>
           {data.comment && <p className="text-sm break-words whitespace-pre-wrap">{data.comment}</p>}
           {(data.comment || data.canEdit) && (
             <div className="flex flex-wrap gap-2">
               {data.comment && (
                 <Button variant="outline" onClick={() => void copy()}>
                   {copied === 'yes' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-                  {copied === 'yes' ? 'Skopírované' : 'Kopírovať text'}
+                  {copied === 'yes' ? tx('Skopírované') : tx('Kopírovať text')}
                 </Button>
               )}
               {data.canEdit && (
                 <Button variant="outline" onClick={edit}>
                   <Pencil className="size-4" aria-hidden />
-                  Upraviť hodnotenie
+                  {tx('Upraviť hodnotenie')}
                 </Button>
               )}
             </div>
           )}
-          {copied === 'failed' && <p role="alert" className="text-sm text-destructive">Text sa nepodarilo skopírovať. Označte ho prstom alebo myšou a skopírujte ho ručne.</p>}
-          {(data.stars ?? 0) >= 4 && links.length > 0 && (
+          {copied === 'failed' && <p role="alert" className="text-sm text-destructive">{tx('Text sa nepodarilo skopírovať. Označte ho prstom alebo myšou a skopírujte ho ručne.')}</p>}
+          {(data.stars ?? 0) < 4 && <p className="text-sm text-muted-foreground">{tx('Mrzí nás, že nie všetko bolo podľa predstáv. Vaše hodnotenie sme dostali a ozveme sa vám.')}</p>}
+          {links.length > 0 && (
             <>
               <p className="text-sm text-muted-foreground">
-                Recenziu nám môžete nechať aj {reviewPlaces(links)}. {data.comment && 'Napíšte novú, alebo skopírujte svoj text odtiaľto a vložte ho tam. '}Pomôže to ďalším klientom, ktorí nás hľadajú.
+                {tf('Recenziu nám môžete nechať aj {0}.', reviewPlaces(links))} {data.comment && `${tx('Napíšte novú, alebo skopírujte svoj text odtiaľto a vložte ho tam.')} `}{tx('Pomôže to ďalším klientom, ktorí nás hľadajú.')}
               </p>
               <div className="flex flex-col gap-2">
                 {links.map((key) => (
                   <a key={key} href={data.links[key]} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
                     <ExternalLink className="size-4" aria-hidden />
-                    {LINK_LABELS[key]}
+                    {tx(LINK_LABELS[key])}
                   </a>
                 ))}
               </div>
             </>
           )}
-          {(data.stars ?? 0) < 4 && <p className="text-sm text-muted-foreground">Mrzí nás, že nie všetko bolo podľa predstáv. Vaše hodnotenie sme dostali a ozveme sa vám.</p>}
         </section>
       ) : (
         <form
@@ -133,13 +135,13 @@ export function RatingPage() {
           }}
         >
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">Hodnotenie</legend>
+            <legend className="mb-2 text-sm font-medium">{tx('Hodnotenie')}</legend>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
                   key={value}
                   type="button"
-                  aria-label={`${value} z 5`}
+                  aria-label={tf('{0} z 5', value)}
                   aria-pressed={draft.stars === value}
                   onClick={() => change({ stars: value })}
                   className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -149,34 +151,34 @@ export function RatingPage() {
               ))}
             </div>
           </fieldset>
-          <TextareaField label="Čo sa vám páčilo alebo čo zlepšiť (nepovinné)" maxLength={1000} value={draft.comment} onChange={(changed) => change({ comment: changed.target.value })} />
+          <TextareaField label={tx('Čo sa vám páčilo alebo čo zlepšiť (nepovinné)')} maxLength={1000} value={draft.comment} onChange={(changed) => change({ comment: changed.target.value })} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Meno a priezvisko *"
+              label={tx('Meno a priezvisko *')}
               autoComplete="name"
               maxLength={120}
-              error={checked && nameMissing ? 'Napíšte svoje meno.' : undefined}
+              error={checked && nameMissing ? tx('Napíšte svoje meno.') : undefined}
               value={draft.name}
               onChange={(changed) => change({ name: changed.target.value })}
             />
-            <Field label="Firma (nepovinné)" autoComplete="organization" maxLength={160} value={draft.company} onChange={(changed) => change({ company: changed.target.value })} />
+            <Field label={tx('Firma (nepovinné)')} autoComplete="organization" maxLength={160} value={draft.company} onChange={(changed) => change({ company: changed.target.value })} />
           </div>
           <Field
-            label="E-mail alebo telefón *"
+            label={tx('E-mail alebo telefón *')}
             autoComplete="email"
             maxLength={160}
-            error={checked && contactMissing ? 'Napíšte e-mail alebo telefónne číslo.' : undefined}
+            error={checked && contactMissing ? tx('Napíšte e-mail alebo telefónne číslo.') : undefined}
             value={draft.contact}
             onChange={(changed) => change({ contact: changed.target.value })}
           />
           <p className="text-xs text-muted-foreground">
-            Meno a kontakt uvidí len {data.companyName} ·{' '}
+            {tf('Meno a kontakt uvidí len {0} ·', data.companyName)}{' '}
             <a href={`${import.meta.env.BASE_URL}ochrana-sukromia`} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-              Ochrana súkromia
+              {tx('Ochrana súkromia')}
             </a>
           </p>
-          <Button type="submit" className="h-12" disabled={draft.stars === 0 || send.isPending}>{editing ? 'Uložiť zmeny' : 'Odoslať hodnotenie'}</Button>
-          {editing && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Zrušiť</Button>}
+          <Button type="submit" className="h-12" disabled={draft.stars === 0 || send.isPending}>{editing ? tx('Uložiť zmeny') : tx('Odoslať hodnotenie')}</Button>
+          {editing && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>{tx('Zrušiť')}</Button>}
           {send.isError && <p role="alert" className="text-sm text-destructive">{sendError(send.error)}</p>}
         </form>
       )}

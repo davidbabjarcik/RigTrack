@@ -104,6 +104,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0216', label: 'čo nešlo na akcii', table: 'service_requests', column: 'event_id' },
   { migration: '0217', label: 'pravidlá prideľovania IP', table: 'wifi_networks', column: 'ip_rules' },
   { migration: '0219', label: 'úprava a autor hodnotenia od klienta', table: 'event_ratings', column: 'edited_at' },
+  { migration: '0220', label: 'komu ukázať odkazy na recenzie', table: 'companies', column: 'review_links_min_stars' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

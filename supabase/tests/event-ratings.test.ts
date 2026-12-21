@@ -32,7 +32,7 @@ describe('hodnotenie od klienta', () => {
     expect((await t.as('boss', 'select public.create_event_rating($1) as token', [event]))[0].token).toBe(token)
 
     const data = (await t.as(null, 'select public.get_event_rating($1) as data', [token]))[0].data
-    expect(data).toMatchObject({ event: 'Ukážková svadba', companyName: 'A', stars: null, links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: '' } })
+    expect(data).toMatchObject({ event: 'Ukážková svadba', companyName: 'A', stars: null, links: { google: '', facebook: '', web: '' } })  // bez hodnotenia sa odkazy neposielajú
 
     await expect(rate(token, 6, '')).rejects.toThrow(/hviezdičiek/)
     await expect(rate(token, 5, '', '  ')).rejects.toThrow(/meno/)
@@ -122,4 +122,47 @@ describe('hodnotenie od klienta', () => {
     expect(fresh).not.toBe(token)
     expect(await publicData(fresh)).toMatchObject({ stars: null, ratedAt: null, canEdit: false, contact: '' })
   })
+
+  it('komu sa odkazy ukážu: predvolene každému, po nastavení len pri 4–5 hviezdičkách', async () => {
+    const other = (await t.as('boss', `insert into public.events (company_id, name, starts_on, ends_on) values ($1, 'Ukážkový koncert', current_date - 2, current_date - 1) returning id`, [a]))[0].id
+    const token = (await t.as('boss', 'select public.create_event_rating($1) as token', [other]))[0].token
+    await rate(token, 3, 'Zvuk')
+    expect(await publicData(token)).toMatchObject({ stars: 3, links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: '' } })
+
+    await t.as('boss', 'update public.companies set review_links_min_stars = 4 where id = $1', [a])
+    expect(await publicData(token)).toMatchObject({ stars: 3, links: { google: '', facebook: '', web: '' } })
+    await rate(token, 4, 'Dobre')
+    expect(await publicData(token)).toMatchObject({ stars: 4, links: { google: 'https://g.page/r/ukazka/review' } })
+
+    // Nastaviť to môže len admin a len hodnoty 1–5.
+    expect(await t.as('technik', 'update public.companies set review_links_min_stars = 1 where id = $1 returning id', [a])).toEqual([])
+    await expect(t.as('boss', 'update public.companies set review_links_min_stars = 9 where id = $1', [a])).rejects.toThrow(/check/)
+    await t.as('boss', 'update public.companies set review_links_min_stars = 1 where id = $1', [a])
+  })
+  it('meno a kontakt klienta sa po 24 mesiacoch vymažú aj z upozornení; hviezdičky a text ostanú', async () => {
+    const oldEvent = (await t.as('boss', `insert into public.events (company_id, name, starts_on, ends_on) values ($1, 'Ukážkový ples', current_date - 900, current_date - 899) returning id`, [a]))[0].id
+    const newEvent = (await t.as('boss', `insert into public.events (company_id, name, starts_on, ends_on) values ($1, 'Ukážkový koncert', current_date - 2, current_date - 1) returning id`, [a]))[0].id
+    const oldToken = (await t.as('boss', 'select public.create_event_rating($1) as token', [oldEvent]))[0].token
+    const newToken = (await t.as('boss', 'select public.create_event_rating($1) as token', [newEvent]))[0].token
+    await rate(oldToken, 4, 'Dobrá zábava', 'Jana Ukážková', 'Firma s.r.o.', 'jana@example.com')
+    await rate(newToken, 2, 'Zvuk slabší', 'Peter Ukážka', '', '+421 900 123 456')
+
+    // Posunieme hodnotenie a upozornenia o 25 mesiacov do minulosti (ako keby boli staré).
+    await t.rows(`update public.event_ratings set rated_at = now() - interval '25 months' where token = $1`, [oldToken])
+    await t.rows(`update public.notifications set created_at = now() - interval '25 months' where title like '%Ukážkový ples%'`)
+    expect((await t.rows(`select count(*)::int as n from public.notifications where title like '%Ukážkový ples%'`))[0].n).toBeGreaterThan(0)
+
+    expect(await t.rows('select public.clear_old_rating_contacts() as n')).toEqual([{ n: 1 }])
+    expect(await t.rows('select stars, comment, author_name, author_company, author_contact from public.event_ratings where token = $1', [oldToken]))
+      .toEqual([{ stars: 4, comment: 'Dobrá zábava', author_name: '', author_company: '', author_contact: '' }])
+    expect(await t.rows('select author_name, author_contact from public.event_ratings where token = $1', [newToken]))
+      .toEqual([{ author_name: 'Peter Ukážka', author_contact: '+421 900 123 456' }])
+    expect(await t.rows(`select count(*)::int as n from public.notifications where title like '%Ukážkový ples%'`)).toEqual([{ n: 0 }])
+    expect((await t.rows(`select count(*)::int as n from public.notifications where title like '%Ukážkový koncert%'`))[0].n).toBeGreaterThan(0)
+
+    // Funkciu nemôže zavolať ani prihlásený člen, ani anonym.
+    await expect(t.as('boss', 'select public.clear_old_rating_contacts()')).rejects.toThrow(/permission denied/)
+    await expect(t.as(null, 'select public.clear_old_rating_contacts()')).rejects.toThrow(/permission denied/)
+  })
 })
+

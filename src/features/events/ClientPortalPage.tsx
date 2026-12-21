@@ -5,11 +5,16 @@ import { Link, useParams } from 'react-router-dom'
 import { fetchLogoForDisplay, type LogoStyle } from '@/features/companies/branding'
 import { logoClasses } from '@/features/companies/logoStyle'
 import { formatDate } from '@/lib/format'
+import { tf, tx } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { fetchClientPortal } from './clientApi'
 
 const LOGO_STYLES: LogoStyle[] = ['auto', 'original', 'plate', 'white', 'black']
 const OFFER_STATUS: Record<string, string> = { draft: 'Návrh', sent: 'Čaká na potvrdenie', accepted: 'Potvrdená', rejected: 'Odmietnutá' }
+
+/** Názov s číslom dokumentu: „Cenová ponuka č. 5 – Názov“ (po anglicky sa prekladajú slová, číslo ostáva). */
+const numbered = (base: string, number?: string | number | null, title?: string | null) =>
+  [`${tx(base)}${number ? ` ${tf('č. {0}', number)}` : ''}`, title].filter(Boolean).join(' – ')
 
 function Row({ to, icon, title, hint }: { to: string; icon: ReactNode; title: string; hint: string }) {
   return (
@@ -28,7 +33,7 @@ function Row({ to, icon, title, hint }: { to: string; icon: ReactNode; title: st
 
 /**
  * Jeden odkaz pre klienta k akcii (bez prihlásenia): logo firmy, názov a termín akcie a všetko, čo mu firma zdieľala –
- * cenové ponuky, zmluvy a po akcii hodnotenie. Stránky pre klienta sú len po slovensky (ako ponuky a zmluvy).
+ * cenové ponuky, zmluvy a po akcii hodnotenie. Texty sa prekladajú podľa jazyka prehliadača; ponuky a zmluvy zostávajú len po slovensky.
  */
 export function ClientPortalPage() {
   const { token = '' } = useParams()
@@ -36,9 +41,9 @@ export function ClientPortalPage() {
   const logoPath = portal.data?.logoPath ?? ''
   const logo = useQuery({ queryKey: ['event-client-logo', logoPath], queryFn: () => fetchLogoForDisplay(logoPath), enabled: Boolean(logoPath), retry: false, staleTime: Infinity })
 
-  if (portal.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Načítavam…</p>
+  if (portal.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Načítavam…')}</p>
   if (portal.isError || !portal.data) {
-    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Odkaz sa nenašiel alebo už neplatí. Kontaktujte toho, kto vám ho poslal.</p>
+    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Odkaz sa nenašiel alebo už neplatí. Kontaktujte toho, kto vám ho poslal.')}</p>
   }
   const data = portal.data
   const when = data.startsOn === data.endsOn ? formatDate(data.startsOn) : `${formatDate(data.startsOn)} – ${formatDate(data.endsOn)}`
@@ -59,7 +64,7 @@ export function ClientPortalPage() {
         </header>
 
         {nothing ? (
-          <p className="rounded-xl border border-dashed bg-surface p-6 text-center text-sm text-muted-foreground">Zatiaľ tu nič nie je. Keď vám pošleme ponuku alebo zmluvu, nájdete ju tu.</p>
+          <p className="rounded-xl border border-dashed bg-surface p-6 text-center text-sm text-muted-foreground">{tx('Zatiaľ tu nič nie je. Keď vám pošleme ponuku alebo zmluvu, nájdete ju tu.')}</p>
         ) : (
           <ul className="divide-y overflow-hidden rounded-xl border bg-surface shadow-sm">
             {data.offers.map((offer) => (
@@ -67,8 +72,8 @@ export function ClientPortalPage() {
                 key={offer.token}
                 to={`/o/${offer.token}`}
                 icon={<FileText className="size-5" aria-hidden />}
-                title={`Cenová ponuka${offer.number ? ` č. ${offer.number}` : ''}${offer.title ? ` – ${offer.title}` : ''}`}
-                hint={OFFER_STATUS[offer.status] ?? 'Cenová ponuka'}
+                title={numbered('Cenová ponuka', offer.number, offer.title)}
+                hint={tx(OFFER_STATUS[offer.status] ?? 'Cenová ponuka')}
               />
             ))}
             {data.contracts.map((contract) => (
@@ -76,16 +81,16 @@ export function ClientPortalPage() {
                 key={contract.token}
                 to={`/z/${contract.token}`}
                 icon={<FileSignature className="size-5" aria-hidden />}
-                title={`Zmluva${contract.number ? ` č. ${contract.number}` : ''}`}
-                hint={contract.signed ? 'Podpísaná' : 'Na podpis'}
+                title={numbered('Zmluva', contract.number)}
+                hint={tx(contract.signed ? 'Podpísaná' : 'Na podpis')}
               />
             ))}
             {data.rating && (
               <Row
                 to={`/h/${data.rating.token}`}
                 icon={<Star className="size-5" aria-hidden />}
-                title="Ako sme sa vám páčili?"
-                hint={data.rating.rated ? 'Ďakujeme za hodnotenie' : 'Ohodnoťte nás – zaberie to minútu'}
+                title={tx('Ako sme sa vám páčili?')}
+                hint={tx(data.rating.rated ? 'Ďakujeme za hodnotenie' : 'Ohodnoťte nás – zaberie to minútu')}
               />
             )}
           </ul>

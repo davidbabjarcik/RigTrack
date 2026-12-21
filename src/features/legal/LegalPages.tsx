@@ -207,7 +207,7 @@ export function PrivacyPage() {
       <h2>4. Ako dlho údaje uchovávame</h2>
       <ul>
         <li>Účet a údaje firmy: počas používania aplikácie; po zmazaní firmy alebo účtu sa zmažú. Zmazané položky ostanú v koši firmy, kým ich admin nevyprázdni.</li>
-        <li>Hodnotenie akcie: zmaže sa spolu s akciou alebo skôr, keď ho zmaže admin firmy. Klient ho môže cez svoj odkaz do 30 dní upraviť.</li>
+        <li>Hodnotenie akcie: zmaže sa spolu s akciou alebo skôr, keď ho zmaže admin firmy. Meno a kontakt klienta sa vymažú najneskôr 24 mesiacov po hodnotení, aj z upozornení; hviezdičky a text ostanú. Klient ho môže cez svoj odkaz do 30 dní upraviť.</li>
         <li>
           Faktúry: vystavenú faktúru nemožno v aplikácii upraviť ani zmazať (len označiť ako uhradenú alebo stornovanú); ostáva, kým existuje firma.
           Firma ju musí uchovávať podľa zákona o účtovníctve (10 rokov).
@@ -552,7 +552,7 @@ function PrivacyEn() {
       <h2>4. How long we keep data</h2>
       <ul>
         <li>Account and company data: while the application is used; deleted when the company or account is deleted. Deleted items stay in the company's bin until the admin empties it.</li>
-        <li>Event rating: deleted together with the event, or earlier when the company's admin deletes it. The client can change it through their link for 30 days.</li>
+        <li>Event rating: deleted together with the event, or earlier when the company's admin deletes it. The client's name and contact are erased at the latest 24 months after the rating, including from notifications; the stars and the text stay. The client can change it through their link for 30 days.</li>
         <li>
           Invoices: an issued invoice cannot be edited or deleted in the application (only marked as paid or cancelled); it stays while the company
           exists. The company must keep it under the Accounting Act (10 years).

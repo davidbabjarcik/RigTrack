@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-13.18-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-13.19-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **13.19** | Komu sa ukážu odkazy na recenzie (každému, alebo len pri 4–5★), klientské stránky aj po anglicky, meno klienta sa po 24 mesiacoch vymaže |
 | **13.18** | Hodnotenie od klienta: meno a kontakt, úprava do 30 dní, kopírovanie textu a zmazanie adminom |
 | **13.17** | Pri prideľovaní IP sa technika s DHCP vynechá alebo sa tak označí |
 | **13.16** | Demo s novinkami 12.18–13.15 a upozornenie na prekrytie pravidiel IP s DHCP |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **13.12** | MAC adresa zo štítku (fotka, čítanie v zariadení) a zo zoznamu routera, návod podľa systému |
 | **13.11** | Čistejší vzhľad – menej kariet, bez farebných ľavých pruhov a iskričiek |
 | **13.10** | Firmvér techniky – verzie po kusoch, kusy pozadu a týždenná kontrola stránky výrobcu |
-| **13.9.1** | Celkové vyťaženie na štítkoch rozpisky rozvodu |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 

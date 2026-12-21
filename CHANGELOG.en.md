@@ -5,6 +5,18 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.19
+
+- **Who sees the review links**: in Settings → Client ratings the admin chooses whether the links to Google, Facebook and
+  your website are shown to **every client** (default), or only to those who gave **4–5 stars**. Google prohibits
+  deliberately asking only satisfied customers for reviews.
+- **Client pages in English**: the rating page, the crew invitation and the client overview page are shown in English
+  when the browser is set to English. Offers and contracts stay in Slovak.
+- **Client names and contacts are erased**: at the latest 24 months after a rating, the name, company and contact are
+  erased automatically, including from notifications; the stars and the text stay.
+- Fix: when a signed-in user opens a client link (for example the rating page), the page no longer gets stuck on “Loading…”.
+- Database: migrations 0220 and 0221.
+
 ### 13.18
 
 - **Delete a client's rating**: the admin (and CEO) has a **Delete rating** button on the rating card of an event. It is

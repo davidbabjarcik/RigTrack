@@ -10,6 +10,8 @@ const event = {
 }
 
 test('tlač eventu: A4 hárok a PDF na mobile', async ({ page, isMobile }, info) => {
+  // Keď beží veľa testov naraz, PDF sa generuje pomaly; predvolených 30 s nestačí.
+  test.setTimeout(120_000)
   await signIn(page)
   await fakeBackend(page, { events: [event] })
   await page.goto(`/events/${EVENT_ID}/print`)
@@ -21,7 +23,7 @@ test('tlač eventu: A4 hárok a PDF na mobile', async ({ page, isMobile }, info)
   await page.screenshot({ path: info.outputPath(`tlac-eventu-${info.project.name}.png`), fullPage: true })
   if (!isMobile) return
 
-  const download = page.waitForEvent('download')
+  const download = page.waitForEvent('download', { timeout: 90_000 })
   await page.getByRole('button', { name: 'Tlačiť / PDF' }).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('event-Ukážkový-ples.pdf')

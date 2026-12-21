@@ -5,6 +5,19 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.19 – 21. 12. 2026
+
+- **Komu ukázať odkazy na recenzie**: v Nastaveniach → Hodnotenie od klientov si admin vyberie, či odkazy na Google,
+  Facebook a web uvidí **každý klient** (predvolene), alebo len ten, kto dal **4–5 hviezdičiek**. Google zakazuje
+  cielene žiadať recenzie len od spokojných klientov.
+- **Klientske stránky aj po anglicky**: stránka hodnotenia, pozvánka do posádky a prehľad pre klienta sa zobrazia po
+  anglicky, ak má klient anglický prehliadač. Ponuky a zmluvy zostávajú po slovensky.
+- **Meno a kontakt klienta sa mažú**: najneskôr 24 mesiacov po hodnotení sa automaticky vymažú meno, firma a kontakt
+  vrátane upozornení; hviezdičky a text ostanú.
+- Oprava: ak je v prehliadači prihlásený používateľ a otvorí klientský odkaz (napr. hodnotenie), stránka sa už nezasekne
+  na „Načítavam…“.
+- Databáza: migrácie 0220 a 0221.
+
 ### 13.18 – 21. 12. 2026
 
 - **Zmazať hodnotenie od klienta**: admin (aj CEO) má pri evente v karte hodnotenia tlačidlo **Zmazať hodnotenie**.

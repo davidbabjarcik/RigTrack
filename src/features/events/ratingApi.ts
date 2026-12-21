@@ -1,8 +1,12 @@
+import { tx } from '@/lib/i18n'
 import { getSupabase } from '@/lib/supabase/client'
 import { isMissingColumn } from '@/lib/supabase/errors'
 
 export type ReviewLinks = { google: string; facebook: string; web: string }
 export const EMPTY_LINKS: ReviewLinks = { google: '', facebook: '', web: '' }
+/** Odkazy na recenzie a od koľkých hviezdičiek ich klient uvidí (1 = každý, 4 = len pri 4–5; od 0220). */
+export type ReviewSettings = ReviewLinks & { minStars: number }
+export const EMPTY_REVIEW_SETTINGS: ReviewSettings = { ...EMPTY_LINKS, minStars: 1 }
 
 export type EventRating = {
   eventId: string
@@ -27,20 +31,27 @@ export const ratingKeys = {
 /** Len https odkaz (to isté overuje databáza pri zobrazení klientovi). */
 export const isSafeLink = (value: string) => value === '' || (/^https:\/\/[^\s<>"]+$/.test(value) && value.length >= 12 && value.length <= 500)
 
-export async function fetchReviewLinks(companyId: string): Promise<ReviewLinks> {
-  const { data, error } = await getSupabase().from('companies').select('review_links').eq('id', companyId).single()
+export async function fetchReviewLinks(companyId: string): Promise<ReviewSettings> {
+  const read = (columns: string) => getSupabase().from('companies').select(columns).eq('id', companyId).single()
+  let { data, error } = await read('review_links, review_links_min_stars')
+  // Pred migráciou 0220 ešte bez voľby, komu odkazy ukázať.
+  if (isMissingColumn(error, 'review_links_min_stars')) ({ data, error } = await read('review_links'))
   if (error) throw error
-  const raw = ((data as { review_links?: Record<string, unknown> }).review_links ?? {}) as Record<string, unknown>
+  const row = data as unknown as { review_links?: Record<string, unknown> | null; review_links_min_stars?: number }
+  const raw = row.review_links ?? {}
   const text = (key: keyof ReviewLinks) => (typeof raw[key] === 'string' ? (raw[key] as string) : '')
-  return { google: text('google'), facebook: text('facebook'), web: text('web') }
+  return { google: text('google'), facebook: text('facebook'), web: text('web'), minStars: row.review_links_min_stars ?? 1 }
 }
 
-export async function saveReviewLinks(companyId: string, links: ReviewLinks) {
-  const clean = Object.fromEntries(Object.entries(links).map(([key, value]) => [key, value.trim()])) as ReviewLinks
-  if (!Object.values(clean).every(isSafeLink)) throw new Error('Odkaz musí začínať https://')
-  const { data, error } = await getSupabase().from('companies').update({ review_links: clean }).eq('id', companyId).select('id')
+export async function saveReviewLinks(companyId: string, settings: ReviewSettings) {
+  const links: ReviewLinks = { google: settings.google.trim(), facebook: settings.facebook.trim(), web: settings.web.trim() }
+  if (!Object.values(links).every(isSafeLink)) throw new Error('Odkaz musí začínať https://')
+  const minStars = Math.min(5, Math.max(1, Math.round(settings.minStars) || 1))
+  const update = (values: Record<string, unknown>) => getSupabase().from('companies').update(values).eq('id', companyId).select('id')
+  let { data, error } = await update({ review_links: links, review_links_min_stars: minStars })
+  if (isMissingColumn(error, 'review_links_min_stars')) ({ data, error } = await update({ review_links: links }))
   if (error) throw error
-  if (data.length === 0) throw new Error('Not updated')
+  if (!data || data.length === 0) throw new Error('Not updated')
 }
 
 export async function fetchEventRatings(companyId: string): Promise<EventRating[]> {
@@ -132,8 +143,8 @@ const REVIEW_PLACES: Record<keyof ReviewLinks, string> = { google: 'na Google', 
 
 /** Kde všade sa dá nechať recenzia: „na Google, na Facebooku alebo na našom webe“. */
 export function reviewPlaces(keys: (keyof ReviewLinks)[]) {
-  const places = keys.map((key) => REVIEW_PLACES[key])
-  return places.length > 1 ? `${places.slice(0, -1).join(', ')} alebo ${places[places.length - 1]}` : (places[0] ?? '')
+  const places = keys.map((key) => tx(REVIEW_PLACES[key]))
+  return places.length > 1 ? `${places.slice(0, -1).join(', ')} ${tx('alebo')} ${places[places.length - 1]}` : (places[0] ?? '')
 }
 
 /** Priemer a počet hodnotení (len ohodnotené). */

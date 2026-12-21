@@ -117,7 +117,7 @@ export function EventRatingCard({ companyId, event, canEdit, isAdmin }: { compan
           <Button size="sm" disabled={create.isPending} onClick={() => create.mutate()}>{tx('Vytvoriť odkaz na hodnotenie')}</Button>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">{tx('Klient dá hviezdičky, poznámku a nechá meno a kontakt; do 30 dní to môže cez ten istý odkaz upraviť. Kto dá 4–5, uvidí odkazy na vaše recenzie (Google, Facebook, web – nastavíte v Nastaveniach).')}</p>
+      <p className="text-xs text-muted-foreground">{tx('Klient dá hviezdičky, poznámku a nechá meno a kontakt; do 30 dní to môže cez ten istý odkaz upraviť. Odkazy na vaše recenzie (Google, Facebook, web) a komu sa ukážu, nastavíte v Nastaveniach.')}</p>
       {create.isError && <p className="text-sm text-destructive">{tx('Odkaz sa nepodarilo vytvoriť (migrácia 0184).')}</p>}
     </section>
   )

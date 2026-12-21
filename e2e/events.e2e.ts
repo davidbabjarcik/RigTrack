@@ -285,7 +285,9 @@ test('klient svoje hodnotenie upraví cez ten istý odkaz', async ({ page }) => 
   const base = { event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', ratedAt: '2026-11-16T10:00:00Z', canEdit: true, name: 'Jana Ukážková', company: '', contact: '0900 123 456', links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: '' } }
   await fakeBackend(page, { 'rpc:get_event_rating': [{ ...base, stars: 3, comment: 'Dobre' }, { ...base, stars: 5, comment: 'Výborne' }], 'rpc:rate_event': [null] })
   await page.goto(RATING_LINK)
-  await expect(page.getByRole('link', { name: 'Ohodnotiť na Google' })).toHaveCount(0)
+  // Odkazy na recenzie ukáže, čo pošle databáza – aj pri 3 hviezdičkách (predvolené nastavenie firmy).
+  await expect(page.getByText('Mrzí nás, že nie všetko bolo podľa predstáv.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ohodnotiť na Google' })).toBeVisible()
   await page.getByRole('button', { name: 'Upraviť hodnotenie' }).click()
   await expect(page.getByLabel('Meno a priezvisko *')).toHaveValue('Jana Ukážková')
   await page.getByRole('button', { name: '5 z 5' }).click()
@@ -316,4 +318,30 @@ test('admin vidí, kto hodnotil, a hodnotenie zmaže', async ({ page }, info) =>
   const sent = page.waitForRequest((request) => request.url().includes('/rpc/delete_event_rating'))
   await card.getByRole('button', { name: 'Zmazať hodnotenie' }).click()
   expect((await sent).postDataJSON()).toEqual({ _event_id: EVENT_ID })
+})
+
+test('pri nastavení len 4–5 hviezdičiek databáza odkazy nepošle a stránka ich neukáže', async ({ page }) => {
+  await signIn(page)
+  const base = { event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', ratedAt: '2026-11-16T10:00:00Z', canEdit: true, comment: 'Dobre' }
+  await fakeBackend(page, { 'rpc:get_event_rating': [{ ...base, stars: 3, links: { google: '', facebook: '', web: '' } }] })
+  await page.goto(RATING_LINK)
+  await expect(page.getByText('Ďakujeme za hodnotenie ★★★☆☆')).toBeVisible()
+  await expect(page.getByText('Recenziu nám môžete nechať aj')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Ohodnotiť na/ })).toHaveCount(0)
+})
+
+test.describe('klient s anglickým prehliadačom', () => {
+  test.use({ locale: 'en-US' })
+
+  // Prihlásený prehliadač: prvá udalosť prihlásenia nesmie vymazať dotaz verejnej stránky, ktorá sa práve načítava
+  // (inak ostane navždy na „Načítavam…“). Pozri AuthProvider.
+  test('hodnotenie sa ukáže po anglicky', async ({ page }) => {
+    await signIn(page)
+    await fakeBackend(page, {
+      'rpc:get_event_rating': [{ event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', stars: null, comment: '', ratedAt: null, canEdit: false, name: '', company: '', contact: '', links: { google: '', facebook: '', web: '' } }],
+    })
+    await page.goto(RATING_LINK)
+    await expect(page.getByRole('heading', { name: 'How did we do?' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Send rating' })).toBeVisible()
+  })
 })
