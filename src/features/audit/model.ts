@@ -31,6 +31,7 @@ export const ENTITIES: Record<string, { label: string; path?: string }> = {
   service_technicians: { label: 'servisného technika' },
   wifi_networks: { label: 'Wi-Fi sieť' },
   partners: { label: 'firmu / organizátora' },
+  event_ratings: { label: 'hodnotenie od klienta' },
 }
 
 // Stĺpce, ktoré sa menia najčastejšie; ostatné sa vypíšu technickým názvom.

@@ -22,5 +22,8 @@ describe('supabase/update-all.sql', () => {
     // Po aktualizácii ostáva heslo a adresy Wi-Fi skryté (opravné migrácie ich znova neotvoria).
     await expect(t.as('boss', 'select password from public.wifi_networks')).rejects.toThrow()
     await expect(t.as('boss', 'select subnet from public.wifi_networks')).rejects.toThrow()
+    // To isté tajný odkaz a kontakt klienta pri hodnotení (0184 čítanie otvára, 0219 zatvára).
+    await expect(t.as('boss', 'select token from public.event_ratings')).rejects.toThrow()
+    await expect(t.as('boss', 'select author_contact from public.event_ratings')).rejects.toThrow()
   }, 120_000)
 })

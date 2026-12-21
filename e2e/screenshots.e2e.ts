@@ -90,7 +90,10 @@ test('hodnotenie od klienta', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ako sme sa vám páčili?' })).toBeVisible()
   await page.getByRole('button', { name: '5 z 5' }).click()
   await page.getByLabel('Čo sa vám páčilo alebo čo zlepšiť (nepovinné)').fill('Všetko klapalo, zvuk bol výborný. Ďakujeme!')
-  await shot(page, 'rating', { x: 320, y: 40, width: 640, height: 470 })
+  await page.getByLabel('Meno a priezvisko *').fill('Jana Ukážková')
+  await page.getByLabel('Firma (nepovinné)').fill('Ukážková agentúra')
+  await page.getByLabel('E-mail alebo telefón *').fill('jana@example.com')
+  await shot(page, 'rating', { x: 110, y: 40, width: 1060, height: 680 })
 })
 
 // Podklady akcie (12.x): stage plán, synoptika a HF plán na jednej ukážkovej akcii.

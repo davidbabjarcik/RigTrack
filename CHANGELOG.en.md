@@ -5,6 +5,19 @@ are shown in Slovak.
 
 ## What's new
 
+### 13.18
+
+- **Delete a client's rating**: the admin (and CEO) has a **Delete rating** button on the rating card of an event. It is
+  deleted for good, the old link stops working and a new one can be sent. The history keeps who deleted it.
+- **The client can edit the rating** through the same link for 30 days. The event then shows "edited" with the date and
+  those who edit events are notified. The company cannot rewrite the client's text.
+- **Who rated**: the client enters a name, an e-mail or phone and optionally a company. The name and company are shown
+  with the rating, the contact is visible only to those who edit events.
+- **A review elsewhere too**: after sending, the client sees that they can also leave a review on Google, Facebook or
+  your website (only what you have set) – they write a new one or copy their text with the **Kopírovať text** button.
+- **Security**: the rating link can no longer be read from the database by everyone who sees events, only by those who
+  edit them. The privacy policy is updated.
+
 ### 13.17
 
 - **Equipment on DHCP is skipped when assigning IPs**: a device set to DHCP ("DHCP" in the equipment form) gets no

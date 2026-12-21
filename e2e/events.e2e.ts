@@ -240,15 +240,34 @@ test('šablóna eventu: uloženie z detailu a nový event zo šablóny', async (
   await expect(page.getByText('Po uložení sa pridá technika (0 položiek) a posádka (1).')).toBeVisible()
 })
 
-test('hodnotenie od klienta: hviezdičky a potom odkazy na recenzie', async ({ page }) => {
+const RATING_LINK = '/h/00000000-0000-4000-8000-0000000000ab'
+
+test('hodnotenie od klienta: meno, kontakt a potom odkazy na recenzie', async ({ page, context }, info) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await signIn(page)
-  const base = { event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', comment: '', links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: '' } }
-  await fakeBackend(page, { 'rpc:get_event_rating': [{ ...base, stars: null, ratedAt: null }, { ...base, stars: 5, ratedAt: '2026-11-16T10:00:00Z' }], 'rpc:rate_event': [null] })
-  await page.goto('/h/00000000-0000-4000-8000-0000000000ab')
+  const base = { event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', comment: '', links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: 'https://example.com/recenzie' } }
+  await fakeBackend(page, { 'rpc:get_event_rating': [{ ...base, stars: null, ratedAt: null }, { ...base, stars: 5, comment: 'Výborný zvuk', ratedAt: '2026-11-16T10:00:00Z', canEdit: true }], 'rpc:rate_event': [null] })
+  await page.goto(RATING_LINK)
   await expect(page.getByRole('heading', { name: 'Ako sme sa vám páčili?' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Odoslať hodnotenie' })).toBeDisabled()
   await page.getByRole('button', { name: '5 z 5' }).click()
+  // Bez mena a kontaktu sa neodošle.
   await page.getByRole('button', { name: 'Odoslať hodnotenie' }).click()
+  await expect(page.getByText('Napíšte svoje meno.')).toBeVisible()
+  await expect(page.getByText('Napíšte e-mail alebo telefónne číslo.')).toBeVisible()
+  await page.screenshot({ path: info.outputPath(`hodnotenie-formular-${info.project.name}.png`), fullPage: true })
+  await page.getByLabel('Čo sa vám páčilo').fill('Výborný zvuk')
+  await page.getByLabel('Meno a priezvisko *').fill('Jana Ukážková')
+  await page.getByLabel('Firma (nepovinné)').fill('Ukážková agentúra')
+  await page.getByLabel('E-mail alebo telefón *').fill('jana@example.com')
+  const sent = page.waitForRequest((request) => request.url().includes('/rpc/rate_event'))
+  await page.getByRole('button', { name: 'Odoslať hodnotenie' }).click()
+  expect((await sent).postDataJSON()).toEqual({ _token: RATING_LINK.slice(3), _stars: 5, _comment: 'Výborný zvuk', _name: 'Jana Ukážková', _company: 'Ukážková agentúra', _contact: 'jana@example.com' })
+  await expect(page.getByText('Recenziu nám môžete nechať aj na Google alebo na našom webe. Napíšte novú, alebo skopírujte svoj text')).toBeVisible()
+  await page.getByRole('button', { name: 'Kopírovať text' }).click()
+  await expect(page.getByRole('button', { name: 'Skopírované' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Výborný zvuk')
+  await page.screenshot({ path: info.outputPath(`hodnotenie-hotovo-${info.project.name}.png`), fullPage: true })
   await expect(page.getByRole('link', { name: 'Ohodnotiť na Google' })).toHaveAttribute('href', 'https://g.page/r/ukazka/review')
   await expect(page.getByRole('link', { name: 'Ohodnotiť na Facebooku' })).toHaveCount(0)
 })
@@ -259,4 +278,42 @@ test('po evente sa ponúkne odkaz na hodnotenie', async ({ page }) => {
   await page.goto(`/events/${EVENT_ID}`)
   await page.getByRole('button', { name: 'Vytvoriť odkaz na hodnotenie' }).click()
   await expect(page.getByLabel('Odkaz na hodnotenie pre klienta')).toHaveValue(/\/h\/00000000-0000-4000-8000-0000000000ab$/)
+})
+
+test('klient svoje hodnotenie upraví cez ten istý odkaz', async ({ page }) => {
+  await signIn(page)
+  const base = { event: 'Ukážková svadba', startsOn: '2026-11-15', endsOn: '2026-11-15', companyName: 'Ukážková firma', ratedAt: '2026-11-16T10:00:00Z', canEdit: true, name: 'Jana Ukážková', company: '', contact: '0900 123 456', links: { google: 'https://g.page/r/ukazka/review', facebook: '', web: '' } }
+  await fakeBackend(page, { 'rpc:get_event_rating': [{ ...base, stars: 3, comment: 'Dobre' }, { ...base, stars: 5, comment: 'Výborne' }], 'rpc:rate_event': [null] })
+  await page.goto(RATING_LINK)
+  await expect(page.getByRole('link', { name: 'Ohodnotiť na Google' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Upraviť hodnotenie' }).click()
+  await expect(page.getByLabel('Meno a priezvisko *')).toHaveValue('Jana Ukážková')
+  await page.getByRole('button', { name: '5 z 5' }).click()
+  await page.getByLabel('Čo sa vám páčilo').fill('Výborne')
+  const sent = page.waitForRequest((request) => request.url().includes('/rpc/rate_event'))
+  await page.getByRole('button', { name: 'Uložiť zmeny' }).click()
+  expect((await sent).postDataJSON()).toMatchObject({ _stars: 5, _comment: 'Výborne', _name: 'Jana Ukážková', _contact: '0900 123 456' })
+  await expect(page.getByText('Ďakujeme za hodnotenie ★★★★★')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ohodnotiť na Google' })).toBeVisible()
+})
+
+test('admin vidí, kto hodnotil, a hodnotenie zmaže', async ({ page }, info) => {
+  await signIn(page)
+  const rating = { event_id: EVENT_ID, stars: 2, comment: 'Ukážkový text', rated_at: '2026-01-12T10:00:00Z', edited_at: '2026-01-13T10:00:00Z', author_name: 'Jana Ukážková', author_company: 'Ukážková agentúra' }
+  await fakeBackend(page, {
+    ...fixtures, events: [{ ...event, starts_on: '2026-01-10', ends_on: '2026-01-11' }], event_ratings: [rating],
+    'rpc:event_rating_private': [{ token: RATING_LINK.slice(3), contact: 'jana@example.com' }], 'rpc:delete_event_rating': [null],
+  })
+  await page.goto(`/events/${EVENT_ID}`)
+  const card = page.getByRole('region', { name: 'Hodnotenie od klienta' })
+  await expect(card.getByText('Jana Ukážková, Ukážková agentúra')).toBeVisible()
+  await expect(card.getByText('(upravené 13. 1. 2026)')).toBeVisible()
+  await expect(card.getByRole('link', { name: 'jana@example.com' })).toHaveAttribute('href', 'mailto:jana%40example.com')
+  await expect(card.getByRole('button', { name: 'Kopírovať hodnotenie' })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Kopírovať odkaz pre klienta' })).toBeVisible()
+  await card.screenshot({ path: info.outputPath(`hodnotenie-karta-${info.project.name}.png`) })
+  page.on('dialog', (dialog) => void dialog.accept())
+  const sent = page.waitForRequest((request) => request.url().includes('/rpc/delete_event_rating'))
+  await card.getByRole('button', { name: 'Zmazať hodnotenie' }).click()
+  expect((await sent).postDataJSON()).toEqual({ _event_id: EVENT_ID })
 })

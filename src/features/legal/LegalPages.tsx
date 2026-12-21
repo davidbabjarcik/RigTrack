@@ -9,8 +9,8 @@ import { useLang, useT } from '@/lib/i18n'
 // automatické mazanie) a z údajov, ktoré dodal prevádzkovateľ (3. 11. 2026). Anglická verzia je preklad; pri rozpore
 // platí slovenská.
 
-const UPDATED = '23. 11. 2026'
-const UPDATED_EN = '23 November 2026'
+const UPDATED = '21. 12. 2026'
+const UPDATED_EN = '21 December 2026'
 const OPERATOR = 'Dávid Babjarčík'
 const CONTACT = 'davidbabjarcik@gmail.com'
 const Mail = () => (
@@ -137,7 +137,7 @@ export function PrivacyPage() {
           </tr>
           <tr>
             <td>Hodnotenie akcie</td>
-            <td>počet hviezdičiek (1–5), nepovinný komentár (najviac 1000 znakov) a čas hodnotenia, ktoré klient zadá cez odkaz bez prihlásenia</td>
+            <td>počet hviezdičiek (1–5), nepovinný komentár (najviac 1000 znakov), meno, e-mail alebo telefón, nepovinne firma a čas hodnotenia a úpravy, ktoré klient zadá cez odkaz bez prihlásenia</td>
             <td>od klienta (odkaz mu pošle firma)</td>
           </tr>
           <tr>
@@ -195,8 +195,9 @@ export function PrivacyPage() {
         <li>Overenie dochádzky polohou – súhlas (zapína sa v appke na zariadení) a oprávnený záujem firmy na evidencii práce.</li>
         <li>Bezpečnosť (ochrana prihlásenia, história zmien, zachytávanie chýb) – oprávnený záujem na bezpečnej a funkčnej aplikácii, čl. 6 ods. 1 písm. f).</li>
         <li>
-          Hodnotenie akcie – oprávnený záujem firmy na spätnej väzbe, čl. 6 ods. 1 písm. f); hodnotenie je dobrovoľné. Odkazy na Google, Facebook a
-          web firmy otvorí až klient sám, RigTrack tam nič neposiela.
+          Hodnotenie akcie – oprávnený záujem firmy na spätnej väzbe, čl. 6 ods. 1 písm. f); hodnotenie je dobrovoľné. Meno a kontakt slúžia na to,
+          aby firma vedela, kto hodnotil, a mohla odpovedať; RigTrack ich nezverejňuje a kontakt vidia len členovia firmy, ktorí upravujú eventy. Odkazy
+          na Google, Facebook a web firmy otvorí až klient sám, RigTrack tam nič neposiela.
         </li>
         <li>Pozvánka do posádky – príprava spolupráce na akcii, čl. 6 ods. 1 písm. b).</li>
         <li>Faktúry – zákonná povinnosť firmy (zákon o DPH, zákon o účtovníctve), čl. 6 ods. 1 písm. c); zodpovedá firma.</li>
@@ -206,7 +207,7 @@ export function PrivacyPage() {
       <h2>4. Ako dlho údaje uchovávame</h2>
       <ul>
         <li>Účet a údaje firmy: počas používania aplikácie; po zmazaní firmy alebo účtu sa zmažú. Zmazané položky ostanú v koši firmy, kým ich admin nevyprázdni.</li>
-        <li>Hodnotenie akcie: zmaže sa spolu s akciou.</li>
+        <li>Hodnotenie akcie: zmaže sa spolu s akciou alebo skôr, keď ho zmaže admin firmy. Klient ho môže cez svoj odkaz do 30 dní upraviť.</li>
         <li>
           Faktúry: vystavenú faktúru nemožno v aplikácii upraviť ani zmazať (len označiť ako uhradenú alebo stornovanú); ostáva, kým existuje firma.
           Firma ju musí uchovávať podľa zákona o účtovníctve (10 rokov).
@@ -481,7 +482,7 @@ function PrivacyEn() {
           </tr>
           <tr>
             <td>Event rating</td>
-            <td>number of stars (1–5), an optional comment (at most 1000 characters) and the time of rating, entered by the client through a link without signing in</td>
+            <td>number of stars (1–5), an optional comment (at most 1000 characters), name, e-mail or phone, optionally the company, and the time of rating and of its change, entered by the client through a link without signing in</td>
             <td>from the client (the company sends them the link)</td>
           </tr>
           <tr>
@@ -539,8 +540,9 @@ function PrivacyEn() {
         <li>Attendance check by location – consent (switched on in the app on the device) and the company's legitimate interest in recording work.</li>
         <li>Security (sign-in protection, change history, error capture) – legitimate interest in a secure and working application, Art. 6(1)(f).</li>
         <li>
-          Event rating – the company's legitimate interest in feedback, Art. 6(1)(f); rating is voluntary. The links to Google, Facebook and the
-          company's website are opened only by the client, RigTrack sends nothing there.
+          Event rating – the company's legitimate interest in feedback, Art. 6(1)(f); rating is voluntary. The name and contact let the company
+          know who rated and reply; RigTrack does not publish them and the contact is visible only to company members who edit events. The links to
+          Google, Facebook and the company's website are opened only by the client, RigTrack sends nothing there.
         </li>
         <li>Crew invitation – preparing cooperation on an event, Art. 6(1)(b).</li>
         <li>Invoices – the company's legal obligation (VAT Act, Accounting Act), Art. 6(1)(c); the company is responsible.</li>
@@ -550,7 +552,7 @@ function PrivacyEn() {
       <h2>4. How long we keep data</h2>
       <ul>
         <li>Account and company data: while the application is used; deleted when the company or account is deleted. Deleted items stay in the company's bin until the admin empties it.</li>
-        <li>Event rating: deleted together with the event.</li>
+        <li>Event rating: deleted together with the event, or earlier when the company's admin deletes it. The client can change it through their link for 30 days.</li>
         <li>
           Invoices: an issued invoice cannot be edited or deleted in the application (only marked as paid or cancelled); it stays while the company
           exists. The company must keep it under the Accounting Act (10 years).

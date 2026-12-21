@@ -5,6 +5,20 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 13.18 – 21. 12. 2026
+
+- **Zmazať hodnotenie od klienta**: admin (aj CEO) má pri evente v karte hodnotenia tlačidlo **Zmazať hodnotenie**.
+  Zmaže sa natrvalo, starý odkaz prestane platiť a klientovi sa dá poslať nový. V histórii ostane, kto ho zmazal.
+- **Klient si hodnotenie upraví** cez ten istý odkaz do 30 dní. Pri evente je potom „upravené“ s dátumom a tým, čo
+  upravujú eventy, príde upozornenie. Firma text klienta prepísať nevie.
+- **Kto hodnotil**: klient pri hodnotení napíše meno, e-mail alebo telefón a nepovinne firmu. Meno a firma sú pri
+  hodnotení, kontakt vidia len tí, čo upravujú eventy.
+- **Recenzia aj inde**: po odoslaní klient uvidí, že recenziu môže nechať aj na Google, Facebooku alebo vašom webe (len
+  to, čo máte nastavené) – napíše novú, alebo svoj text skopíruje tlačidlom **Kopírovať text**.
+- **Bezpečnosť**: odkaz na hodnotenie už z databázy neprečíta každý, kto vidí eventy, len ten, kto ich upravuje. Zásady
+  ochrany osobných údajov sú doplnené.
+- Databáza: migrácia 0219.
+
 ### 13.17 – 13. 12. 2026
 
 - **Technika s DHCP sa pri prideľovaní IP vynechá**: zariadenie, ktoré má nastavené DHCP (v úprave techniky „DHCP“),

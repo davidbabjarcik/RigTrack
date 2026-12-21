@@ -46,6 +46,7 @@ import { EventReturnSection } from './EventReturnSection'
 import { EventFaultsSection } from '@/features/requests/EventFaults'
 import { SaveTemplateButton } from './SaveTemplateButton'
 import { EventClientCard } from './EventClientCard'
+import { isAdminRole } from '@/lib/roles'
 import { EventRatingCard } from './EventRatingCard'
 import { EventStatusBadge } from './EventStatusBadge'
 import { describeTimes, POWER_LABELS, SETTING_LABELS, shownStatus } from './model'
@@ -251,7 +252,7 @@ export function EventDetailPage() {
         <>
           {/* Po skončení: hodnotenie od klienta (požiadať o neho alebo ho ukázať). */}
           {event.status !== 'cancelled' && canEdit && <EventClientCard companyId={companyId} event={event} />}
-          {event.status !== 'cancelled' && event.endsOn < todayIso() && <EventRatingCard companyId={companyId} event={event} canEdit={canEdit} />}
+          {event.status !== 'cancelled' && event.endsOn < todayIso() && <EventRatingCard companyId={companyId} event={event} canEdit={canEdit} isAdmin={isAdminRole(company.role)} />}
           {(event.setting === 'outdoor' || event.setting === 'mixed') && <EventWeather event={event} />}
           {event.description && (
             <CollapsibleSection id="event.description" title={tx('Popis')}>

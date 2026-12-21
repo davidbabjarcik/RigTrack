@@ -80,7 +80,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0067', label: 'žiadosti o servis pre autá', table: 'service_requests', column: 'vehicle_id' },
   { migration: '0181', label: 'šablóny eventov', table: 'event_templates', column: 'id' },
   { migration: '0183', label: 'potvrdenie termínu cez odkaz', table: 'event_crew', column: 'invite_token' },
-  { migration: '0184', label: 'hodnotenie od klienta', table: 'event_ratings', column: 'token' },
+  { migration: '0184', label: 'hodnotenie od klienta', table: 'event_ratings', column: 'stars' },
   { migration: '0185', label: 'faktúry', table: 'invoices', column: 'id' },
   { migration: '0186', label: 'priehradky v case', table: 'cases', column: 'layout' },
   { migration: '0187', label: 'kontrola case po položkách', table: 'case_checks', column: 'items' },
@@ -103,6 +103,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0215', label: 'firmvér techniky', table: 'firmware_models', column: 'detected_version' },
   { migration: '0216', label: 'čo nešlo na akcii', table: 'service_requests', column: 'event_id' },
   { migration: '0217', label: 'pravidlá prideľovania IP', table: 'wifi_networks', column: 'ip_rules' },
+  { migration: '0219', label: 'úprava a autor hodnotenia od klienta', table: 'event_ratings', column: 'edited_at' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

@@ -1,12 +1,26 @@
 import { getSupabase } from '@/lib/supabase/client'
+import { isMissingColumn } from '@/lib/supabase/errors'
 
 export type ReviewLinks = { google: string; facebook: string; web: string }
 export const EMPTY_LINKS: ReviewLinks = { google: '', facebook: '', web: '' }
 
-export type EventRating = { eventId: string; token: string; stars: number | null; comment: string; ratedAt: string | null }
+export type EventRating = {
+  eventId: string
+  stars: number | null
+  comment: string
+  ratedAt: string | null
+  /** Naposledy upravené cez odkaz (od 0219). */
+  editedAt: string | null
+  authorName: string
+  authorCompany: string
+}
+
+/** Tajný odkaz a kontakt klienta – databáza ich dá len tomu, kto upravuje eventy (0219). */
+export type RatingPrivate = { token: string; contact: string }
 
 export const ratingKeys = {
   list: (companyId: string) => ['company', companyId, 'event-ratings'] as const,
+  private: (companyId: string, eventId: string) => ['company', companyId, 'event-ratings', eventId] as const,
   links: (companyId: string) => ['company', companyId, 'review-links'] as const,
 }
 
@@ -30,9 +44,33 @@ export async function saveReviewLinks(companyId: string, links: ReviewLinks) {
 }
 
 export async function fetchEventRatings(companyId: string): Promise<EventRating[]> {
-  const { data, error } = await getSupabase().from('event_ratings').select('event_id, token, stars, comment, rated_at').eq('company_id', companyId)
+  const read = (columns: string) => getSupabase().from('event_ratings').select(columns).eq('company_id', companyId)
+  let { data, error } = await read('event_id, stars, comment, rated_at, edited_at, author_name, author_company')
+  // Pred migráciou 0219 ešte bez úprav a autora.
+  if (isMissingColumn(error, 'edited_at')) ({ data, error } = await read('event_id, stars, comment, rated_at'))
   if (error) throw error
-  return (data ?? []).map((row) => ({ eventId: row.event_id, token: row.token, stars: row.stars, comment: row.comment, ratedAt: row.rated_at }))
+  type Row = { event_id: string; stars: number | null; comment: string; rated_at: string | null; edited_at?: string | null; author_name?: string; author_company?: string }
+  return ((data ?? []) as unknown as Row[]).map((row) => ({
+    eventId: row.event_id,
+    stars: row.stars,
+    comment: row.comment,
+    ratedAt: row.rated_at,
+    editedAt: row.edited_at ?? null,
+    authorName: row.author_name ?? '',
+    authorCompany: row.author_company ?? '',
+  }))
+}
+
+export async function fetchRatingPrivate(eventId: string): Promise<RatingPrivate | null> {
+  const { data, error } = await getSupabase().rpc('event_rating_private', { _event_id: eventId })
+  if (error) throw error
+  return (data as RatingPrivate | null) ?? null
+}
+
+/** Zmaže hodnotenie aj s odkazom (len admin – kontroluje databáza). */
+export async function deleteEventRating(eventId: string) {
+  const { error } = await getSupabase().rpc('delete_event_rating', { _event_id: eventId })
+  if (error) throw error
 }
 
 export async function createEventRating(eventId: string): Promise<string> {
@@ -51,7 +89,18 @@ export type PublicRating = {
   /** Logo firmy (od 0191; inak chýba). */
   logoPath?: string
   logoStyle?: string
-  stars: number | null; comment: string; ratedAt: string | null; links: ReviewLinks }
+  stars: number | null
+  comment: string
+  ratedAt: string | null
+  /** Hodnotenie sa ešte dá upraviť (30 dní, od 0219); len vtedy prídu aj meno, firma a kontakt na predvyplnenie. */
+  canEdit?: boolean
+  name?: string
+  company?: string
+  contact?: string
+  links: ReviewLinks
+}
+
+export type RatingInput = { stars: number; comment: string; name: string; company: string; contact: string }
 
 export async function fetchPublicRating(token: string): Promise<PublicRating | null> {
   const { data, error } = await getSupabase().rpc('get_event_rating', { _token: token })
@@ -59,9 +108,32 @@ export async function fetchPublicRating(token: string): Promise<PublicRating | n
   return (data as PublicRating | null) ?? null
 }
 
-export async function rateEvent(token: string, stars: number, comment: string) {
-  const { error } = await getSupabase().rpc('rate_event', { _token: token, _stars: stars, _comment: comment.trim() })
+/** Odošle hodnotenie; ak už existuje, upraví ho (do 30 dní). */
+export async function rateEvent(token: string, { stars, comment, name, company, contact }: RatingInput) {
+  const rating = { _token: token, _stars: stars, _comment: comment.trim() }
+  let { error } = await getSupabase().rpc('rate_event', { ...rating, _name: name.trim(), _company: company.trim(), _contact: contact.trim() })
+  // Databáza pred migráciou 0219: hodnotenie radšej uložiť bez mena a kontaktu než vôbec.
+  if (error?.code === 'PGRST202') ({ error } = await getSupabase().rpc('rate_event', rating))
   if (error) throw error
+}
+
+/** Je v texte e-mail alebo telefónne číslo? (To isté overuje databáza.) */
+export const isContact = (value: string) => /[^\s@]+@[^\s@]+\.[^\s@]{2,}/.test(value) || value.replace(/\D/g, '').length >= 6
+
+/** Odkaz na kontakt, ktorý napísal klient: len čistý e-mail alebo číslo, čokoľvek iné ostane obyčajný text. */
+export function contactHref(value: string) {
+  const text = value.trim()
+  if (/^[^\s@<>"',;:?&]+@[^\s@<>"',;:?&]+\.[^\s@<>"',;:?&]{2,}$/.test(text)) return `mailto:${encodeURIComponent(text)}`
+  if (/^\+?[\d ()/.-]{6,30}$/.test(text) && isContact(text)) return `tel:${text.replace(/[^\d+]/g, '')}`
+  return null
+}
+
+const REVIEW_PLACES: Record<keyof ReviewLinks, string> = { google: 'na Google', facebook: 'na Facebooku', web: 'na našom webe' }
+
+/** Kde všade sa dá nechať recenzia: „na Google, na Facebooku alebo na našom webe“. */
+export function reviewPlaces(keys: (keyof ReviewLinks)[]) {
+  const places = keys.map((key) => REVIEW_PLACES[key])
+  return places.length > 1 ? `${places.slice(0, -1).join(', ')} alebo ${places[places.length - 1]}` : (places[0] ?? '')
 }
 
 /** Priemer a počet hodnotení (len ohodnotené). */
