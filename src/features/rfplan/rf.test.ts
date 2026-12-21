@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { analyze, DEFAULT_SETTINGS, products, suggest, tvChannelOf, tvRange, type RfChannel } from './rf'
+import { analyze, DEFAULT_SETTINGS, products, rfWwb, suggest, tvChannelOf, tvRange, type RfChannel } from './rf'
 
 const ch = (id: string, freq: number | null, min = 470, max = 694): RfChannel => ({ id, name: id.toUpperCase(), kind: 'mic', equipment_id: null, min_mhz: min, max_mhz: max, freq_mhz: freq, locked: false })
 
 describe('HF plán', () => {
+  it('export pre Wireless Workbench: MHz po riadkoch, od najnižšej, bez duplicít a kanálov bez frekvencie', () => {
+    expect(rfWwb([ch('a', 606.5), ch('b', null), ch('c', 470.125), ch('d', 606.5)])).toBe('470.125\r\n606.500\r\n')
+    expect(rfWwb([ch('a', null)])).toBe('')
+  })
+
   it('TV kanály UHF 8 MHz', () => {
     expect(tvRange(21)).toEqual({ lo: 470000, hi: 478000 })
     expect(tvRange(48)).toEqual({ lo: 686000, hi: 694000 })

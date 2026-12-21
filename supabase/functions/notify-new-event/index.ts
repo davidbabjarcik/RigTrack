@@ -1,10 +1,10 @@
 // RigTrack: e-mail o novom evente (Supabase Edge Function, Deno).
 //
-// Aplikácia ju zavolá po založení eventu. Funkcia overí, že volajúci je členom firmy, a pošle e-mail
-// adminom a CEO firmy, ktorí si v Nastaveniach → Účet zapli „E-mail pri novom evente“.
+// Aplikácia ju zavolá po založení eventu. Funkcia overí, že volajúci je členom firmy a že event práve založil,
+// a pošle e-mail adminom a CEO firmy, ktorí si v Nastaveniach → Účet zapli „E-mail pri novom evente“.
 // Každý event sa ohlási len raz (events.emailed_at).
 //
-// Nasadenie (raz): supabase functions deploy notify-new-event
+// Nasadenie (po každej zmene): supabase functions deploy notify-new-event
 // Používa rovnaké tajomstvá ako notify-bug-report (RESEND_API_KEY, BUG_REPORT_FROM, APP_URL).
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
@@ -18,6 +18,9 @@ const cors = {
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
 const date = (iso: string) => iso.split('-').reverse().map(Number).join('. ')
+
+/** Appka funkciu volá hneď po uložení; starší event sa už neohlasuje. */
+const FRESH_MS = 60 * 60 * 1000
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -41,12 +44,16 @@ Deno.serve(async (request) => {
 
   const { data: event } = await admin
     .from('events')
-    .select('id, company_id, name, venue, client, starts_on, ends_on, emailed_at')
+    .select('id, company_id, name, venue, client, starts_on, ends_on, created_by, created_at, emailed_at')
     .eq('id', eventId)
     .maybeSingle()
   if (!event) return json(404, { error: 'Event neexistuje' })
   const { data: membership } = await admin.from('company_members').select('user_id').eq('company_id', event.company_id).eq('user_id', caller.user.id).maybeSingle()
   if (!membership) return json(403, { error: 'Volajúci nie je členom firmy' })
+  // Len vlastný čerstvý event – inak by ktorýkoľvek člen vedel rozposlať e-maily o starých eventoch.
+  if (event.created_by !== caller.user.id || Date.now() - Date.parse(event.created_at) > FRESH_MS) {
+    return json(200, { sent: false, reason: 'not a new event' })
+  }
   if (event.emailed_at) return json(200, { sent: false, reason: 'already notified' })
 
   const { data: leaders } = await admin.from('company_members').select('user_id').eq('company_id', event.company_id).in('role', ['admin', 'ceo'])
@@ -78,13 +85,20 @@ Deno.serve(async (request) => {
     .filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
     .join('\n')
 
+  // Event si najprv vyhradí (atomicky), aby dve súbežné volania neposlali e-mail dvakrát.
+  const { data: claimed } = await admin.from('events').update({ emailed_at: new Date().toISOString() }).eq('id', event.id).is('emailed_at', null).select('id')
+  if (!claimed?.length) return json(200, { sent: false, reason: 'already notified' })
+
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from, to: recipients, subject: `RigTrack – nový event: ${event.name} (${when})`.slice(0, 200), text }),
   })
-  if (!response.ok) return json(502, { error: 'E-mail sa nepodarilo odoslať', detail: await response.text() })
-
-  await admin.from('events').update({ emailed_at: new Date().toISOString() }).eq('id', event.id)
+  if (!response.ok) {
+    // Neodoslané sa uvoľní na ďalší pokus. Podrobnosti od Resend ostanú v logu funkcie, nie v odpovedi.
+    console.error('Resend', response.status, await response.text())
+    await admin.from('events').update({ emailed_at: null }).eq('id', event.id)
+    return json(502, { error: 'E-mail sa nepodarilo odoslať' })
+  }
   return json(200, { sent: true, recipients: recipients.length })
 })

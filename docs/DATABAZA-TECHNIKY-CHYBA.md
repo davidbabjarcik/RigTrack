@@ -3,7 +3,7 @@
 Zoznam modelov, ku ktorým v spoločnej databáze techniky chýbajú údaje (alebo sú neúplné). Aktualizuje sa po každom
 doplnení katalógov. Stačí poslať PDF (celý katalóg výrobcu alebo list ku konkrétnemu modelu) – údaje prepíšem.
 
-**Naposledy aktualizované:** 8. 11. 2026, po verzii 8.18.
+**Naposledy aktualizované:** 21. 12. 2026, po verzii 14.0.
 
 Všetky údaje sú zatiaľ **neoverené** – overujú sa vo Vývojár → Databáza techniky. Od 8.18 tam hore vidno aj modely,
 ktoré firmy označili ako správne, a zmeny údajov, ktoré firmy navrhli. Zoradenie „Najpoužívanejšie vo firmách“ ukáže,
@@ -11,20 +11,20 @@ ktoré firmy označili ako správne, a zmeny údajov, ktoré firmy navrhli. Zora
 
 ## Prehľad
 
-V databáze je **4306 modelov**.
+V databáze je **4335 modelov**.
 
 | Druh | Modelov | S typom | S váhou | Stav |
 |---|---:|---:|---:|---|
-| Zvuk | 1518 | 1518 | 156 | boxy z katalógov výrobcov úplné; pulty, mikrofóny, bezdrôty, stageboxy, zosilňovače, procesory a Technics Hi-Fi so základnými údajmi |
-| Svetlá (vrátane výrobníkov hmly a pultov na svetlá) | 871 | 591 | 619 | 32 bez údajov, ~250 bez typu svetla |
-| Hliník a stojany | 598 | 598 | 569 | úplné okrem 5 všeobecných záznamov a svetelných stojanov K&M / Gravity |
+| Zvuk | 1526 | 1526 | 334 | boxy z katalógov výrobcov úplné; pulty, mikrofóny, bezdrôty, stageboxy, zosilňovače, procesory a Technics Hi-Fi so základnými údajmi |
+| Svetlá (vrátane výrobníkov hmly a pultov na svetlá) | 876 | 594 | 621 | 32 bez údajov, ~250 bez typu svetla |
+| Hliník a stojany | 605 | 605 | 576 | úplné okrem 5 všeobecných záznamov a svetelných stojanov K&M / Gravity |
 | DJ technika (vrátane prenosiek a slúchadiel) | 489 | 489 | 0 | len typ |
-| IT | 301 | 301 | 0 | len typ |
-| Video | 297 | 297 | 0 | typ, pri kamerách snímač, pri LED procesoroch výstupy, pri projektoroch rozlíšenie a lm |
-| Káble (DI a reamp boxy) | 103 | 103 | 0 | typ, aktívny / pasívny, počet kanálov |
+| IT | 303 | 303 | 5 | len typ |
+| Video | 298 | 298 | 0 | typ, pri kamerách snímač, pri LED procesoroch výstupy, pri projektoroch rozlíšenie a lm |
+| Káble (DI a reamp boxy) | 104 | 103 | 0 | typ, aktívny / pasívny, počet kanálov |
 | Pódium (Nivtec) | 49 | 49 | 49 | úplné |
 | Ostatné (stojany na klávesy, gitary, tašky…) | 31 | – | 0 | len názov |
-| Spotrebiče | 25 | 25 | 0 | typ, pri elektrických ohrievačoch príkon |
+| Spotrebiče | 30 | 25 | 5 | typ, pri elektrických ohrievačoch príkon |
 | Spotrebný materiál | 24 | – | 0 | len názov (batérie, gaffer páska, náplne) |
 
 Značka **Unknown** (82 modelov) je pre techniku bez značky – má len typ, ďalšie údaje sa pri nej nedopĺňajú.
@@ -57,7 +57,7 @@ Značka **Unknown** (82 modelov) je pre techniku bez značky – má len typ, ď
 | Čo | Je zadané | Chýba |
 |---|---|---|
 | Pulty (Yamaha, Allen & Heath, DiGiCo, Midas, Behringer, Soundcraft) | počet kanálov, väčšinou váha, fadery a sloty | váha: Behringer, DiGiCo Quantum 5 / 852 / 326 / 638 / 112 a SD okrem SD12, Soundcraft Vi, Yamaha RIVAGE |
-| Mikrofóny (Shure, Sennheiser, AKG, Audix, Neumann, DPA, Audio-Technica, EV, Beyerdynamic, Røde) | káblový, typ, frekvenčný rozsah | frekvenčný rozsah pri pár modeloch z 8.16 (napr. Shure KSM137, Beyerdynamic TG I53c) |
+| Mikrofóny (Shure, Sennheiser, AKG, Audix, Neumann, DPA, Audio-Technica, EV, Beyerdynamic, Røde) | káblový, typ, frekvenčný rozsah | frekvenčný rozsah pri pár modeloch z 8.16 (napr. Shure KSM137, Beyerdynamic TG I53c); váha (zatiaľ len SM58 a Beta 58A) |
 | Bezdrôty a in-ear (Shure, Sennheiser, Wisycom, Audio-Technica) | typ, prijímač, pri zostavách vysielače | frekvenčné pásmo (závisí od verzie), váha prijímačov |
 | Stageboxy (Yamaha, Allen & Heath, Behringer, Midas, DiGiCo, Soundcraft) | vstupy / výstupy a protokol | váha |
 | Zosilňovače (Powersoft, Lab.gruppen, Crown, Yamaha, QSC, d&b, MC², Linea, EV, Behringer) | počet kanálov, pri časti výkon a váha | výkon pri 2 / 4 / 8 Ω a váha pri väčšine (Lab.gruppen PLM / D / FP, QSC, Crown, MC², EV, Behringer) |

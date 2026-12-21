@@ -12,7 +12,7 @@ import { useEvents } from '@/features/events/useEvents'
 import { tf, tx } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { EMPTY_RF_PLAN, rfKeys, saveRfPlan, useRfPlan, type RfPlan } from './api'
-import { analyze, RF_KIND_LABELS, rfCsv, suggest, toKhz, TV_FIRST, TV_LAST, tvChannelOf, type RfChannel, type RfKind } from './rf'
+import { analyze, RF_KIND_LABELS, rfCsv, rfWwb, suggest, toKhz, TV_FIRST, TV_LAST, tvChannelOf, type RfChannel, type RfKind } from './rf'
 import { Spectrum } from './Spectrum'
 
 type Draft = Pick<RfPlan, 'channels' | 'settings' | 'excludedTv' | 'place' | 'note'>
@@ -27,6 +27,7 @@ function Editor({ event, initial }: { event: CompanyEvent; initial: RfPlan }) {
   const [version, setVersion] = useState(initial.version)
   const [dirty, setDirty] = useState(false)
   const [notice, setNotice] = useState('')
+  const [wwbHint, setWwbHint] = useState(false)
   const change = (next: (value: Draft) => Draft) => {
     setDraft(next)
     setDirty(true)
@@ -64,13 +65,18 @@ function Editor({ event, initial }: { event: CompanyEvent; initial: RfPlan }) {
       await queryClient.invalidateQueries({ queryKey: rfKeys.ofEvent(companyId, event.id) })
     },
   })
-  const csv = () => {
-    const url = URL.createObjectURL(new Blob([rfCsv(draft.channels, (id) => equipment.data?.find((item) => item.id === id)?.name)], { type: 'text/csv;charset=utf-8' }))
+  const download = (content: string, type: string, name: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `hf-plan-${event.name}.csv`
+    link.download = name
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  }
+  const csv = () => download(rfCsv(draft.channels, (id) => equipment.data?.find((item) => item.id === id)?.name), 'text/csv;charset=utf-8', `hf-plan-${event.name}.csv`)
+  const wwb = () => {
+    download(rfWwb(draft.channels), 'text/plain;charset=utf-8', `hf-plan-${event.name}-wwb.txt`)
+    setWwbHint(true)
   }
   const setting = (key: 'spacing_khz' | 'imd3_khz' | 'imd5_khz' | 'step_khz', raw: string) => change((value) => ({ ...value, settings: { ...value.settings, [key]: Math.max(key === 'step_khz' ? 5 : 0, Math.min(5000, Math.round(Number(raw) || 0))) } }))
 
@@ -85,11 +91,19 @@ function Editor({ event, initial }: { event: CompanyEvent; initial: RfPlan }) {
         <Button size="sm" variant="outline" className="ml-auto" disabled={draft.channels.length === 0} onClick={csv}>
           <FileDown className="size-4" aria-hidden />CSV
         </Button>
+        <Button size="sm" variant="outline" disabled={draft.channels.every((channel) => channel.freq_mhz === null)} onClick={wwb} title={tx('Frekvencie pre Shure Wireless Workbench (.txt)')}>
+          <FileDown className="size-4" aria-hidden />WWB
+        </Button>
         <Button size="sm" disabled={save.isPending || !dirty} onClick={() => save.mutate()}>
           <Save className="size-4" aria-hidden />{tx('Uložiť')}
         </Button>
       </div>
       {save.isError && <p role="alert" className="text-sm text-destructive">{save.error.message || tx('HF plán sa nepodarilo uložiť.')}</p>}
+      {wwbHint && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {tx('Súbor naimportujete vo Wireless Workbench: Spectrum → Inclusions → Manage → skupina → „Import frequencies from file“. Názvy kanálov tento import neprenáša.')}
+        </p>
+      )}
 
       <div className="rounded-xl border bg-surface p-2 text-foreground">
         <Spectrum channels={draft.channels} settings={draft.settings} excludedTv={draft.excludedTv} className="h-auto w-full" />

@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.0 – 21. 12. 2026
+
+- **Export pre Shure Wireless Workbench**: v HF pláne tlačidlo **WWB** stiahne frekvencie v textovom súbore, ktorý vo
+  WWB naimportujete do Inclusion Group. Názvy kanálov tento import neprenáša.
+- **Databáza techniky**: doplnené váhy pri Shure SM58 a Beta 58A a pribudli reproboxy QSC K12.2 a KS118.
+- **Zásady ochrany súkromia** uvádzajú, že šifrované denné zálohy databázy sa uchovávajú 14 dní na GitHube.
+
 ### 13.19 – 21. 12. 2026
 
 - **Komu ukázať odkazy na recenzie**: v Nastaveniach → Hodnotenie od klientov si admin vyberie, či odkazy na Google,

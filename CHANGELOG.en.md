@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.0
+
+- **Export for Shure Wireless Workbench**: the **WWB** button in the RF plan downloads the frequencies as a text file that
+  you can import into an Inclusion Group in WWB. This import does not carry channel names.
+- **Equipment database**: weights added for the Shure SM58 and Beta 58A, and new entries for the QSC K12.2 and KS118
+  speakers.
+- **Privacy policy** now states that the encrypted daily database backups are kept on GitHub for 14 days.
+
 ### 13.19
 
 - **Who sees the review links**: in Settings → Client ratings the admin chooses whether the links to Google, Facebook and

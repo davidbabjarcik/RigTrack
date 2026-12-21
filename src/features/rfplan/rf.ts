@@ -135,6 +135,16 @@ export function suggest(channels: RfChannel[], settings: RfSettings, excludedTv:
   return { channels: channels.map((channel) => result.get(channel.id)!), failed }
 }
 
+/**
+ * Frekvencie pre Shure Wireless Workbench: jedna frekvencia v MHz na riadok, bez duplicít, od najnižšej. Vo WWB sa
+ * importujú do Inclusion Group (Spectrum → Inclusions → Manage → „Import frequencies from file“); názvy kanálov tento
+ * import nepodporuje.
+ */
+export function rfWwb(channels: RfChannel[]) {
+  const khz = [...new Set(channels.flatMap((channel) => (channel.freq_mhz === null ? [] : [toKhz(channel.freq_mhz)])))].sort((a, b) => a - b)
+  return khz.map((value) => `${formatMhz(value)}\r\n`).join('')
+}
+
 /** CSV frekvenčného plánu (všeobecný formát RigTracku, bodkočiarka, UTF-8 s BOM). */
 export function rfCsv(channels: RfChannel[], equipmentName: (id: string) => string | undefined) {
   const cell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`

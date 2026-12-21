@@ -214,14 +214,14 @@ export function PrivacyPage() {
         </li>
         <li>Automaticky zachytené chyby appky: vyriešené 90 dní, ostatné najviac 180 dní (automatické mazanie).</li>
         <li>Záznamy o pokusoch o prihlásenie: 30 dní; blokovanie sa zmaže deň po skončení (automatické mazanie).</li>
-        <li>Zálohy databázy a prevádzkové logy hostingu: podľa podmienok poskytovateľov (Supabase, GitHub) – spravidla dni až týždne.</li>
+        <li>Zálohy databázy: denná šifrovaná záloha sa uchováva 14 dní. Zálohy a prevádzkové logy samotných poskytovateľov (Supabase, GitHub): podľa ich podmienok – spravidla dni až týždne.</li>
         <li>Údaje, ktoré firma musí uchovávať podľa zákona (napr. evidencia pracovného času, BOZP): podľa príslušných predpisov – určuje firma.</li>
       </ul>
 
       <h2>5. Príjemcovia a sprostredkovatelia</h2>
       <ul>
         <li>Supabase Inc. (USA) – databáza, prihlásenie, súbory a serverové funkcie; údaje sú uložené v dátovom centre v EÚ (Írsko, AWS eu-west-1).</li>
-        <li>GitHub Inc. / Microsoft (USA) – hosting webovej aplikácie (GitHub Pages).</li>
+        <li>GitHub Inc. / Microsoft (USA) – hosting webovej aplikácie (GitHub Pages) a uloženie šifrovaných denných záloh databázy.</li>
         <li>Cloudflare, Inc. (USA) – Turnstile, overenie, že nie ste robot, pri prihlásení, registrácii a obnove hesla (ochrana pred zneužitím účtov); spracúva technické údaje prehliadača a IP adresu, bez reklamných cookies.</li>
         <li>OpenStreetMap Foundation (Nominatim) – vyhľadanie adresy, keď ju zadáte (napr. miesto eventu, sklad, domov); posiela sa len hľadaný text.</li>
         <li>OpenStreetMap Foundation (mapové dlaždice) – mapa v site pláne akcie; prehliadač načíta obrázky mapy pre zobrazené miesto (bez vašich údajov z RigTracku).</li>
@@ -559,14 +559,14 @@ function PrivacyEn() {
         </li>
         <li>Automatically captured app errors: resolved ones 90 days, others at most 180 days (automatic deletion).</li>
         <li>Records of sign-in attempts: 30 days; a lock is deleted one day after it ends (automatic deletion).</li>
-        <li>Database backups and hosting logs: according to the providers' terms (Supabase, GitHub) – usually days to weeks.</li>
+        <li>Database backups: a daily encrypted backup is kept for 14 days. The providers' own backups and hosting logs (Supabase, GitHub): according to their terms – usually days to weeks.</li>
         <li>Data a company must keep by law (e.g. working time records, health and safety): according to the relevant regulations – set by the company.</li>
       </ul>
 
       <h2>5. Recipients and processors</h2>
       <ul>
         <li>Supabase Inc. (USA) – database, sign-in, files and server functions; data is stored in a data centre in the EU (Ireland, AWS eu-west-1).</li>
-        <li>GitHub Inc. / Microsoft (USA) – hosting of the web application (GitHub Pages).</li>
+        <li>GitHub Inc. / Microsoft (USA) – hosting of the web application (GitHub Pages) and storage of the encrypted daily database backups.</li>
         <li>Cloudflare, Inc. (USA) – Turnstile, the check that you are not a robot when signing in, registering and resetting a password (protection against account abuse); processes technical browser data and the IP address, without advertising cookies.</li>
         <li>OpenStreetMap Foundation (Nominatim) – address search when you enter one (e.g. event venue, warehouse, home); only the search text is sent.</li>
         <li>OpenStreetMap Foundation (map tiles) – the map in the event site plan; the browser loads map images for the shown area (without your RigTrack data).</li>
