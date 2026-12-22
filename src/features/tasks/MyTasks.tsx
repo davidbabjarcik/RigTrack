@@ -23,7 +23,7 @@ export function MyTasks({ companyId }: { companyId: string }) {
     <section aria-labelledby="my-tasks-heading" className="mb-6 rounded-xl border bg-surface p-4">
       <h2 id="my-tasks-heading" className="mb-2 flex items-center gap-2 font-medium">
         <ListTodo className="size-5 text-accent" aria-hidden />
-        <Link to="/todos" className="hover:underline">{tx('Moje úlohy (')}{mine.length})
+        <Link to="/todos?show=mine" className="hover:underline">{tx('Moje úlohy (')}{mine.length})
         </Link>
       </h2>
       {mine.length === 0 && (
@@ -46,7 +46,7 @@ export function MyTasks({ companyId }: { companyId: string }) {
         ))}
       </ul>
       {mine.length > SHOWN && (
-        <Link to="/todos" className="mt-2 inline-block text-sm text-accent hover:underline">{tx('a ďalších')}{' '}{mine.length - SHOWN}
+        <Link to="/todos?show=mine" className="mt-2 inline-block text-sm text-accent hover:underline">{tx('a ďalších')}{' '}{mine.length - SHOWN}
         </Link>
       )}
     </section>

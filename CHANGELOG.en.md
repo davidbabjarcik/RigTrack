@@ -5,6 +5,17 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.1
+
+- **Clicking a number in the statistics shows exactly that**: **Cables** opens Equipment with cables only, "Equipment
+  units (without cables)" without them, "In service" only what is in service, "Empty cases" only the empty ones and "My
+  overdue tasks" only the overdue tasks. On the Statistics page you can also click a status, category, cable connector or
+  a single item.
+- **Equipment filters no longer cover the list**: the filter panel stays closed and active filters are shown as chips
+  that you remove with one tap.
+- **New filters**: "Equipment without cables" and, for cables, **Connector**. While filtering, the total number of pieces
+  (and metres for cables) is shown under the heading.
+
 ### 14.0
 
 - **Export for Shure Wireless Workbench**: the **WWB** button in the RF plan downloads the frequencies as a text file that

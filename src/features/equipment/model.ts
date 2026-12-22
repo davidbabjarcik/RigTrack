@@ -1329,7 +1329,10 @@ export type EquipmentFilter = {
   locationId: string
   /** Prázdne = všetko, NO_CASE = technika mimo cases, inak id konkrétneho case. */
   caseId: string
-  kind?: EquipmentKind | ''
+  /** NO_CABLES = technika bez káblov a spotrebného materiálu. */
+  kind?: EquipmentKind | typeof NO_CABLES | ''
+  /** Len káble s týmto konektorom; NO_CONNECTOR = káble bez zapísaného konektora. */
+  connector?: string
   audioType?: AudioType | ''
   /** IT: typ (mobil, notebook…) alebo „licenses“ = podkategória Programy a licencie. */
   itType?: ItType | typeof LICENSES | ''
@@ -1352,6 +1355,34 @@ export type EquipmentFilter = {
 export const COMPANY_OWNER = 'company'
 /** Podkategória IT „Programy a licencie“ (vo filtri aj vo formulári techniky). */
 export const LICENSES = 'licenses'
+export const NO_CABLES = 'no_cables'
+export const NO_CONNECTOR = 'Bez konektora'
+export const connectorOf = (item: Pick<Equipment, 'attributes'>) => item.attributes.connector?.trim() || NO_CONNECTOR
+
+/** Sedí druh techniky a konektor kábla s filtrom (aj pre techniku prepojených firiem). */
+export function matchesKind(item: Pick<Equipment, 'kind' | 'attributes'>, filter: Pick<EquipmentFilter, 'kind' | 'connector'>) {
+  if (filter.connector && (item.kind !== 'cable' || connectorOf(item) !== filter.connector)) return false
+  if (!filter.kind) return true
+  return filter.kind === NO_CABLES ? item.kind !== 'cable' && item.kind !== 'consumable' : item.kind === filter.kind
+}
+
+export const NO_EQUIPMENT_FILTER: EquipmentFilter = { search: '', status: '', categoryId: '', locationId: '', caseId: '' }
+
+/** Parametre adresy, ktorými sa dá otvoriť zoznam techniky s nastaveným filtrom. */
+export const EQUIPMENT_LINK_KEYS = ['all', 'it', 'case', 'q', 'kind', 'status', 'category', 'connector'] as const
+
+/** Filter z odkazu (prehľad, štatistiky, cases…); null = odkaz bez filtra, platí zapamätaný. */
+export function equipmentFilterFromLink(params: URLSearchParams): EquipmentFilter | null {
+  if (!EQUIPMENT_LINK_KEYS.some((key) => params.has(key))) return null
+  const filter: EquipmentFilter = { ...NO_EQUIPMENT_FILTER, search: params.get('q') ?? '', categoryId: params.get('category') ?? '', caseId: params.get('case') ?? '' }
+  const kind = ([...EQUIPMENT_KINDS, NO_CABLES] as const).find((value) => value === params.get('kind'))
+  const status = EQUIPMENT_STATUSES.find((value) => value === params.get('status'))
+  if (kind) filter.kind = kind
+  if (status) filter.status = status
+  if (params.get('connector')) filter.connector = params.get('connector')!
+  if (params.get('it') === LICENSES) Object.assign(filter, { kind: 'it', itType: LICENSES })
+  return filter
+}
 
 export const EQUIPMENT_SORTS = ['name', 'category', 'newest', 'oldest', 'purchased', 'quantity'] as const
 export type EquipmentSort = (typeof EQUIPMENT_SORTS)[number]
@@ -1366,7 +1397,7 @@ export const SORT_LABELS: Record<EquipmentSort, string> = {
 
 /** Počet zapnutých rozšírených filtrov (na odznak pri tlačidle). */
 export function advancedFilterCount(filter: EquipmentFilter) {
-  return [filter.company, filter.status, filter.categoryId, filter.locationId, filter.caseId, filter.kind, filter.audioType, filter.itType, filter.owner, filter.manufacturer, filter.attention, filter.capture, filter.purchasedYear, filter.withNetwork, filter.withLinks].filter(Boolean).length
+  return [filter.company, filter.status, filter.categoryId, filter.locationId, filter.caseId, filter.kind, filter.connector, filter.audioType, filter.itType, filter.owner, filter.manufacturer, filter.attention, filter.capture, filter.purchasedYear, filter.withNetwork, filter.withLinks].filter(Boolean).length
 }
 
 /** Všetky dátumy nákupu techniky (celá položka aj kusy). */
@@ -1487,7 +1518,7 @@ export function filterEquipment(items: Equipment[], filter: EquipmentFilter, tod
     if (filter.status && item.status !== filter.status) return false
     // Predaná technika sa ukáže len pri filtri „Predaná“.
     if (!filter.status && item.status === 'sold') return false
-    if (filter.kind && item.kind !== filter.kind) return false
+    if (!matchesKind(item, filter)) return false
     if (filter.audioType && item.attributes.audioType !== filter.audioType) return false
     // Podkategória Programy a licencie nie je technika (zobrazí sa zoznam licencií).
     if (filter.itType === LICENSES) return false
@@ -1641,7 +1672,7 @@ export function cableMeters(items: Pick<Equipment, 'kind' | 'attributes' | 'quan
     if (item.kind !== 'cable' || isGone(item.status) || item.attributes.cableType === 'adapter' || item.attributes.cableType === 'di') continue
     const length = item.attributes.lengthM ?? 0
     if (length <= 0) continue
-    const key = item.attributes.connector?.trim() || 'Bez konektora'
+    const key = connectorOf(item)
     totals.set(key, (totals.get(key) ?? 0) + length * item.quantity)
   }
   return [...totals].map(([label, meters]) => ({ id: label, label, value: Math.round(meters * 10) / 10 })).sort((a, b) => b.value - a.value)

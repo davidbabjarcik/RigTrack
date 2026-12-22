@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronRight, Cpu, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
 import { openEventFaults, useServiceRequests } from '@/features/requests/api'
 import { Fragment, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ScanButton } from '@/features/scan/ScanButton'
@@ -16,10 +16,17 @@ import { formatUnits, piecesInService, unitsInService } from '@/features/service
 import { useServiceRecords } from '@/features/service/useServiceRecords'
 import { todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { useLinkedFilter } from '@/lib/useLinkedFilter'
 import { equipmentKeys, fetchEquipmentList } from './api'
 import {
+  advancedFilterCount,
   describeAttributes,
+  EQUIPMENT_LINK_KEYS,
+  equipmentFilterFromLink,
   equipmentGroupLabel,
+  formatNumber,
+  isGone,
+  NO_EQUIPMENT_FILTER,
   makersText,
   EQUIPMENT_STATUSES,
   cableBaseName,
@@ -49,16 +56,17 @@ import { useKindColors } from './kindColors'
 import { useUserPrefs } from '@/features/settings/userPrefs'
 import { tx, tf } from '@/lib/i18n'
 
-const NO_FILTER: EquipmentFilter = { search: '', status: '', categoryId: '', locationId: '', caseId: '' }
 const FILTER_KEY = 'rigtrack.equipment.filter'
+// ?it=licenses v adrese ostáva – je to stála adresa podkategórie Programy a licencie.
+const CONSUMED_KEYS = EQUIPMENT_LINK_KEYS.filter((key) => key !== 'it')
 
 /** Filter ostane aj po návrate z detailu (len v tejto karte prehliadača). */
 function savedFilter(): EquipmentFilter {
   try {
     const saved = sessionStorage.getItem(FILTER_KEY)
-    return saved ? { ...NO_FILTER, ...(JSON.parse(saved) as EquipmentFilter) } : NO_FILTER
+    return saved ? { ...NO_EQUIPMENT_FILTER, ...(JSON.parse(saved) as EquipmentFilter) } : NO_EQUIPMENT_FILTER
   } catch {
-    return NO_FILTER
+    return NO_EQUIPMENT_FILTER
   }
 }
 
@@ -67,12 +75,8 @@ export function EquipmentListPage() {
   const canWrite = can(company, 'equipment.edit')
   // Čo na akciách nešlo a čaká na kontrolu na sklade.
   const faults = openEventFaults(useServiceRequests(company.companyId).data ?? []).length
-  // ?case=none otvorí zoznam rovno s technikou mimo cases (odkaz z prehľadu cases).
-  const [params] = useSearchParams()
-  // ?case= (technika v case) alebo ?q= (napr. z Moje zodpovednosti: „Beam 7R“).
-  const [filter, setFilter] = useState<EquipmentFilter>(() =>
-    params.get('it') === LICENSES ? { ...NO_FILTER, kind: 'it', itType: LICENSES } : params.get('case') ? { ...NO_FILTER, caseId: params.get('case')! } : params.get('q') ? { ...NO_FILTER, search: params.get('q')! } : savedFilter(),
-  )
+  // Odkaz môže filter nastaviť: ?kind=cable (prehľad), ?case=none (cases), ?q= (Moje zodpovednosti)…
+  const { filter, setFilter, params } = useLinkedFilter(equipmentFilterFromLink, savedFilter, CONSUMED_KEYS)
   useEffect(() => {
     try {
       sessionStorage.setItem(FILTER_KEY, JSON.stringify(filter))
@@ -175,6 +179,15 @@ export function EquipmentListPage() {
     )
   }
 
+  // Pri filtri aj súčet kusov (a metrov káblov), aby sedel s číslom z prehľadu; vyradená sa doň neráta.
+  const counted = visible.filter((item) => filter.status || !isGone(item.status))
+  const filtering = filter.search !== '' || advancedFilterCount(filter) > 0
+  const totals = filtering
+    ? [
+        tf('{0} ks', counted.reduce((sum, item) => sum + item.quantity, 0)),
+        filter.kind === 'cable' && `${formatNumber(Math.round(counted.reduce((sum, item) => sum + (item.attributes.lengthM ?? 0) * item.quantity, 0)))} m`,
+      ].filter(Boolean)
+    : []
   const groups = groupSplitEquipment(visible, caseLabel)
   const renderGroup = (group: (typeof groups)[number]) => {
     if (group.items.length === 1) return <li key={group.key}>{row(group.items[0], false)}</li>
@@ -235,7 +248,7 @@ export function EquipmentListPage() {
     <>
       <PageHeader
         title={tx('Technika')}
-        description={list.data ? tf('{0} z {1} položiek', visible.length, all.length) : undefined}
+        description={list.data ? [tf('{0} z {1} položiek', visible.length, all.length), ...totals].join(' · ') : undefined}
         action={
           <div className="flex flex-wrap gap-2">
             <ScanButton compact />
@@ -277,6 +290,7 @@ export function EquipmentListPage() {
           items={all}
           owners={staff.people.filter((person) => person.staffId).map((person) => ({ staffId: person.staffId!, name: person.name }))}
           linkedCompanies={linkedCompanies}
+          names={{ category: (id) => categoryName(id) ?? '', location: (id) => locations.find((location) => location.id === id)?.name ?? '', box: caseLabel }}
         >
           <SelectField label={tx('Stav')} value={filter.status} onChange={(e) => set({ status: e.target.value as EquipmentFilter['status'] })}>
             <option value="">{tx('Všetky stavy')}</option>
@@ -354,7 +368,7 @@ export function EquipmentListPage() {
       ) : ownHidden || licensesOnly ? null : visible.length === 0 ? (
         <div className="rounded-xl border border-dashed bg-surface px-6 py-12 text-center">
           <p className="font-medium">{tx('Filtru nič nezodpovedá')}</p>
-          <button type="button" className="mt-2 text-sm text-accent hover:underline" onClick={() => setFilter(NO_FILTER)}>{tx('Zrušiť filter')}</button>
+          <button type="button" className="mt-2 text-sm text-accent hover:underline" onClick={() => setFilter(NO_EQUIPMENT_FILTER)}>{tx('Zrušiť filter')}</button>
         </div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-surface">

@@ -108,9 +108,9 @@ export function buildNotifications(sources: NotificationSources, today: string, 
   // Úlohy iba vlastné: cudzie termíny nie sú moje upozornenie.
   for (const task of sources.tasks) {
     if (isAssignedTo(task, userId) && isTaskOverdue(task, today)) {
-      list.push({ id: `task-${task.id}`, severity: 'urgent', title: task.title, detail: 'vaša úloha je po termíne', to: '/todos' })
+      list.push({ id: `task-${task.id}`, severity: 'urgent', title: task.title, detail: 'vaša úloha je po termíne', to: '/todos?due=overdue' })
     } else if (isAssignedTo(task, userId) && isTaskStale(task, today)) {
-      list.push({ id: `task-stale-${task.id}`, severity: 'soon', title: task.title, detail: 'vaša úloha visí viac ako mesiac', to: '/todos' })
+      list.push({ id: `task-stale-${task.id}`, severity: 'soon', title: task.title, detail: 'vaša úloha visí viac ako mesiac', to: '/todos?show=mine' })
     }
   }
 

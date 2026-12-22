@@ -16,6 +16,7 @@ import { NO_CASE, unpackedEquipment } from '@/features/equipment/model'
 import { useEquipmentLookups } from '@/features/equipment/useEquipmentLookups'
 import { formatDateTime } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { useLinkedFilter } from '@/lib/useLinkedFilter'
 import { useCheckLevels } from '@/features/checks/levels'
 import { useStaff } from '@/features/staff/useStaff'
 import { cn } from '@/lib/utils'
@@ -24,6 +25,9 @@ import { useCases } from './useCases'
 import { tx, tf } from '@/lib/i18n'
 
 const FILTER_KEY = 'rigtrack.cases.filter'
+const CASE_LINK_KEYS = ['content'] as const
+/** ?content=empty (z prehľadu) otvorí zoznam s prázdnymi cases a rackmi. */
+const caseFilterFromLink = (params: URLSearchParams): CaseFilter | null => (params.get('content') === 'empty' ? { ...NO_CASE_FILTER, content: 'empty' } : null)
 
 function savedFilter(): CaseFilter {
   try {
@@ -52,8 +56,8 @@ function pieces(count: number) {
 export function CasesListPage() {
   const company = useCompany().active!
   const canEdit = can(company, 'cases.edit')
-  const [filter, setFilter] = useState<CaseFilter>(savedFilter)
-  const [more, setMore] = useState(() => advancedCount(savedFilter()) > 0)
+  const { filter, setFilter, initial } = useLinkedFilter(caseFilterFromLink, savedFilter, CASE_LINK_KEYS)
+  const [more, setMore] = useState(() => advancedCount(initial) > 0)
   const set = (patch: Partial<CaseFilter>) => setFilter((current) => ({ ...current, ...patch }))
   useEffect(() => {
     try {

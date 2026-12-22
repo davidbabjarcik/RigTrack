@@ -51,13 +51,19 @@ import {
 } from './widgets'
 import { tx, tf } from '@/lib/i18n'
 
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="rounded-xl border bg-surface p-4">
+/** `to` = zoznam, z ktorého číslo je; klik ho otvorí s rovnakým filtrom. */
+function Tile({ label, value, hint, to }: { label: string; value: string; hint?: string; to?: string }) {
+  const body = (
+    <>
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
-    </div>
+    </>
+  )
+  return to ? (
+    <Link to={to} className="block rounded-xl border bg-surface p-4 hover:bg-muted">{body}</Link>
+  ) : (
+    <div className="rounded-xl border bg-surface p-4">{body}</div>
   )
 }
 
@@ -74,7 +80,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * Poradie s pruhmi: jedna farba pre veľkosť, hodnota vždy vypísaná číslom vedľa pruhu,
  * takže sa dá čítať aj bez neho.
  */
-function Ranking({ title, rows, format, empty }: { title: string; rows: Ranked[]; format: (value: number) => string; empty: string }) {
+function Ranking({ title, rows, format, empty }: { title: string; rows: (Ranked & { to?: string })[]; format: (value: number) => string; empty: string }) {
   const max = Math.max(...rows.map((row) => row.value), 0)
   return (
     <div className="rounded-xl border bg-surface p-4">
@@ -83,17 +89,28 @@ function Ranking({ title, rows, format, empty }: { title: string; rows: Ranked[]
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0 truncate">{tx(row.label)}</span>
-                <span className="shrink-0 font-medium tabular-nums">{format(row.value)}</span>
-              </div>
-              <div className="mt-1 h-2 rounded-r bg-muted" aria-hidden>
-                <div className="h-2 min-w-1 rounded-r bg-accent" style={{ width: `${max === 0 ? 0 : (row.value / max) * 100}%` }} />
-              </div>
-            </li>
-          ))}
+          {rows.map((row) => {
+            const body = (
+              <>
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate">{tx(row.label)}</span>
+                  <span className="shrink-0 font-medium tabular-nums">{format(row.value)}</span>
+                </div>
+                <div className="mt-1 h-2 rounded-r bg-muted" aria-hidden>
+                  <div className="h-2 min-w-1 rounded-r bg-accent" style={{ width: `${max === 0 ? 0 : (row.value / max) * 100}%` }} />
+                </div>
+              </>
+            )
+            return (
+              <li key={row.id}>
+                {row.to ? (
+                  <Link to={row.to} className="-mx-2 block rounded-md px-2 py-1 hover:bg-muted">{body}</Link>
+                ) : (
+                  body
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
@@ -222,6 +239,14 @@ export function StatsPage() {
     return <ErrorBlock message={tx('Štatistiky sa nepodarilo načítať.')} onRetry={() => sources.forEach((source) => void source.refetch())} />
   }
 
+  // Preklik len tam, kam má človek prístup; riadok zmazanej techniky nikam nevedie.
+  const gearLink = (to: string) => (can(company, 'equipment.view') ? to : undefined)
+  const withItemLinks = (rows: Ranked[]) => rows.map((row) => ({ ...row, to: equipment.data?.some((item) => item.id === row.id) ? gearLink(`/equipment/${row.id}`) : undefined }))
+  const categoryLink = (name: string) => {
+    const id = categories.find((category) => category.name === name)?.id
+    return id ? gearLink(`/equipment?category=${id}`) : undefined
+  }
+
   const stats = buildStats(
     {
       equipment: equipment.data ?? [],
@@ -245,13 +270,14 @@ export function StatsPage() {
     .filter((row) => row.result.percent !== null)
     .sort((a, b) => b.result.percent! - a.result.percent!)
     .slice(0, 10)
-    .map((row) => ({ id: row.item.id, label: row.item.name, value: row.result.percent! }))
+    .map((row) => ({ id: row.item.id, label: row.item.name, value: row.result.percent!, to: gearLink(`/equipment/${row.item.id}`) }))
 
   // Technika bez eventu aj výpožičky za 12 mesiacov – kandidáti na predaj (najdrahšie hore).
   const idle = idleEquipment(equipment.data ?? [], events.data ?? [], loans.data ?? [], todayIso())
   const idleValue = idle.reduce((sum, item) => sum + (item.value ?? 0), 0)
   const idleRows = idle.slice(0, 15).map((item) => ({
     id: item.id,
+    to: gearLink(`/equipment/${item.id}`),
     label: `${item.name} · ${item.lastUsed ? tf('naposledy {0}', formatDate(item.lastUsed)) : tx('ešte nepoužitá')}`,
     value: item.value ?? 0,
   }))
@@ -310,9 +336,9 @@ export function StatsPage() {
     'money.mineByYear': (
       <Ranking title={tx('Moje zárobky podľa rokov')} rows={byYear(amounts(allPayments.filter((payment) => payment.memberId === userId)))} format={money} empty={tx('Zatiaľ nemáte zapísané žiadne odmeny.')} />
     ),
-    'equipment.items': <Tile label={tx('Položiek')} value={String(stats.equipment.items)} hint={`${stats.equipment.pieces} kusov`} />,
+    'equipment.items': <Tile label={tx('Položiek')} value={String(stats.equipment.items)} hint={`${stats.equipment.pieces} kusov`} to={gearLink('/equipment?all=1')} />,
     'equipment.availability': (
-      <Tile label={tx('Dostupnosť')} value={`${Math.round(stats.equipment.availability * 100)} %`} hint={tx('kusov pripravených na výdaj')} />
+      <Tile label={tx('Dostupnosť')} value={`${Math.round(stats.equipment.availability * 100)} %`} hint={tx('kusov pripravených na výdaj')} to={gearLink('/equipment?status=available')} />
     ),
     'equipment.value': (
       <Tile
@@ -324,13 +350,18 @@ export function StatsPage() {
     'equipment.valueByCategory': (
       <Ranking
         title={tx('Hodnota techniky podľa kategórií')}
-        rows={value.groups.map((group) => ({ id: group.name, label: group.name, value: group.value }))}
+        rows={value.groups.map((group) => ({ id: group.name, label: group.name, value: group.value, to: categoryLink(group.name) }))}
         format={money}
         empty={tx('Technika zatiaľ nemá zadanú nákupnú cenu (Technika → Upraviť → Nákup).')}
       />
     ),
     'equipment.cableMeters': (
-      <Ranking title={tx('Káble – metre podľa konektora')} rows={cableMeters(equipment.data ?? [])} format={(value) => `${formatNumber(value)} m`} empty={tx('Zatiaľ žiadne káble s dĺžkou.')} />
+      <Ranking
+        title={tx('Káble – metre podľa konektora')}
+        rows={cableMeters(equipment.data ?? []).map((row) => ({ ...row, to: gearLink(`/equipment?kind=cable&connector=${encodeURIComponent(row.id)}`) }))}
+        format={(value) => `${formatNumber(value)} m`}
+        empty={tx('Zatiaľ žiadne káble s dĺžkou.')}
+      />
     ),
     'equipment.sold': (
       <Tile
@@ -360,19 +391,20 @@ export function StatsPage() {
         empty={tx('Všetka technika bola za posledný rok na evente alebo výpožičke.')}
       />
     ),
-    'equipment.packed': <Tile label={tx('Kusov v cases')} value={String(stats.equipment.packed)} hint={`${stats.equipment.unpacked} ks mimo cases`} />,
+    'equipment.packed': <Tile label={tx('Kusov v cases')} value={String(stats.equipment.packed)} hint={`${stats.equipment.unpacked} ks mimo cases`} to={can(company, 'cases.view') ? '/cases' : undefined} />,
     'loans.open': (
       <Tile
         label={tx('Otvorené výpožičky')}
         value={String(stats.loans.open)}
         hint={stats.loans.overdue > 0 ? tf('{0} po termíne', stats.loans.overdue) : tx('žiadna po termíne')}
+        to={can(company, 'loans.view') ? '/loans' : undefined}
       />
     ),
-    'equipment.byStatus': <Ranking title={tx('Technika podľa stavu')} rows={stats.equipment.byStatus} format={count} empty={tx('Zatiaľ žiadna technika.')} />,
+    'equipment.byStatus': <Ranking title={tx('Technika podľa stavu')} rows={stats.equipment.byStatus.map((row) => ({ ...row, to: gearLink(`/equipment?status=${row.id}`) }))} format={count} empty={tx('Zatiaľ žiadna technika.')} />,
     'loans.mostLent': (
       <Ranking
         title={tx('Najviac požičiavaná technika (posledných 12 mesiacov)')}
-        rows={stats.loans.mostLent}
+        rows={withItemLinks(stats.loans.mostLent)}
         format={daysLabel}
         empty={tx('Zatiaľ sa nič nepožičalo.')}
       />
@@ -381,7 +413,7 @@ export function StatsPage() {
     'service.hours': <Tile label={tx('Odpracované hodiny')} value={`${formatNumber(stats.service.hours)} h`} />,
     'service.cost': <Tile label={tx('Servisné náklady')} value={money(stats.service.cost)} />,
     'service.byKind': <Ranking title={tx('Záznamy podľa typu')} rows={stats.service.byKind} format={count} empty={tx('Zatiaľ žiadne servisné záznamy.')} />,
-    'service.costliest': <Ranking title={tx('Najdrahšia technika na servis')} rows={stats.service.costliest} format={money} empty={tx('Žiadne zapísané náklady.')} />,
+    'service.costliest': <Ranking title={tx('Najdrahšia technika na servis')} rows={withItemLinks(stats.service.costliest)} format={money} empty={tx('Žiadne zapísané náklady.')} />,
     'vehicles.count': <Tile label={tx('Aktívne vozidlá')} value={String(stats.vehicles.count)} />,
     'vehicles.due': <Tile label={tx('Termíny na vybavenie')} value={String(stats.vehicles.due)} hint={tx('po termíne alebo do 30 dní')} />,
     'people.rating': (

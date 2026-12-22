@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.1 – 22. 12. 2026
+
+- **Klik na číslo v štatistikách ukáže práve to**: **Káble** otvoria Techniku len s káblami, „Kusov techniky (bez
+  káblov)“ bez nich, „V servise“ len to v servise, „Prázdne cases“ len prázdne a „Moje úlohy po termíne“ len zmeškané
+  úlohy. Na stránke Štatistiky sa dá kliknúť aj na stav, kategóriu, konektor kábla alebo konkrétnu techniku.
+- **Filtre v Technike nezakrývajú zoznam**: panel s filtrami ostáva zavretý a zapnuté filtre vidno ako štítky, ktoré
+  zrušíte jedným ťuknutím.
+- **Nové filtre**: „Technika bez káblov“ a pri kábloch **Konektor**. Pri filtrovaní je pod nadpisom aj súčet kusov, pri
+  kábloch aj metrov.
+
 ### 14.0 – 21. 12. 2026
 
 - **Export pre Shure Wireless Workbench**: v HF pláne tlačidlo **WWB** stiahne frekvencie v textovom súbore, ktorý vo

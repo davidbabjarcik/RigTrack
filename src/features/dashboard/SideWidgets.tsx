@@ -178,17 +178,18 @@ function QuickStats({ company, tileIds }: { company: Membership; tileIds: StatTi
   const seeGear = can(company, 'equipment.view')
   const all: Record<StatTileId, { value: number; to: string } | false> = {
     // Technika bez káblov; káble zvlášť v kusoch a v metroch (dĺžka × počet).
-    pieces: seeGear && { value: sum(gear.filter((item) => item.kind !== 'cable')), to: '/equipment' },
-    cables: seeGear && { value: sum(gear.filter((item) => item.kind === 'cable')), to: '/equipment' },
-    cableMeters: seeGear && { value: Math.round(gear.filter((item) => item.kind === 'cable').reduce((total, item) => total + (item.attributes.lengthM ?? 0) * item.quantity, 0)), to: '/equipment' },
-    inService: seeGear && { value: gear.filter((item) => item.status === 'in_service').length, to: '/equipment' },
+    // Každé číslo vedie na zoznam s presne tým filtrom, ktorý ho dal.
+    pieces: seeGear && { value: sum(gear.filter((item) => item.kind !== 'cable')), to: '/equipment?kind=no_cables' },
+    cables: seeGear && { value: sum(gear.filter((item) => item.kind === 'cable')), to: '/equipment?kind=cable' },
+    cableMeters: seeGear && { value: Math.round(gear.filter((item) => item.kind === 'cable').reduce((total, item) => total + (item.attributes.lengthM ?? 0) * item.quantity, 0)), to: '/equipment?kind=cable' },
+    inService: seeGear && { value: gear.filter((item) => item.status === 'in_service').length, to: '/equipment?status=in_service' },
     unpacked: seeGear && { value: sum(unpackedEquipment(gear)), to: '/equipment?case=none' },
-    emptyCases: seeGear && { value: (cases.data ?? []).filter((item) => !filled.has(item.id)).length, to: '/cases' },
+    emptyCases: seeGear && { value: (cases.data ?? []).filter((item) => !filled.has(item.id)).length, to: '/cases?content=empty' },
     events30: can(company, 'events.view') && { value: (events.data ?? []).filter((event) => event.status !== 'cancelled' && event.endsOn >= today && event.startsOn <= addDays(today, 30)).length, to: '/events' },
     loans: can(company, 'loans.view') && { value: (loans.data ?? []).filter(isOpen).length, to: '/loans' },
-    myTasks: { value: mine.length, to: '/todos' },
-    overdue: { value: mine.filter((task) => isTaskOverdue(task, today)).length, to: '/todos' },
-    fill: { value: mine.filter(isFillTask).length, to: '/todos' },
+    myTasks: { value: mine.length, to: '/todos?show=mine' },
+    overdue: { value: mine.filter((task) => isTaskOverdue(task, today)).length, to: '/todos?due=overdue' },
+    fill: { value: mine.filter(isFillTask).length, to: '/todos?fill=1' },
   }
   const tiles = tileIds.flatMap((id) => {
     const tile = all[id]

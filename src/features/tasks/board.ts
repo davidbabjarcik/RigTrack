@@ -16,6 +16,14 @@ export type TaskFilter = {
 }
 export const NO_TASK_FILTER: TaskFilter = { scope: 'mine', person: '', category: '', priority: '', status: '', due: '', fill: false, search: '' }
 
+export const TASK_LINK_KEYS = ['show', 'due', 'fill'] as const
+
+/** Filter z odkazu na moje úlohy: ?show=mine, ?due=overdue, ?fill=1. Null = platí zapamätaný. */
+export function taskFilterFromLink(params: URLSearchParams): TaskFilter | null {
+  if (!TASK_LINK_KEYS.some((key) => params.has(key))) return null
+  return { ...NO_TASK_FILTER, due: params.get('due') === 'overdue' ? 'overdue' : '', fill: params.get('fill') === '1' }
+}
+
 export type TaskSort = 'smart' | 'due' | 'priority' | 'title' | 'newest'
 export const TASK_SORT_LABELS: Record<TaskSort, string> = {
   smart: 'Najdôležitejšie (po termíne, priorita, termín)',

@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/field'
@@ -12,15 +12,19 @@ import {
   CAPTURE_MATCH_LABELS,
   CAPTURE_MATCHES,
   COMPANY_OWNER,
+  connectorOf,
   EQUIPMENT_KINDS,
   EQUIPMENT_SORTS,
   KIND_LABELS,
+  NO_CABLES,
+  NO_CASE,
   purchaseDates,
   SORT_LABELS,
+  STATUS_LABELS,
   type Equipment,
   type EquipmentFilter,
 } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 type Props = {
   filter: EquipmentFilter
@@ -31,17 +35,43 @@ type Props = {
   linkedCompanies?: { id: string; name: string }[]
   /** Základné filtre (stav, kategória, umiestnenie, case) – zobrazia sa na začiatku panela. */
   children?: ReactNode
+  /** Názvy k zvoleným základným filtrom (pre štítky pri zavretom paneli). */
+  names: { category: (id: string) => string; location: (id: string) => string; box: (id: string) => string }
 }
 
 /** Veľký filter techniky: druh, typ, vlastník, výrobca, upozornenia, Capture, rok nákupu, sieť, odkazy a triedenie. */
-export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanies = [], children }: Props) {
+export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanies = [], children, names }: Props) {
   const count = advancedFilterCount(filter)
-  const [open, setOpen] = useState(count > 0)
+  // Panel ostáva zavretý, aby výsledky nezačínali až o dve obrazovky nižšie; čo je zapnuté, ukazujú štítky.
+  const [open, setOpen] = useState(false)
   const manufacturers = [...new Set(items.map((item) => item.manufacturer.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sk'))
   const years = [...new Set(items.flatMap((item) => purchaseDates(item).map((date) => date.slice(0, 4))))].sort().reverse()
   const ownerIds = new Set(items.map((item) => item.ownerStaffId).filter(Boolean))
   const ownerOptions = owners.filter((owner) => ownerIds.has(owner.staffId))
   const hasLights = items.some((item) => item.kind === 'light')
+  const connectors = [...new Set(items.filter((item) => item.kind === 'cable').map(connectorOf))].sort((a, b) => a.localeCompare(b, 'sk'))
+
+  const attention = { service: 'Servis po termíne / do 30 dní', restock: 'Treba dokúpiť', hours: 'Odčítať prevádzkové hodiny' }
+  const chips = (
+    [
+      filter.company && [filter.company === 'all' ? tx('Naša aj prepojených firiem') : `${tx('Len')} ${linkedCompanies.find((company) => company.id === filter.company)?.name ?? ''}`, { company: '' }],
+      filter.status && [tx(STATUS_LABELS[filter.status]), { status: '' }],
+      filter.kind && [tx(filter.kind === NO_CABLES ? 'Technika bez káblov' : KIND_LABELS[filter.kind]), { kind: '', itType: '', connector: '' }],
+      filter.connector && [tx(filter.connector), { connector: '' }],
+      filter.itType && [tx(filter.itType === LICENSES ? 'Programy a licencie' : IT_TYPE_LABELS[filter.itType]), { itType: '' }],
+      filter.categoryId && [names.category(filter.categoryId), { categoryId: '' }],
+      filter.locationId && [names.location(filter.locationId), { locationId: '' }],
+      filter.caseId && [filter.caseId === NO_CASE ? tx('Mimo cases') : names.box(filter.caseId), { caseId: '' }],
+      filter.audioType && [tx(AUDIO_TYPE_LABELS[filter.audioType]), { audioType: '' }],
+      filter.owner && [filter.owner === COMPANY_OWNER ? tx('Firemná technika') : (owners.find((owner) => owner.staffId === filter.owner)?.name ?? tx('Vlastník')), { owner: '' }],
+      filter.manufacturer && [filter.manufacturer, { manufacturer: '' }],
+      filter.attention && [tx(attention[filter.attention]), { attention: '' }],
+      filter.capture && [`Capture: ${tx(filter.capture === 'unset' ? 'Nezistené' : CAPTURE_MATCH_LABELS[filter.capture])}`, { capture: '' }],
+      filter.purchasedYear && [`${tx('Rok nákupu')}: ${filter.purchasedYear}`, { purchasedYear: '' }],
+      filter.withNetwork && [tx('Má IP / MAC adresu'), { withNetwork: false }],
+      filter.withLinks && [tx('Má odkazy (návod, fixtúra)'), { withLinks: false }],
+    ] as (false | '' | undefined | [string, Partial<EquipmentFilter>])[]
+  ).filter((chip): chip is [string, Partial<EquipmentFilter>] => Boolean(chip))
 
   return (
     <div className="sm:col-span-2 lg:col-span-4">
@@ -61,10 +91,22 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
           <button
             type="button"
             className="col-span-2 px-2 py-2 text-left text-sm text-accent hover:underline"
-            onClick={() => onChange({ company: '', status: '', categoryId: '', locationId: '', caseId: '', kind: '', audioType: '', itType: '', owner: '', manufacturer: '', attention: '', capture: '', purchasedYear: '', withNetwork: false, withLinks: false })}
+            onClick={() => onChange({ company: '', status: '', categoryId: '', locationId: '', caseId: '', kind: '', connector: '', audioType: '', itType: '', owner: '', manufacturer: '', attention: '', capture: '', purchasedYear: '', withNetwork: false, withLinks: false })}
           >{tx('Zrušiť filtre')}</button>
         )}
       </div>
+      {!open && chips.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={tx('Zapnuté filtre')}>
+          {chips.map(([label, clear]) => (
+            <li key={Object.keys(clear)[0]}>
+              <button type="button" className="inline-flex items-center gap-1 rounded-full border bg-surface px-3 py-1 text-sm hover:bg-muted" aria-label={tf('Zrušiť filter: {0}', label)} onClick={() => onChange(clear)}>
+                {label}
+                <X className="size-3.5 text-muted-foreground" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {open && (
         <div className="mt-3 grid gap-3 rounded-xl border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
           {linkedCompanies.length > 0 && (
@@ -78,14 +120,25 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
             </SelectField>
           )}
           {children}
-          <SelectField label={tx('Druh')} value={filter.kind ?? ''} onChange={(e) => onChange({ kind: e.target.value as EquipmentFilter['kind'], itType: '' })}>
+          <SelectField label={tx('Druh')} value={filter.kind ?? ''} onChange={(e) => onChange({ kind: e.target.value as EquipmentFilter['kind'], itType: '', connector: '' })}>
             <option value="">{tx('Všetky druhy')}</option>
+            <option value={NO_CABLES}>{tx('Technika bez káblov')}</option>
             {EQUIPMENT_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {tx(KIND_LABELS[kind])}
               </option>
             ))}
           </SelectField>
+          {filter.kind === 'cable' && (
+            <SelectField label={tx('Konektor')} value={filter.connector ?? ''} onChange={(e) => onChange({ connector: e.target.value })}>
+              <option value="">{tx('Všetky konektory')}</option>
+              {connectors.map((connector) => (
+                <option key={connector} value={connector}>
+                  {tx(connector)}
+                </option>
+              ))}
+            </SelectField>
+          )}
           {filter.kind === 'it' && (
             <SelectField label={tx('Typ IT')} value={filter.itType ?? ''} onChange={(e) => onChange({ itType: e.target.value as EquipmentFilter['itType'] })}>
               <option value="">{tx('Všetky typy')}</option>

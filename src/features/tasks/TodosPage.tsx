@@ -12,10 +12,11 @@ import { useCompany } from '@/features/companies/company-context'
 import { memberName, useMembers } from '@/features/companies/useMembers'
 import { formatDate, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { useLinkedFilter } from '@/lib/useLinkedFilter'
 import { cn } from '@/lib/utils'
 import { createPostEventTasks, setTaskStatus, taskKeys, updateTaskFields } from './api'
 import { assigneesOf, isTaskOverdue, isTaskStale, priorityColor, TASK_PRIORITIES, TASK_PRIORITY_LABELS, TASK_STATUS_LABELS, TASK_STATUSES, type Task, type TaskStatus } from './model'
-import { BOARD_BY_LABELS, boardColumns, boardKey, canDragBy, filterTasks, NO_TASK_FILTER, sortTaskList, TASK_SORT_LABELS, type BoardBy, type TaskFilter, type TaskSort } from './board'
+import { BOARD_BY_LABELS, boardColumns, boardKey, canDragBy, filterTasks, NO_TASK_FILTER, sortTaskList, TASK_LINK_KEYS, TASK_SORT_LABELS, taskFilterFromLink, type BoardBy, type TaskFilter, type TaskSort } from './board'
 import { TaskKanban } from './TaskKanban'
 import { TaskTemplatesSection } from './TaskTemplatesSection'
 import { TaskEditor } from './TaskEditor'
@@ -43,8 +44,8 @@ export function TodosPage() {
   const queryClient = useQueryClient()
   const tasks = useTasks(companyId)
   const members = useMembers(companyId)
-  const [filter, setFilter] = useState<TaskFilter>(savedFilter)
-  const [more, setMore] = useState(() => extraCount(savedFilter()) > 0)
+  const { filter, setFilter, initial } = useLinkedFilter(taskFilterFromLink, savedFilter, TASK_LINK_KEYS)
+  const [more, setMore] = useState(() => extraCount(initial) > 0)
   const set = (patch: Partial<TaskFilter>) => setFilter((current) => ({ ...current, ...patch }))
   useEffect(() => {
     try {
