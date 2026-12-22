@@ -5,6 +5,11 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.4
+
+- **Christmas greeting**: from 20 to 26 December the app wishes you happy holidays when you open it, once per
+  Christmas on each device, every year.
+
 ### 14.3
 
 - **Edit several equipment items at once**: **Edit several at once** in Equipment adds checkboxes and changes the

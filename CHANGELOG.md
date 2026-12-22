@@ -5,6 +5,11 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.4 – 22. 12. 2026
+
+- **Vianočný pozdrav**: od 20. do 26. decembra appka po otvorení popraje pekné sviatky. Ukáže sa raz za Vianoce
+  na každom zariadení, každý rok znova.
+
 ### 14.3 – 22. 12. 2026
 
 - **Úprava viacerých položiek techniky naraz**: tlačidlo **Upraviť viac naraz** v Technike pridá zaškrtávacie

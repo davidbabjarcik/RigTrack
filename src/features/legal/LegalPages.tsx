@@ -292,7 +292,7 @@ const STORAGE_ROWS: [string, string, string, string][] = [
   ['rigtrack.*.filter, rigtrack.calendar.view', 'Funkčné', 'Filtre a zobrazenie zoznamov', 'localStorage, do zmeny'],
   ['rigtrack:collapsed, rigtrack:pinned-nav, rigtrack:pinned-companies:*', 'Funkčné', 'Zbalené časti, pripnuté položky a firmy', 'localStorage, do zmeny'],
   ['rigtrack:stats-*, rigtrack:poster:*, rigtrack.quote.*, rigtrack.label.*, rigtrack.tape, rigtrack.led*', 'Funkčné', 'Rozloženie štatistík a nastavenia tlače, štítkov a kalkulačiek', 'localStorage, do zmeny'],
-  ['rigtrack.seenVersion, rigtrack:install-hint-hidden, rigtrack:event-reminders-dismissed:*', 'Funkčné', 'Čo ste už videli (novinky, návod, pripomienky)', 'localStorage, do zmeny'],
+  ['rigtrack.seenVersion, rigtrack:install-hint-hidden, rigtrack:event-reminders-dismissed:*, rigtrack:xmas-seen', 'Funkčné', 'Čo ste už videli (novinky, návod, pripomienky, vianočný pozdrav)', 'localStorage, do zmeny'],
 ]
 
 export function CookiesPage() {
@@ -635,7 +635,7 @@ const STORAGE_ROWS_EN: [string, string, string, string][] = [
   ['rigtrack.*.filter, rigtrack.calendar.view', 'Functional', 'List filters and views', 'localStorage, until changed'],
   ['rigtrack:collapsed, rigtrack:pinned-nav, rigtrack:pinned-companies:*', 'Functional', 'Collapsed sections, pinned items and companies', 'localStorage, until changed'],
   ['rigtrack:stats-*, rigtrack:poster:*, rigtrack.quote.*, rigtrack.label.*, rigtrack.tape, rigtrack.led*', 'Functional', 'Statistics layout and settings of printing, labels and calculators', 'localStorage, until changed'],
-  ['rigtrack.seenVersion, rigtrack:install-hint-hidden, rigtrack:event-reminders-dismissed:*', 'Functional', 'What you have already seen (news, guide, reminders)', 'localStorage, until changed'],
+  ['rigtrack.seenVersion, rigtrack:install-hint-hidden, rigtrack:event-reminders-dismissed:*, rigtrack:xmas-seen', 'Functional', 'What you have already seen (news, guide, reminders, Christmas greeting)', 'localStorage, until changed'],
 ]
 
 function CookiesEn() {

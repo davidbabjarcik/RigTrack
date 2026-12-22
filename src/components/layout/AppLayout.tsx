@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { isAdminRole } from '@/lib/roles'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { HolidayGreeting } from '@/components/feedback/HolidayGreeting'
 import { OfflineBanner } from '@/components/feedback/OfflineBanner'
 import { BinAutoPurge } from '@/features/bin/BinAutoPurge'
 import { useCompany } from '@/features/companies/company-context'
@@ -152,6 +153,7 @@ export function AppLayout() {
 
       {isAdminRole(active?.role) && <BinAutoPurge companyId={active.companyId} />}
       {isSupabaseConfigured && <LanguageSync />}
+      <HolidayGreeting />
     </div>
   )
 }
