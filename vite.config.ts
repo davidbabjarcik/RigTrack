@@ -144,7 +144,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Knižnice zvlášť od kódu appky: pri novej verzii RigTracku ich prehliadač nesťahuje znova.
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             // Bez react-dom/server – ten potrebujú len PDF exporty (HF plán, synoptika) a stiahne sa až s nimi.
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/](?!server|cjs[\\/]react-dom-server)/ },
