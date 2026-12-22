@@ -5,6 +5,14 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.3 – 22. 12. 2026
+
+- **Úprava viacerých položiek techniky naraz**: tlačidlo **Upraviť viac naraz** v Technike pridá zaškrtávacie
+  políčka a označeným položkám zmeníte kategóriu, umiestnenie alebo vlastníka v jednom kroku. Spolu s filtrom sa dá
+  označiť napríklad všetko z jedného skladu.
+- **Ďalší ročník akcie bez šablóny**: keď nový event pomenujete ako ten minulý, stačí zaškrtnúť a po uložení sa
+  k nemu pridá technika aj posádka z minula.
+
 ### 14.2 – 22. 12. 2026
 
 - **Na mobile menej miesta hore**: z upozornení (profil, zariadenia, dvojfaktorové prihlásenie) je vidno len nadpis a

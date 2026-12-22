@@ -1,6 +1,6 @@
 import { LicensesSection } from '@/features/licenses/LicensesPage'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Cpu, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
+import { ChevronDown, ChevronRight, Cpu, ListChecks, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
 import { openEventFaults, useServiceRequests } from '@/features/requests/api'
 import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -46,6 +46,7 @@ import { filterLinkedEquipment } from '@/features/links/filter'
 import { LinkedEquipmentList } from '@/features/links/LinkedEquipmentList'
 import { useCheckLevels } from '@/features/checks/levels'
 import { AdvancedFilter } from './AdvancedFilter'
+import { BulkEditBar } from './BulkEditBar'
 import { colorOf, COLOR_CLASSES } from './categoryColors'
 import { PhotoThumb } from './PhotoThumb'
 import { StatusBadge } from './StatusBadge'
@@ -124,6 +125,19 @@ export function EquipmentListPage() {
     all.map((item) => item.photoPath),
   )
 
+  // Hromadná úprava: null = bežný zoznam, inak označené položky.
+  const [selected, setSelected] = useState<Set<string> | null>(null)
+  const mark = (ids: string[], on: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      for (const id of ids) {
+        if (on) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
+  const chosen = selected ? visible.filter((item) => selected.has(item.id)).map((item) => item.id) : []
+
   // Rozdelená technika (časť v cases) je pod jedným riadkom; rozbalí sa na jednotlivé časti.
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set())
   const toggleGroup = (key: string) =>
@@ -152,8 +166,9 @@ export function EquipmentListPage() {
     ].filter(Boolean)
     const service = serviceState(item, today).state
     const servicing = inService.get(item.id) ?? 0
-    return (
-      <Link to={`/equipment/${item.id}`} className={`relative flex min-h-16 items-center gap-3 py-3 pr-4 hover:bg-muted ${sub ? 'pl-10' : 'pl-5'}`}>
+    const className = `relative flex min-h-16 items-center gap-3 py-3 pr-4 hover:bg-muted ${sub ? 'pl-10' : 'pl-5'}`
+    const content = (
+      <>
           {/* Farba kategórie: prúžok úplne vľavo pred fotkou. */}
           {color && <span className={`absolute inset-y-0 left-0 w-1.5 ${COLOR_CLASSES[color]}`} aria-hidden />}
           {!sub && <PhotoThumb url={thumbs[item.photoPath]} />}
@@ -174,8 +189,16 @@ export function EquipmentListPage() {
             {service === 'soon' && <span className="block text-sm text-accent">{tx('Servis do 30 dní')}</span>}
           </span>
           <span className="hidden sm:inline-flex"><StatusBadge status={item.status} /></span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      </Link>
+          {!selected && <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+      </>
+    )
+    return selected ? (
+      <label className={`${className} cursor-pointer`}>
+        <input type="checkbox" className="size-5 shrink-0" checked={selected.has(item.id)} onChange={(e) => mark([item.id], e.target.checked)} />
+        {content}
+      </label>
+    ) : (
+      <Link to={`/equipment/${item.id}`} className={className}>{content}</Link>
     )
   }
 
@@ -208,21 +231,42 @@ export function EquipmentListPage() {
       inCases.length > 0 && `${inCases.reduce((sum, item) => sum + item.quantity, 0)} v ${inCases.length === 1 ? caseLabel(inCases[0].caseId!) || 'case' : `${inCases.length} cases`}`,
     ].filter(Boolean)
     const late = group.items.some((item) => ['overdue', 'unknown'].includes(hoursState(item, today, checkDays).state))
+    const ids = group.items.map((item) => item.id)
+    const marked = selected ? ids.filter((id) => selected.has(id)).length : 0
+    const head = (
+      <>
+        <PhotoThumb url={thumbs[main.photoPath]} />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 font-medium break-words sm:block sm:truncate">{cables ? cableBaseName(main.name) : main.name}</span>
+          <span className="block truncate text-sm text-muted-foreground">{details.join(' · ')}</span>
+          {late && <span className="block text-sm text-accent">{tx('Odčítať prevádzkové hodiny')}</span>}
+          {main.status !== 'available' && <span className="mt-1 flex sm:hidden"><StatusBadge status={main.status} /></span>}
+        </span>
+        <span className="hidden sm:inline-flex"><StatusBadge status={main.status} /></span>
+      </>
+    )
+    const headClass = 'flex min-w-0 flex-1 items-center gap-3 py-3 pl-5'
     return (
       <li key={group.key}>
         {/* Klik na riadok otvorí prehľad všetkých častí; šípka vpravo rozbalí časti priamo v zozname. */}
         <div className="relative flex min-h-16 items-center hover:bg-muted">
           {color && <span className={`absolute inset-y-0 left-0 w-1.5 ${COLOR_CLASSES[color]}`} aria-hidden />}
-          <Link to={`/equipment/group?ids=${group.items.map((item) => item.id).join(',')}`} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-5">
-            <PhotoThumb url={thumbs[main.photoPath]} />
-            <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 font-medium break-words sm:block sm:truncate">{cables ? cableBaseName(main.name) : main.name}</span>
-              <span className="block truncate text-sm text-muted-foreground">{details.join(' · ')}</span>
-              {late && <span className="block text-sm text-accent">{tx('Odčítať prevádzkové hodiny')}</span>}
-              {main.status !== 'available' && <span className="mt-1 flex sm:hidden"><StatusBadge status={main.status} /></span>}
-            </span>
-            <span className="hidden sm:inline-flex"><StatusBadge status={main.status} /></span>
-          </Link>
+          {selected ? (
+            <label className={`${headClass} cursor-pointer`}>
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                checked={marked === ids.length}
+                ref={(box) => {
+                  if (box) box.indeterminate = marked > 0 && marked < ids.length
+                }}
+                onChange={(e) => mark(ids, e.target.checked)}
+              />
+              {head}
+            </label>
+          ) : (
+            <Link to={`/equipment/group?ids=${ids.join(',')}`} className={headClass}>{head}</Link>
+          )}
           <button
             type="button"
             aria-expanded={expanded}
@@ -342,6 +386,11 @@ export function EquipmentListPage() {
         </button>
         )
       )}
+      {canWrite && !selected && !licensesOnly && visible.length > 1 && (
+        <button type="button" className="mb-3 mr-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline" onClick={() => setSelected(new Set())}>
+          <ListChecks className="size-4" aria-hidden />{tx('Upraviť viac naraz')}
+        </button>
+      )}
       {/* Predaná technika sa v zozname neukazuje, ale je stále tu – jedným ťuknutím. */}
       {(() => {
         const sold = all.filter((item) => item.status === 'sold').length
@@ -385,6 +434,18 @@ export function EquipmentListPage() {
             </Fragment>
           ))}
         </ul>
+      )}
+      {selected && (
+        <BulkEditBar
+          companyId={company.companyId}
+          ids={chosen}
+          shown={visible.length}
+          categories={categories}
+          locations={locations}
+          onSelectAll={() => mark(visible.map((item) => item.id), true)}
+          onClear={() => setSelected(new Set())}
+          onClose={() => setSelected(null)}
+        />
       )}
       <LinkedEquipmentList items={linkedVisible} />
       {/* Programy a licencie sú podkategória IT: pri filtri Druh IT (Typ: všetky alebo Programy a licencie) a pri hľadaní. */}

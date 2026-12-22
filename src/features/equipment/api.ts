@@ -285,6 +285,21 @@ export async function setEquipmentDhcp(companyId: string, item: Pick<Equipment, 
   if (data.length === 0) throw new Error('Not updated')
 }
 
+/**
+ * Hromadná zmena kategórie, umiestnenia alebo vlastníka. Platia rovnaké práva ako pri úprave jednej položky;
+ * keď databáza niektorú nezmení, skončí chybou.
+ */
+export async function updateEquipmentFields(companyId: string, ids: string[], fields: { category_id?: string | null; location_id?: string | null; owner_staff_id?: string | null }) {
+  let updated = 0
+  // Po stovkách, aby adresa požiadavky nebola pridlhá.
+  for (let from = 0; from < ids.length; from += 100) {
+    const { data, error } = await getSupabase().from('equipment').update(fields).eq('company_id', companyId).in('id', ids.slice(from, from + 100)).select('id')
+    if (error) throw error
+    updated += data.length
+  }
+  if (updated !== ids.length) throw new Error('Not updated')
+}
+
 /** Kábel na hárku s obsahom case ako príslušenstvo (karta) namiesto tabuľky dĺžok. */
 export async function setSheetAccessory(companyId: string, equipmentId: string, attributes: EquipmentAttributes, on: boolean) {
   const next: EquipmentAttributes = { ...attributes, sheetAccessory: on }

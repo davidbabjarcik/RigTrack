@@ -9,14 +9,20 @@ import { saveStaff } from './api'
 import { useStaff } from './useStaff'
 import { tx } from '@/lib/i18n'
 
-type Props = SelectHTMLAttributes<HTMLSelectElement> & { companyId: string; error?: string; ref?: Ref<HTMLSelectElement> }
+type Props = SelectHTMLAttributes<HTMLSelectElement> & {
+  companyId: string
+  error?: string
+  ref?: Ref<HTMLSelectElement>
+  /** Prvá možnosť navyše, napr. „Nemeniť“ pri hromadnej úprave. */
+  keepOption?: { value: string; label: string }
+}
 
 /**
  * Komu technika patrí: firme, alebo zamestnancovi (jeho vlastná). Člen bez karty zamestnanca má hodnotu
  * „m-<id>“ a karta sa mu založí pri uložení – za iného to smie len správca tímu. Správca tímu tu vie
  * rovno založiť aj človeka bez účtu (brigádnika), ktorému technika patrí.
  */
-export function OwnerSelect({ companyId, error, ref, onChange, ...props }: Props) {
+export function OwnerSelect({ companyId, error, ref, onChange, keepOption, ...props }: Props) {
   const company = useCompany().active!
   const userId = useAuth().session?.user.id
   const staff = useStaff(companyId)
@@ -71,6 +77,7 @@ export function OwnerSelect({ companyId, error, ref, onChange, ...props }: Props
           else if (ref) ref.current = node
         }}
       >
+        {keepOption && <option value={keepOption.value}>{keepOption.label}</option>}
         <option value="">{tx('Firma (')}{company.companyName})</option>
         {people.map((person) => (
           <option key={person.key} value={person.staffId ?? `m-${person.memberId}`}>

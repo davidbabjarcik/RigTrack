@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.3
+
+- **Edit several equipment items at once**: **Edit several at once** in Equipment adds checkboxes and changes the
+  category, location or owner of everything selected in one step. Combined with filters you can, for example, select
+  everything from one storage.
+- **Next edition of an event without a template**: name a new event like the last one, tick the box and the gear and
+  crew from last time are added after saving.
+
 ### 14.2
 
 - **Less space taken at the top on mobile**: notices (profile, devices, two-factor sign-in) show only their title and the

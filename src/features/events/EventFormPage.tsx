@@ -14,7 +14,7 @@ import { formatDate, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { eventKeys, notifyNewEvent, saveEvent } from './api'
 import { applyTemplate } from './applyTemplate'
-import { deleteTemplate, fetchTemplates, templateKeys, type EventTemplate } from './templates'
+import { deleteTemplate, fetchTemplates, templateKeys, type EventTemplate, templateFrom } from './templates'
 import {
   EVENT_KIND_LABELS,
   EVENT_KINDS,
@@ -111,6 +111,8 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
   // Šablóna (len pri novom evente): vyplní údaje a po uložení pridá techniku a posádku.
   const templates = useQuery({ queryKey: templateKeys.list(companyId), queryFn: () => fetchTemplates(companyId), enabled: !current, retry: false })
   const [template, setTemplate] = useState<EventTemplate | null>(null)
+  // Namiesto uloženej šablóny: technika a posádka z minulého ročníka.
+  const [withPrevious, setWithPrevious] = useState(false)
   const removeTemplate = useMutation({
     mutationFn: deleteTemplate,
     onSuccess: () => setTemplate(null),
@@ -120,6 +122,7 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
     setTemplate(picked)
     setEdited({})
     if (!picked) return
+    setWithPrevious(false)
     const data = picked.data
     setValue('kind', data.kind, { shouldDirty: true })
     for (const key of ['venue', 'powerNote', 'description', 'note', 'getInTime', 'showTime', 'showEndTime'] as const) setValue(key, data[key], { shouldDirty: true })
@@ -142,8 +145,9 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
       for (const row of program.filter(worthSaving)) await saveDay(companyId, id, row).catch(() => {})
       // Organizátor do Firmy a kontakty a k eventu (bez migrácie 0059 sa preskočí).
       if (partners.isSuccess) await setEventOrganizer(companyId, id, organizerChoice, values).catch(() => {})
-      // Zo šablóny: technika (celé cases aj jednotlivo) a posádka. Čo sa pridať nedá (napr. predané), sa preskočí.
-      if (!current && template) await applyTemplate(companyId, id, template.data)
+      // Z minulého ročníka alebo zo šablóny: technika (celé cases aj jednotlivo) a posádka. Čo sa pridať nedá (napr. predané), sa preskočí.
+      const source = withPrevious && previous ? templateFrom(previous) : template?.data
+      if (!current && source) await applyTemplate(companyId, id, source)
       return id
     },
     onSuccess: async (id) => {
@@ -217,12 +221,28 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
         ))}
       </datalist>
       {previous && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
-          <span className="min-w-0">{tx('Vyzerá to ako ďalší ročník akcie')}{' '}<strong>{previous.name}</strong> ({formatDate(previous.startsOn)}
-            {previous.venue && `, ${previous.venue}`}{tx('). Posádka vtedy:')}{' '}{previous.crew.length}{tx(', položiek techniky:')}{' '}{previous.equipment.length}.
-          </span>
-          {(previous.client || previous.venue || previous.note || previous.organizer || previous.description) && (
-            <Button variant="outline" size="sm" onClick={copyPrevious}>{tx('Doplniť údaje z minula')}</Button>
+        <div className="flex flex-col gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="min-w-0">{tx('Vyzerá to ako ďalší ročník akcie')}{' '}<strong>{previous.name}</strong> ({formatDate(previous.startsOn)}
+              {previous.venue && `, ${previous.venue}`}{tx('). Posádka vtedy:')}{' '}{previous.crew.length}{tx(', položiek techniky:')}{' '}{previous.equipment.length}.
+            </span>
+            {(previous.client || previous.venue || previous.note || previous.organizer || previous.description) && (
+              <Button variant="outline" size="sm" onClick={copyPrevious}>{tx('Doplniť údaje z minula')}</Button>
+            )}
+          </div>
+          {!current && previous.equipment.length + previous.crew.length > 0 && (
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0"
+                checked={withPrevious}
+                onChange={(changed) => {
+                  setWithPrevious(changed.target.checked)
+                  if (changed.target.checked) setTemplate(null)
+                }}
+              />
+              <span>{tx('Po uložení pridať aj techniku a posádku z minula. Čo sa pridať nedá (napr. predané), sa preskočí.')}</span>
+            </label>
           )}
         </div>
       )}

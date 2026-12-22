@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { COMPANY_ID, fakeBackend, signIn, USER_ID } from './fakeBackend'
+import { COMPANY_ID, FAKE_SUPABASE, fakeBackend, signIn, USER_ID } from './fakeBackend'
 
 // Event: program po dňoch už pri zakladaní a v detaile miesto a elektrina vedľa organizátora.
 const EVENT_ID = '00000000-0000-4000-8000-0000000000e1'
@@ -345,3 +345,30 @@ test.describe('klient s anglickým prehliadačom', () => {
     await expect(page.getByRole('button', { name: 'Send rating' })).toBeVisible()
   })
 })
+
+test('ďalší ročník akcie: technika a posádka z minula sa pridajú po uložení', async ({ page }) => {
+  const NEW_ID = '00000000-0000-4000-8000-0000000000e2'
+  const GEAR = '00000000-0000-4000-8000-0000000000a1'
+  await signIn(page)
+  await fakeBackend(page, {
+    ...fixtures,
+    event_equipment: [{ company_id: COMPANY_ID, event_id: EVENT_ID, equipment_id: GEAR, quantity: 2, case_id: null }],
+    event_crew: [{ id: 'c1', company_id: COMPANY_ID, event_id: EVENT_ID, member_id: null, name: 'Ukážkový technik', role: 'Zvuk' }],
+  })
+  // Náhradná databáza pri zápise nič nevracia – nový event potrebuje svoje id.
+  await page.route((url) => url.href.startsWith(`${FAKE_SUPABASE}/rest/v1/events?`), (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 201, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: NEW_ID }) })
+      : route.fallback())
+  await page.goto('/events/new')
+  await page.getByLabel('Názov eventu *').fill('Ukážkový festival 2027')
+  await expect(page.getByText('položiek techniky: 1.')).toBeVisible()
+  await page.getByLabel(/Po uložení pridať aj techniku a posádku/).check()
+  const sent = (table: string) => page.waitForRequest((req) => req.url().includes(`/rest/v1/${table}`) && req.method() === 'POST')
+  const gear = sent('event_equipment')
+  const crew = sent('event_crew')
+  await page.getByRole('button', { name: 'Uložiť', exact: true }).click()
+  expect((await gear).postDataJSON()).toMatchObject({ event_id: NEW_ID, equipment_id: GEAR })
+  expect((await crew).postDataJSON()).toMatchObject({ event_id: NEW_ID, name: 'Ukážkový technik', role: 'Zvuk' })
+})
+

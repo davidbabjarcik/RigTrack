@@ -6,7 +6,7 @@
 
 **Sklad, akcie a podklady pre zvukové a svetelné firmy.**
 
-![verzia](https://img.shields.io/badge/verzia-14.2-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.3-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -63,6 +63,7 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.3** | Úprava viacerých položiek techniky naraz; na ďalší ročník akcie sa jedným zaškrtnutím pridá technika aj posádka z minula |
 | **14.2** | Na mobile sú upozornenia hore len jednoriadkové a po kliknutí na odkaz sa stránka otvorí od začiatku |
 | **14.1** | Klik na číslo v štatistikách otvorí len to, čo ukazuje; zapnuté filtre v Technike ako štítky, filtre bez káblov a podľa konektora |
 | **14.0** | Export frekvencií pre Shure Wireless Workbench, váhy a dva reproboxy v databáze techniky, 14-dňové zálohy v zásadách |
@@ -72,7 +73,6 @@ dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí 
 | **13.16** | Demo s novinkami 12.18–13.15 a upozornenie na prekrytie pravidiel IP s DHCP |
 | **13.15** | Automatické pridelenie IP technike podľa pravidiel siete (predvolené alebo vlastné firmy) |
 | **13.14** | Sériové číslo zo štítku a hodiny z fotky displeja (čítanie v zariadení) |
-| **13.13** | Čo nešlo na akcii – označenie kusu po akcii a kontrola na sklade (funguje / do servisu) |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
