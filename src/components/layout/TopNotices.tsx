@@ -1,6 +1,6 @@
 import { profileComplete, usePersonalProfile } from '@/features/profile/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, FileChartColumn, Gift, ShieldCheck, Smartphone, UserRoundPen, Megaphone, PackageCheck, X } from 'lucide-react'
+import { Bell, CheckCheck, ChevronRight, FileChartColumn, Gift, ShieldCheck, Smartphone, UserRoundPen, Megaphone, PackageCheck, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,10 @@ import { tx } from '@/lib/i18n'
 import { listTotpFactors, mfaKeys } from '@/features/auth/mfa'
 import { fetchMyIncomplete, incompleteKey } from '@/features/equipment/incomplete'
 import { isAdminRole } from '@/lib/roles'
+
+/** Na mobile je z upozornenia len nadpis (vysvetlenie je v cieli), aby pod ním ostalo miesto na obsah. */
+const SLIM = 'rounded-xl border px-3 py-2 md:p-3 text-sm'
+const More = () => <ChevronRight className="size-4 shrink-0 text-muted-foreground md:hidden" aria-hidden />
 
 /** Novinky vo firme (nový event, priradenie do posádky) s tlačidlom „prečítané“. */
 function NewsBell({ companyId, userId }: { companyId: string; userId: string }) {
@@ -184,7 +188,7 @@ function IncompleteEquipmentNotice({ companyId, userId }: { companyId: string; u
       <div className="flex flex-1 flex-col gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
         <div className="flex items-start gap-3">
           <PackageCheck className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
-          <button type="button" className="flex-1 text-left hover:underline" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" className="line-clamp-2 flex-1 text-left hover:underline md:line-clamp-none" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="font-medium">{list.length === 1 ? tx('Doplňte údaje k technike, ktorú ste pridali:') : tx('Doplňte údaje k technike, ktorú ste pridali')}</span>{' '}
             {list.length === 1 ? `${list[0].name} – chýba ${list[0].missing.join(', ')}` : `(${list.length}) – ${list.slice(0, 3).map((item) => item.name).join(', ')}${list.length > 3 ? '…' : ''}`}
           </button>
@@ -236,11 +240,11 @@ function MfaNotice() {
   if (hidden || !factors.isSuccess || factors.data.some((factor) => factor.verified)) return null
   return (
     <div className="mx-auto flex w-full max-w-5xl px-4 pt-2 md:px-8 print:hidden">
-      <div className="flex flex-1 items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
+      <div className={`flex flex-1 items-center gap-3 border-accent/40 bg-accent/10 ${SLIM}`}>
         <ShieldCheck className="size-5 shrink-0 text-accent" aria-hidden />
         <Link to="/settings?tab=account" className="flex-1 hover:underline">
-          <span className="font-medium">{tx('Zapnite dvojfaktorové prihlásenie')}</span>{' '}
-          {tx('– ako admin máte prístup k celej firme. Okrem hesla aj kód z mobilu (Nastavenia → Účet).')}
+          <span className="font-medium">{tx('Zapnite dvojfaktorové prihlásenie')}</span>
+          <span className="max-md:hidden">{' '}{tx('– ako admin máte prístup k celej firme. Okrem hesla aj kód z mobilu (Nastavenia → Účet).')}</span>
         </Link>
         <Button
           variant="ghost"
@@ -295,18 +299,20 @@ function Notices({ companyId, userId }: { companyId: string; userId: string }) {
       <UpdateNotice />
       <YearReportNotice />
       {profileIncomplete && (
-        <Link to="/company/select?view=profile" className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm hover:bg-accent/20">
+        <Link to="/company/select?view=profile" className={`flex items-center gap-3 border-accent/40 bg-accent/10 hover:bg-accent/20 ${SLIM}`}>
           <UserRoundPen className="size-5 shrink-0 text-accent" aria-hidden />
           <span className="flex-1">
-            <span className="font-medium">{tx('Doplňte svoj profil')}</span>{' '}{tx('– meno, telefón a ďalšie údaje zadáte raz pre všetky firmy.')}</span>
+            <span className="font-medium">{tx('Doplňte svoj profil')}</span><span className="max-md:hidden">{' '}{tx('– meno, telefón a ďalšie údaje zadáte raz pre všetky firmy.')}</span></span>
+          <More />
         </Link>
       )}
       {/* Kartu zamestnanca vyplní profil; výzva len keď profil (migrácia) nie je k dispozícii. */}
       {me && !me.onboarded && !onWelcome && profile.isError && (
-        <Link to="/welcome" className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm hover:bg-accent/20">
+        <Link to="/welcome" className={`flex items-center gap-3 border-accent/40 bg-accent/10 hover:bg-accent/20 ${SLIM}`}>
           <UserRoundPen className="size-5 shrink-0 text-accent" aria-hidden />
           <span className="flex-1">
-            <span className="font-medium">{tx('Doplňte svoje údaje')}</span>{' '}{tx('– telefón, e-mail, fotka a pozícia. Zapíšu sa do vašej karty zamestnanca.')}</span>
+            <span className="font-medium">{tx('Doplňte svoje údaje')}</span><span className="max-md:hidden">{' '}{tx('– telefón, e-mail, fotka a pozícia. Zapíšu sa do vašej karty zamestnanca.')}</span></span>
+          <More />
         </Link>
       )}
       {fromProfile.length > 0 && !onWelcome && (
@@ -323,11 +329,12 @@ function Notices({ companyId, userId }: { companyId: string; userId: string }) {
         <Link
           to="/settings?tab=account"
           role="alert"
-          className="flex items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-3 text-sm hover:bg-destructive/15"
+          className={`flex items-center gap-3 border-destructive/50 bg-destructive/10 hover:bg-destructive/15 ${SLIM}`}
         >
           <Smartphone className="size-5 shrink-0 text-destructive" aria-hidden />
           <span className="flex-1">
-            <span className="font-medium text-destructive">{tx('Chýbajú vaše zariadenia:')}</span> {missing.map((kind) => DEVICE_KIND_LABELS[kind]).join(', ')}{tx('. Zapíšte ich s MAC adresou v Nastaveniach → Účet. Ak niektoré nemáte, výnimku vám dá admin.')}</span>
+            <span className="font-medium text-destructive">{tx('Chýbajú vaše zariadenia:')}</span> {missing.map((kind) => DEVICE_KIND_LABELS[kind]).join(', ')}<span className="max-md:hidden">{tx('. Zapíšte ich s MAC adresou v Nastaveniach → Účet. Ak niektoré nemáte, výnimku vám dá admin.')}</span></span>
+          <More />
         </Link>
       )}
       {celebrations.length > 0 && !hiddenCelebrations && (

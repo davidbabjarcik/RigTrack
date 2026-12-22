@@ -259,7 +259,10 @@ export function EquipmentListPage() {
             <LinkButton to="/equipment/firmware" variant="outline">
               <Cpu className="size-4" aria-hidden />{tx('Firmvér')}</LinkButton>
             <LinkButton to="/equipment/poster" variant="outline">
-              <Presentation className="size-4" aria-hidden />{tx('Plagát inventára')}</LinkButton>
+              <Presentation className="size-4" aria-hidden />
+              {/* Na mobile kratší nápis, aby sa tlačidlá zmestili do jedného riadka. */}
+              <span className="sm:hidden" aria-hidden>{tx('Plagát')}</span>
+              <span className="max-sm:sr-only">{tx('Plagát inventára')}</span></LinkButton>
             {canWrite && (
               <LinkButton to="/equipment/new">
                 <Plus className="size-4" aria-hidden />{tx('Pridať')}</LinkButton>

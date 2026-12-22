@@ -46,7 +46,13 @@ test('káble zo štatistík otvoria len káble a filter ostane aj po návrate z 
   // Panel filtrov ostáva zavretý, zapnutý filter je vidieť ako štítok a káble sú hneď pod ním.
   await expect(chip(page, 'Kábel')).toBeVisible()
   await expect(page.getByLabel('Druh', { exact: true })).toHaveCount(0)
-  await expect(shown(page, 'Ukážkový kábel XLR')).toBeInViewport()
+  // Aj na mobile s upozorneniami hore je prvý kábel celý na obrazovke, nie pod spodnou lištou.
+  await expect(shown(page, 'Ukážkový kábel XLR')).toBeInViewport({ ratio: 1 })
+  const bar = await page.locator('nav.fixed').boundingBox()
+  if (bar) {
+    const item = (await shown(page, 'Ukážkový kábel XLR').boundingBox())!
+    expect(item.y + item.height).toBeLessThanOrEqual(bar.y)
+  }
   await expect(shown(page, 'Ukážkový pult')).toHaveCount(0)
   await expect(shown(page, 'Ukážková páska')).toHaveCount(0)
   await shown(page, 'Ukážkový kábel XLR').click()
@@ -90,4 +96,6 @@ test('na stránke Štatistiky riadok s konektorom ukáže len tie káble', async
   await expect(chip(page, 'Kábel')).toBeVisible()
   await expect(shown(page, 'Ukážkový kábel PowerCon')).toBeVisible()
   await expect(shown(page, 'Ukážkový kábel XLR')).toHaveCount(0)
+  // Riadok bol nízko na stránke – nová stránka sa aj tak otvorí od začiatku.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })

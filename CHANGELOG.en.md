@@ -5,6 +5,13 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.2
+
+- **Less space taken at the top on mobile**: notices (profile, devices, two-factor sign-in) show only their title and the
+  details are one tap away, so the page content starts higher.
+- Fix: after tapping a link the new page opens at the top instead of being scrolled to where you were on the previous one.
+  The back button behaves as before.
+
 ### 14.1
 
 - **Clicking a number in the statistics shows exactly that**: **Cables** opens Equipment with cables only, "Equipment

@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.2 – 22. 12. 2026
+
+- **Na mobile menej miesta hore**: z upozornení (profil, zariadenia, dvojfaktorové prihlásenie) je vidno len nadpis a
+  podrobnosti sú po ťuknutí, takže obsah stránky začína vyššie.
+- **Po kliknutí na odkaz sa stránka otvorí od začiatku**, nie odrolovaná tam, kde ste boli na predošlej. Tlačidlo späť
+  sa správa ako doteraz.
+
 ### 14.1 – 22. 12. 2026
 
 - **Klik na číslo v štatistikách ukáže práve to**: **Káble** otvoria Techniku len s káblami, „Kusov techniky (bez

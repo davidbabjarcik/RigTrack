@@ -12,6 +12,7 @@ import { TopNotices } from './TopNotices'
 import { ThemeToggle } from './ThemeToggle'
 import { FIXED_PINNED, visibleNavItems, type NavItem } from '@/lib/navigation'
 import { usePinnedNav } from '@/lib/usePinnedNav'
+import { useScrollTopOnNavigate } from '@/lib/useScrollTopOnNavigate'
 import { cn } from '@/lib/utils'
 import { tx, useLang, useT } from '@/lib/i18n'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
@@ -81,6 +82,7 @@ export function AppLayout() {
   const { active } = useCompany()
   const lang = useLang()
   const t = useT()
+  useScrollTopOnNavigate()
   const navItems = visibleNavItems(active, lang)
   const moreItem = { id: 'more', label: t('Viac', 'More'), to: '/more', icon: Menu }
   // Prehľad je v spodnej lište vždy prvý, za ním vybrané moduly.

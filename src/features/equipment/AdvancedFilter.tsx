@@ -73,6 +73,14 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
     ] as (false | '' | undefined | [string, Partial<EquipmentFilter>])[]
   ).filter((chip): chip is [string, Partial<EquipmentFilter>] => Boolean(chip))
 
+  const clearAll = (
+    <button
+      type="button"
+      className="px-2 py-1 text-left text-sm text-accent hover:underline"
+      onClick={() => onChange({ company: '', status: '', categoryId: '', locationId: '', caseId: '', kind: '', connector: '', audioType: '', itType: '', owner: '', manufacturer: '', attention: '', capture: '', purchasedYear: '', withNetwork: false, withLinks: false })}
+    >{tx('Zrušiť filtre')}</button>
+  )
+
   return (
     <div className="sm:col-span-2 lg:col-span-4">
       {/* Na mobile vedľa seba rovnako veľké. */}
@@ -87,16 +95,10 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
         <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
           <SlidersHorizontal className="size-4" aria-hidden />{tx('Viac filtrov')}{count > 0 && ` (${count})`}
         </Button>
-        {count > 0 && (
-          <button
-            type="button"
-            className="col-span-2 px-2 py-2 text-left text-sm text-accent hover:underline"
-            onClick={() => onChange({ company: '', status: '', categoryId: '', locationId: '', caseId: '', kind: '', connector: '', audioType: '', itType: '', owner: '', manufacturer: '', attention: '', capture: '', purchasedYear: '', withNetwork: false, withLinks: false })}
-          >{tx('Zrušiť filtre')}</button>
-        )}
+        {open && count > 0 && <div className="col-span-2">{clearAll}</div>}
       </div>
       {!open && chips.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2" aria-label={tx('Zapnuté filtre')}>
+        <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label={tx('Zapnuté filtre')}>
           {chips.map(([label, clear]) => (
             <li key={Object.keys(clear)[0]}>
               <button type="button" className="inline-flex items-center gap-1 rounded-full border bg-surface px-3 py-1 text-sm hover:bg-muted" aria-label={tf('Zrušiť filter: {0}', label)} onClick={() => onChange(clear)}>
@@ -105,6 +107,7 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
               </button>
             </li>
           ))}
+          <li>{clearAll}</li>
         </ul>
       )}
       {open && (
