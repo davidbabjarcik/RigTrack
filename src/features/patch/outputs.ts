@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
+import type { SheetChanges } from './sheet'
 
 /** Výstupy akcie: monitory (wedge / IEM), PA, sub, delay, nahrávanie, efekty… s mixom a cieľom. */
 export const OUTPUT_KINDS = ['wedge', 'iem', 'sidefill', 'pa', 'sub', 'delay', 'fill', 'rec', 'fx', 'other'] as const
@@ -65,6 +66,22 @@ export async function saveOutput(companyId: string, eventId: string, id: string 
   const table = getSupabase().from('event_outputs')
   const { error } = id ? await table.update(toRow(fields)).eq('id', id) : await table.insert({ ...toRow(fields), company_id: companyId, event_id: eventId })
   if (error) throw error
+}
+
+/** Zmeny z tabuľky: najprv nové a upravené, až potom zmazané. */
+export async function saveOutputSheet(companyId: string, eventId: string, changes: SheetChanges<OutputFields>) {
+  const table = () => getSupabase().from('event_outputs')
+  if (changes.insert.length > 0) {
+    const { error } = await table().insert(changes.insert.map((fields) => ({ ...toRow(fields), company_id: companyId, event_id: eventId })))
+    if (error) throw error
+  }
+  const updated = await Promise.all(changes.update.map(({ id, data }) => table().update(toRow(data)).eq('id', id)))
+  const failed = updated.find((result) => result.error)
+  if (failed?.error) throw failed.error
+  if (changes.remove.length > 0) {
+    const { error } = await table().delete().in('id', changes.remove)
+    if (error) throw error
+  }
 }
 
 export async function deleteOutput(id: string) {

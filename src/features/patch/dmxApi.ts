@@ -4,6 +4,7 @@ import type { DmxFields, DmxLine } from './dmx'
 import { sortDmx } from './dmx'
 import { fetchPatch, patchKeys } from './api'
 import type { PatchFields } from './model'
+import type { SheetChanges } from './sheet'
 
 // DMX patch list eventu a šablóny patch listov (0104).
 
@@ -42,6 +43,22 @@ export async function saveDmxLine(companyId: string, eventId: string, id: string
   const table = getSupabase().from('event_dmx_patch')
   const { error } = id ? await table.update(dmxRow(fields)).eq('id', id) : await table.insert({ ...dmxRow(fields), company_id: companyId, event_id: eventId })
   if (error) throw error
+}
+
+/** Zmeny z tabuľky: najprv nové a upravené, až potom zmazané. */
+export async function saveDmxSheet(companyId: string, eventId: string, changes: SheetChanges<DmxFields>) {
+  const table = () => getSupabase().from('event_dmx_patch')
+  if (changes.insert.length > 0) {
+    const { error } = await table().insert(changes.insert.map((fields) => ({ ...dmxRow(fields), company_id: companyId, event_id: eventId })))
+    if (error) throw error
+  }
+  const updated = await Promise.all(changes.update.map(({ id, data }) => table().update(dmxRow(data)).eq('id', id)))
+  const failed = updated.find((result) => result.error)
+  if (failed?.error) throw failed.error
+  if (changes.remove.length > 0) {
+    const { error } = await table().delete().in('id', changes.remove)
+    if (error) throw error
+  }
 }
 
 export async function deleteDmxLine(id: string) {
@@ -112,6 +129,7 @@ export async function applySoundTemplate(companyId: string, eventId: string, lin
       note: line.note,
       insert_note: line.insertNote ?? '',
       color: line.color ?? '',
+      mic_text: line.equipmentId || line.source === 'port' ? '' : (line.micText ?? ''),
       company_id: companyId,
       event_id: eventId,
     })),

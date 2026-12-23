@@ -1,5 +1,5 @@
 import type { Equipment } from '@/features/equipment/model'
-import { CHANNEL_COLORS, EMPTY_LINE, PATCH_SOURCE_LABELS, STAND_LABELS, type ChannelColor, type PatchFields, type PatchLine, type Stand } from './model'
+import { CHANNEL_COLOR_LABELS, CHANNEL_COLORS, EMPTY_LINE, PATCH_SOURCE_LABELS, STAND_LABELS, type ChannelColor, type PatchFields, type PatchLine, type Stand } from './model'
 import type { OutputLine } from './outputs'
 import { tf } from '@/lib/i18n'
 
@@ -22,7 +22,7 @@ export function ioWarnings(lines: PatchLine[], outputs: OutputLine[], equipment:
     if (same.length > 1) warnings.push({ text: tf('Vstup {0} je použitý viackrát (kanály {1})', key.replace('|', '-'), same.map((line) => line.channel).join(', ')), channels: same.map((line) => line.channel) })
   }
   const itemOf = (id: string | null) => (id ? equipment.find((item) => item.id === id) : undefined)
-  const noPhantom = lines.filter((line) => !line.phantom && itemOf(line.equipmentId)?.attributes.micType === 'condenser')
+  const noPhantom = lines.filter((line) => !line.phantom && (line.equipmentId ? itemOf(line.equipmentId)?.attributes.micType === 'condenser' : CONDENSER.test(line.micText ?? '')))
   if (noPhantom.length > 0) warnings.push({ text: tf('Kondenzátorový mikrofón bez phantomu 48 V (kanály {0})', noPhantom.map((line) => line.channel).join(', ')), channels: noPhantom.map((line) => line.channel) })
   const highest = Math.max(0, ...lines.map((line) => line.channel))
   if (mixerChannels && highest > mixerChannels) {
@@ -65,7 +65,7 @@ export function inputsCsv(lines: PatchLine[], equipmentName: (id: string) => str
     line.channel,
     line.name,
     PATCH_SOURCE_LABELS[line.source],
-    line.equipmentId ? (equipmentName(line.equipmentId) ?? '') : '',
+    line.equipmentId ? (equipmentName(line.equipmentId) ?? '') : (line.micText ?? ''),
     line.stagebox,
     line.stageboxInput,
     line.phantom ? '48V' : '',
@@ -155,20 +155,44 @@ export function parseInputsCsv(text: string, equipment: Item[]): PatchFields[] {
 
 const CONDENSER = /\b(km ?18[0-9]|c ?414|c ?451|c ?535|nt5|nt1|sm81|e ?614|e ?914|kms|neumann|akg c|condenser|kondenz)/i
 
+/** Kondenzátor podľa textu (phantom 48 V). */
+export const looksCondenser = (mic: string) => CONDENSER.test(mic)
+
+/** Mikrofón / DI z technike firmy podľa názvu: presná zhoda, inak všetky slová (od 3 znakov) – vyhrá najkratší názov. */
+export function matchEquipment<T extends Item>(text: string, equipment: T[]) {
+  const wanted = normal(text)
+  if (!wanted) return undefined
+  const label = (item: T) => normal([item.name, item.manufacturer, item.model].join(' '))
+  const exact = equipment.find((item) => normal(item.name) === wanted)
+  if (exact) return exact
+  const words = wanted.split(/[\s/,+-]+/).filter((word) => word.length >= 3)
+  if (words.length === 0) return undefined
+  return equipment.filter((item) => words.every((word) => label(item).includes(word))).sort((x, y) => x.name.length - y.name.length)[0]
+}
+
+/** Stojan z textu: „nízky“, „boom“, „klipsa“, „bez“… */
+export function standFrom(text: string): PatchFields['stand'] {
+  const value = normal(text)
+  if (!value) return ''
+  if (/bez|none|no stand|^-$/.test(value)) return 'none'
+  if (/klip|clamp|clip/.test(value)) return 'clamp'
+  if (/mal|short|low|niz/.test(value)) return 'short'
+  return /velk|tall|high|vys|boom/.test(value) ? 'tall' : ''
+}
+
+/** Farba kanála podľa anglického kódu, slovenského alebo anglického názvu. */
+export function colorFrom(text: string): PatchFields['color'] {
+  const value = normal(text)
+  if (!value) return ''
+  const english: Record<string, ChannelColor> = { purple: 'magenta', pink: 'magenta', turquoise: 'cyan' }
+  return (CHANNEL_COLORS.find((color) => color === value || normal(CHANNEL_COLOR_LABELS[color]) === value) ?? english[value] ?? '') as PatchFields['color']
+}
+
 /** Riadok input listu z názvu a mikrofónu: mikrofón sa skúsi nájsť v technike, DI / phantom podľa textu. */
 function lineFrom(channel: number, name: string, mic: string, equipment: Item[], extra: Partial<Record<'stagebox' | 'input' | 'phantom' | 'insert' | 'stand' | 'color' | 'note', string>> = {}): PatchFields {
   const micText = mic.trim()
-  const words = normal(micText).split(/[\s/,-]+/).filter((word) => word.length >= 3)
-  const match = micText
-    ? equipment.find((item) => {
-        const label = normal([item.name, item.manufacturer, item.model].join(' '))
-        return words.length > 0 && words.every((word) => label.includes(word))
-      })
-    : undefined
+  const match = matchEquipment(micText, equipment)
   const isDi = /\bdi\b/i.test(micText) || /\bdi\b/i.test(name)
-  const standText = normal(extra.stand ?? '')
-  const stand: PatchFields['stand'] = /klip|clamp|clip/.test(standText) ? 'clamp' : /mal|short|low|niz/.test(standText) ? 'short' : /velk|tall|high|vys|boom/.test(standText) ? 'tall' : ''
-  const color = (CHANNEL_COLORS as readonly string[]).includes(normal(extra.color ?? '')) ? (normal(extra.color ?? '') as ChannelColor) : ''
   const input = Number(extra.input)
   return {
     ...EMPTY_LINE,
@@ -176,14 +200,15 @@ function lineFrom(channel: number, name: string, mic: string, equipment: Item[],
     name: name.trim().slice(0, 80),
     source: isDi ? 'di' : 'mic',
     equipmentId: match?.id ?? null,
+    // Mikrofón, ktorý nie je v technike, ostane zapísaný textom („DI“ hovorí už samotný zdroj).
+    micText: match || /^di( ?box)?$/i.test(micText) ? '' : micText.slice(0, 80),
     stagebox: (extra.stagebox ?? '').slice(0, 40),
     stageboxInput: Number.isInteger(input) && input >= 1 && input <= 512 ? input : null,
-    phantom: /48|yes|ano|áno|x|\+/i.test(extra.phantom ?? '') || CONDENSER.test(micText) || match?.attributes.micType === 'condenser',
+    phantom: /48|yes|ano|áno|x|\+/i.test(extra.phantom ?? '') || looksCondenser(micText) || match?.attributes.micType === 'condenser',
     insertNote: (extra.insert ?? '').slice(0, 60),
-    stand,
-    color,
-    // Mikrofón z ridera, ktorý nie je v technike, ostane v poznámke.
-    note: [match ? '' : micText, extra.note ?? ''].filter(Boolean).join(' · ').slice(0, 200),
+    stand: standFrom(extra.stand ?? ''),
+    color: colorFrom(extra.color ?? ''),
+    note: (extra.note ?? '').slice(0, 200),
   }
 }
 

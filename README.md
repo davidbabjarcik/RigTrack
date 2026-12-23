@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.5-f59e0b)
+![version](https://img.shields.io/badge/version-14.6-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ browser's language and can be switched), while printed documents are in Slovak f
 
 | Version | What's new |
 |---|---|
+| **14.6** | Input list, outputs and DMX patch editable as a table sized like your desk, paste from Excel and Google Sheets |
 | **14.5** | English throughout the app and on link pages; English README |
 | **14.4** | Christmas greeting from 20 to 26 December, every year |
 | **14.3** | Edit several equipment items at once; add gear and crew from last year's event with one tick |
@@ -78,7 +79,6 @@ browser's language and can be switched), while printed documents are in Slovak f
 | **13.19** | Choose who sees the review links (everyone, or only 4–5★), client pages in English, client names erased after 24 months |
 | **13.18** | Client rating: name and contact, editing for 30 days, copying the text, deletion by an admin |
 | **13.17** | Devices on DHCP are skipped or marked when IP addresses are assigned |
-| **13.16** | Demo updated with versions 12.18–13.15; warning when IP rules overlap DHCP |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -120,7 +120,8 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 ### Show documents
 
 - **Input / output list** – channels with microphone, stagebox, phantom and colour, outputs with mixes; warnings,
-  CSV, draft from a PDF rider and a scene file for Behringer X32 / M32.
+  CSV, draft from a PDF rider and a scene file for Behringer X32 / M32. Editable as a table with paste from Excel or
+  Google Sheets (also the DMX patch).
 - **19" racks** – front and rear layout by drag and drop, weight, power draw, depth, PDF and templates.
 - **Stage plot** – stage to scale with channels from the input list, PDF A4 / A3.
 - **Signal flow** – block diagram with signal, cable and length, cable summary.
@@ -163,7 +164,8 @@ Only the public Supabase publishable key belongs in the app, never the service-r
 
 ## Limitations
 
-- It does not work without internet – data is read from and written to the database directly.
+- It needs an internet connection – data is read from and written to the database directly. Only the pack list also
+  opens offline and sends the ticks later.
 - Printed documents (quotes, contracts, invoices, labels and sheets) and the column names in Excel files are mostly
   Slovak for now.
 - The loading plan, warehouse plan, Nivtec stage and the Delay and LED calculators are still in development – check the

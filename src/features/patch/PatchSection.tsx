@@ -1,6 +1,6 @@
 import { isGone } from '@/features/equipment/model'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookmarkPlus, Copy, Plus, Printer, Trash2 } from 'lucide-react'
+import { BookmarkPlus, Copy, Plus, Printer, Table2, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { Button, LinkButton } from '@/components/ui/button'
@@ -11,11 +11,14 @@ import type { Equipment } from '@/features/equipment/model'
 import type { CompanyEvent } from '@/features/events/model'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { copyPatch, deletePatchLine, patchKeys, savePatchLine, usePatch } from './api'
+import { copyPatch, deletePatchLine, patchKeys, savePatchLine, savePatchSheet, usePatch } from './api'
 import { applySoundTemplate, dmxKeys, savePatchTemplate, usePatchTemplates } from './dmxApi'
 import { IoTools } from './IoToolbar'
 import { OutputsSection } from './OutputsSection'
 import { useOutputs } from './outputs'
+import type { SheetChanges, SheetRow } from './sheet'
+import { emptyPatchRow, nextPatchRow, pastedPatchRow, patchColumns } from './sheetColumns'
+import { SheetEditor } from './SheetEditor'
 import {
   CHANNEL_COLOR_CSS,
   CHANNEL_COLOR_LABELS,
@@ -24,6 +27,7 @@ import {
   CONNECTORS,
   describeSource,
   duplicateChannels,
+  EMPTY_LINE,
   nextLine,
   PATCH_SOURCE_LABELS,
   PATCH_SOURCES,
@@ -33,7 +37,24 @@ import {
   type PatchLine,
   type PatchSource,
 } from './model'
-import { tx } from '@/lib/i18n'
+import { tf, tx } from '@/lib/i18n'
+
+/** Kanály zadané dvakrát – v tabuľke sa zvýraznia hneď pri písaní. */
+function duplicateRows(rows: SheetRow<PatchFields>[]) {
+  const channels = duplicateChannels(rows.filter((row) => !emptyPatchRow(row.data)).map((row) => ({ ...row.data, id: row.key })))
+  return { channel: new Set(rows.filter((row) => channels.has(row.data.channel)).map((row) => row.key)) }
+}
+
+const DESK_SIZES = [16, 24, 32, 48, 64]
+
+/** Veľkosti tabuľky: pulty z techniky firmy (podľa počtu kanálov) a bežné veľkosti. */
+function deskSizes(items: Equipment[]) {
+  const desks = items
+    .filter((item) => (item.attributes.mixerChannels ?? 0) > 0 && !isGone(item.status))
+    .map((item) => ({ value: item.id, label: `${item.name} – ${tf('{0} kanálov', item.attributes.mixerChannels ?? 0)}`, count: Math.min(512, item.attributes.mixerChannels ?? 0) }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'sk'))
+  return [...desks, ...DESK_SIZES.map((count) => ({ value: `n${count}`, label: tf('{0} kanálov', count), count }))]
+}
 
 /** Ktorá technika sa ponúkne pri zdroji: mikrofóny, bezdrôtové systémy, DI boxy (keď typ nie je zadaný, všetok zvuk). */
 function equipmentFor(source: PatchSource, items: Equipment[]) {
@@ -114,6 +135,10 @@ function LineForm({ initial, equipment, capsules, onSave, onCancel, onDelete, sa
           </SelectField>
         )
       )}
+      {/* Mikrofón, ktorý vo firme nie je (požičaný, kapelový), sa napíše textom. */}
+      {fields.source !== 'port' && !fields.equipmentId && (fields.source !== 'other' || fields.micText !== '') && (
+        <Field label={tx('Mikrofón / DI textom')} className="sm:col-span-2" placeholder={tx('ak ho nemáte v technike')} maxLength={80} value={fields.micText} onChange={(e) => set({ micText: e.target.value })} />
+      )}
       {fields.source === 'wireless' && (
         <SelectField label={tx('Kapsula')} value={fields.capsuleId ?? ''} onChange={(e) => set({ capsuleId: e.target.value || null })}>
           <option value="">{tx('— bez kapsuly —')}</option>
@@ -169,7 +194,16 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
   const outputs = useOutputs(companyId, event.id)
   const [editing, setEditing] = useState<string | null>(null)
   const [copyFrom, setCopyFrom] = useState('')
+  const [sheet, setSheet] = useState(false)
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
+  const saveSheet = useMutation({
+    mutationFn: (changes: SheetChanges<PatchFields>) => savePatchSheet(companyId, event.id, changes),
+    onSuccess: async () => {
+      await refresh()
+      setSheet(false)
+    },
+    onError: refresh,
+  })
   const save = useMutation({
     mutationFn: ({ id, fields }: { id: string | null; fields: PatchFields }) => savePatchLine(companyId, event.id, id, fields),
     onSuccess: () => setEditing(null),
@@ -200,6 +234,10 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
     return capsule ? [capsule.manufacturer, capsule.name].filter(Boolean).join(' ') : undefined
   }
   const duplicates = duplicateChannels(lines)
+  // Pult pridaný k akcii predvyberie veľkosť tabuľky (pri viacerých ten najväčší).
+  const eventDesk = event.equipment
+    .flatMap((line) => items.filter((item) => item.id === line.equipmentId && (item.attributes.mixerChannels ?? 0) > 0))
+    .sort((a, b) => (b.attributes.mixerChannels ?? 0) - (a.attributes.mixerChannels ?? 0))[0]
   const otherEvents = events.filter((item) => item.id !== event.id).sort((a, b) => b.startsOn.localeCompare(a.startsOn)).slice(0, 50)
   const form = (line: PatchLine | null) => (
     <LineForm
@@ -224,113 +262,138 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
         )
       }
     >
-      <IoTools
-        companyId={companyId}
-        event={event}
-        lines={lines}
-        outputs={outputs.data ?? []}
-        equipment={items}
-        canEdit={canEdit}
-        onChanged={() => void refresh()}
-      />
-      {duplicates.size > 0 && <p className="mb-2 text-sm text-destructive">{tx('Kanál')}{' '}{[...duplicates].join(', ')}{' '}{tx('je v patch liste viackrát.')}</p>}
-      {lines.length > 0 && (
-        <ul className="mb-3 divide-y overflow-hidden rounded-xl border bg-surface text-sm">
-          {lines.map((line) =>
-            editing === line.id ? (
-              <li key={line.id} className="p-2">
-                {form(line)}
-              </li>
-            ) : (
-              <li key={line.id}>
-                <button
-                  type="button"
-                  disabled={!canEdit}
-                  onClick={() => setEditing(line.id)}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-left enabled:hover:bg-muted"
-                >
-                  <span className={cn('w-8 shrink-0 text-right font-mono font-semibold', duplicates.has(line.channel) && 'text-destructive')}>{line.channel}</span>
-                  <span className="size-3 shrink-0 rounded-full border" style={line.color ? { background: CHANNEL_COLOR_CSS[line.color] } : undefined} title={line.color ? tx(CHANNEL_COLOR_LABELS[line.color]) : undefined} aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{line.name || '—'}</span>
-                    <span className="block truncate text-muted-foreground">
-                      {[describeSource(line, equipmentName, capsuleName), line.stand && tx(STAND_LABELS[line.stand]), line.phantom && '48 V', line.insertNote && `insert ${line.insertNote}`, line.note].filter(Boolean).join(' · ')}
+      {sheet ? (
+        <SheetEditor
+          label={tx('Input list – patch zvuku')}
+          columns={patchColumns(items)}
+          initial={[...lines].sort((a, b) => a.channel - b.channel).map(({ id, ...data }) => ({ key: id, id, data }))}
+          next={nextPatchRow}
+          pasted={pastedPatchRow}
+          isBlank={emptyPatchRow}
+          invalid={duplicateRows}
+          check={(rows) => (rows.some((row) => !row.data.channel && (row.id !== null || !emptyPatchRow(row.data))) ? tx('Niektorému riadku chýba číslo kanála.') : null)}
+          sizes={{ label: tx('Pult'), options: deskSizes(items), initial: eventDesk?.id ?? '', numberOf: (row) => row.channel, create: (channel) => ({ ...EMPTY_LINE, channel }) }}
+          saving={saveSheet.isPending}
+          failed={saveSheet.isError}
+          onSave={saveSheet.mutate}
+          onClose={() => {
+            saveSheet.reset()
+            setSheet(false)
+          }}
+        />
+      ) : (
+        <>
+        <IoTools
+          companyId={companyId}
+          event={event}
+          lines={lines}
+          outputs={outputs.data ?? []}
+          equipment={items}
+          canEdit={canEdit}
+          onChanged={() => void refresh()}
+        />
+        {duplicates.size > 0 && <p className="mb-2 text-sm text-destructive">{tx('Kanál')}{' '}{[...duplicates].join(', ')}{' '}{tx('je v patch liste viackrát.')}</p>}
+        {lines.length > 0 && (
+          <ul className="mb-3 divide-y overflow-hidden rounded-xl border bg-surface text-sm">
+            {lines.map((line) =>
+              editing === line.id ? (
+                <li key={line.id} className="p-2">
+                  {form(line)}
+                </li>
+              ) : (
+                <li key={line.id}>
+                  <button
+                    type="button"
+                    disabled={!canEdit}
+                    onClick={() => setEditing(line.id)}
+                    className="flex w-full items-center gap-3 px-3 py-2 text-left enabled:hover:bg-muted"
+                  >
+                    <span className={cn('w-8 shrink-0 text-right font-mono font-semibold', duplicates.has(line.channel) && 'text-destructive')}>{line.channel}</span>
+                    <span className="size-3 shrink-0 rounded-full border" style={line.color ? { background: CHANNEL_COLOR_CSS[line.color] } : undefined} title={line.color ? tx(CHANNEL_COLOR_LABELS[line.color]) : undefined} aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{line.name || '—'}</span>
+                      <span className="block truncate text-muted-foreground">
+                        {[describeSource(line, equipmentName, capsuleName), line.stand && tx(STAND_LABELS[line.stand]), line.phantom && '48 V', line.insertNote && `insert ${line.insertNote}`, line.note].filter(Boolean).join(' · ')}
+                      </span>
                     </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-muted-foreground">{[line.stagebox, line.stageboxInput].filter((value) => value !== null && value !== '').join('/')}</span>
-                </button>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-      {canEdit && editing === 'new' && <div className="mb-3">{form(null)}</div>}
-      {canEdit && editing !== 'new' && (
-        <div className="flex flex-wrap items-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => setEditing('new')}>
-            <Plus className="size-4" aria-hidden />{tx('Pridať kanál')}</Button>
-          {(templates.data ?? []).some((template) => template.kind === 'sound') && (
-            <>
-              <SelectField label={tx('Šablóna')} hideLabel className="w-52" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
-                <option value="">{tx('Zo šablóny…')}</option>
-                {(templates.data ?? [])
-                  .filter((template) => template.kind === 'sound')
-                  .map((template) => (
-                    <option key={template.id} value={template.id}>
-                      {template.name} ({template.lines.length})
+                    <span className="shrink-0 font-mono text-muted-foreground">{[line.stagebox, line.stageboxInput].filter((value) => value !== null && value !== '').join('/')}</span>
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+        {canEdit && editing === 'new' && <div className="mb-3">{form(null)}</div>}
+        {canEdit && editing !== 'new' && (
+          <div className="flex flex-wrap items-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditing('new')}>
+              <Plus className="size-4" aria-hidden />{tx('Pridať kanál')}</Button>
+            <Button variant="outline" size="sm" onClick={() => { setEditing(null); setSheet(true) }}>
+              <Table2 className="size-4" aria-hidden />{tx('Upraviť ako tabuľku')}</Button>
+            {(templates.data ?? []).some((template) => template.kind === 'sound') && (
+              <>
+                <SelectField label={tx('Šablóna')} hideLabel className="w-52" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+                  <option value="">{tx('Zo šablóny…')}</option>
+                  {(templates.data ?? [])
+                    .filter((template) => template.kind === 'sound')
+                    .map((template) => (
+                      <option key={template.id} value={template.id}>
+                        {template.name} ({template.lines.length})
+                      </option>
+                    ))}
+                </SelectField>
+                {templateId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={fromTemplate.isPending}
+                    onClick={() => {
+                      const template = templates.data?.find((item) => item.id === templateId)
+                      if (template && (lines.length === 0 || window.confirm(tx('Nahradiť doterajší patch list šablónou?')))) fromTemplate.mutate(template.lines as PatchFields[])
+                    }}
+                  >{tx('Načítať')}</Button>
+                )}
+              </>
+            )}
+            {lines.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={saveTemplate.isPending}
+                onClick={() => {
+                  const name = window.prompt(tx('Názov šablóny patch listu (napr. Kapela – základ):'), event.name)
+                  if (name?.trim()) saveTemplate.mutate(name.trim())
+                }}
+              >
+                <BookmarkPlus className="size-4" aria-hidden />{tx('Uložiť ako šablónu')}</Button>
+            )}
+            {otherEvents.length > 0 && (
+              <>
+                <SelectField label={tx('Načítať z eventu')} hideLabel className="w-56" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
+                  <option value="">{tx('Načítať patch z eventu…')}</option>
+                  {otherEvents.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} ({formatDate(item.startsOn)})
                     </option>
                   ))}
-              </SelectField>
-              {templateId && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={fromTemplate.isPending}
-                  onClick={() => {
-                    const template = templates.data?.find((item) => item.id === templateId)
-                    if (template && (lines.length === 0 || window.confirm(tx('Nahradiť doterajší patch list šablónou?')))) fromTemplate.mutate(template.lines as PatchFields[])
-                  }}
-                >{tx('Načítať')}</Button>
-              )}
-            </>
-          )}
-          {lines.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={saveTemplate.isPending}
-              onClick={() => {
-                const name = window.prompt(tx('Názov šablóny patch listu (napr. Kapela – základ):'), event.name)
-                if (name?.trim()) saveTemplate.mutate(name.trim())
-              }}
-            >
-              <BookmarkPlus className="size-4" aria-hidden />{tx('Uložiť ako šablónu')}</Button>
-          )}
-          {otherEvents.length > 0 && (
-            <>
-              <SelectField label={tx('Načítať z eventu')} hideLabel className="w-56" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
-                <option value="">{tx('Načítať patch z eventu…')}</option>
-                {otherEvents.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} ({formatDate(item.startsOn)})
-                  </option>
-                ))}
-              </SelectField>
-              {copyFrom && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={copy.isPending}
-                  onClick={() => (lines.length === 0 || window.confirm(tx('Nahradiť doterajší patch list patch listom z vybraného eventu?'))) && copy.mutate()}
-                >
-                  <Copy className="size-4" aria-hidden />{tx('Načítať')}</Button>
-              )}
-            </>
-          )}
-        </div>
+                </SelectField>
+                {copyFrom && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={copy.isPending}
+                    onClick={() => (lines.length === 0 || window.confirm(tx('Nahradiť doterajší patch list patch listom z vybraného eventu?'))) && copy.mutate()}
+                  >
+                    <Copy className="size-4" aria-hidden />{tx('Načítať')}</Button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {saveTemplate.isSuccess && <p className="mt-2 text-sm text-muted-foreground">{tx('Šablóna je uložená (Patch listy).')}</p>}
+        {(save.isError || remove.isError || copy.isError || fromTemplate.isError || saveTemplate.isError) && <p className="mt-2 text-sm text-destructive">{tx('Zmena sa nepodarila.')}</p>}
+        </>
       )}
-      {saveTemplate.isSuccess && <p className="mt-2 text-sm text-muted-foreground">{tx('Šablóna je uložená (Patch listy).')}</p>}
-      {(save.isError || remove.isError || copy.isError || fromTemplate.isError || saveTemplate.isError) && <p className="mt-2 text-sm text-destructive">{tx('Zmena sa nepodarila.')}</p>}
       {outputs.data && (
         <div className="mt-4">
           <OutputsSection companyId={companyId} eventId={event.id} outputs={outputs.data} equipment={items} canEdit={canEdit} />

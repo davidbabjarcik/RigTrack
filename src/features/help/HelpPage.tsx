@@ -104,6 +104,14 @@ const TOPICS: Topic[] = [
           '„Uzavrieť vrátenie“ uloží, čo chýbalo, a event zmizne z „Ešte vonku“ na Prehľade.',
         ],
       },
+      {
+        title: 'Input list naraz, aj z Excelu',
+        steps: [
+          'V detaile eventu pri input liste „Upraviť ako tabuľku“ – píše sa priamo do políčok, Enter a šípky skáču ako v Exceli.',
+          'Z Excelu alebo Google tabuliek skopírujte bunky aj s nadpismi stĺpcov a vložte ich (Ctrl+V) do prvého políčka.',
+          'Rovnako sa dajú upraviť výstupy a DMX patch.',
+        ],
+      },
     ],
   },
   {

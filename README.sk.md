@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.5-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.6-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.6** | Input list, výstupy a DMX patch ako tabuľka (veľká ako váš pult) s vkladaním z Excelu a Google tabuliek |
 | **14.5** | Angličtina v celej appke aj na stránkach cez odkaz a anglický README |
 | **14.4** | Vianočný pozdrav od 20. do 26. decembra, každý rok |
 | **14.3** | Úprava viacerých položiek techniky naraz; na ďalší ročník akcie sa jedným zaškrtnutím pridá technika aj posádka z minula |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **13.19** | Komu sa ukážu odkazy na recenzie (každému, alebo len pri 4–5★), klientské stránky aj po anglicky, meno klienta sa po 24 mesiacoch vymaže |
 | **13.18** | Hodnotenie od klienta: meno a kontakt, úprava do 30 dní, kopírovanie textu a zmazanie adminom |
 | **13.17** | Pri prideľovaní IP sa technika s DHCP vynechá alebo sa tak označí |
-| **13.16** | Demo s novinkami 12.18–13.15 a upozornenie na prekrytie pravidiel IP s DHCP |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -118,7 +118,8 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 ### Podklady k akcii
 
 - **Input / output list** – kanály s mikrofónom, stageboxom, phantomom a farbou, výstupy s mixom; varovania,
-  CSV, návrh z PDF ridera a scéna pre Behringer X32 / M32.
+  CSV, návrh z PDF ridera a scéna pre Behringer X32 / M32. Upravuje sa aj ako tabuľka s vkladaním z Excelu
+  a Google tabuliek (tak aj DMX patch).
 - **Racky 19"** – osadenie spredu aj zozadu ťahaním, váha, príkon, hĺbka, PDF a šablóny.
 - **Stage plán** – pódium v mierke s kanálmi z input listu, PDF A4 / A3.
 - **Synoptika** – blokové zapojenie so signálom, káblom a dĺžkou, súhrn káblov.
@@ -159,7 +160,8 @@ verejný publishable kľúč Supabase, nikdy service-role kľúč.
 
 ## Obmedzenia
 
-- Bez internetu nefunguje – dáta sa čítajú aj zapisujú priamo do databázy.
+- Potrebuje internet – dáta sa čítajú aj zapisujú priamo do databázy. Offline sa otvorí len pack list a odškrtnuté
+  sa odošle po pripojení.
 - Plán nakladania, plán skladu, pódium Nivtec a kalkulačky Delay a LED sú vo fáze vývoja – výsledok treba skontrolovať.
 - Import techniky na akciu pozná zatiaľ len Equipment Report z Capture.
 - Počasie poskytuje Open-Meteo, km a mapu OpenStreetMap (Nominatim, OSRM); posiela sa len miesto a dátumy akcie.

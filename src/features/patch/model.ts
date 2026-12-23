@@ -42,6 +42,8 @@ export type PatchLine = {
   /** Insert (napr. Gate, Comp) – od 0197. */
   insertNote: string
   color: ChannelColor | ''
+  /** Mikrofón / DI napísaný textom, keď nie je v technike firmy (od 0223). */
+  micText: string
 }
 
 export type PatchFields = Omit<PatchLine, 'id'>
@@ -60,6 +62,7 @@ export const EMPTY_LINE: PatchFields = {
   note: '',
   insertNote: '',
   color: '',
+  micText: '',
 }
 
 /** Ďalší voľný kanál a ďalší vstup na tom istom stageboxe ako posledný riadok. */
@@ -76,8 +79,8 @@ export function nextLine(lines: PatchLine[]): PatchFields {
 }
 
 /** Zdroj riadku slovami: „Shure SM58“, „ULX-D + Beta 58A“, „DI box“, „Jack“. */
-export function describeSource(line: Pick<PatchLine, 'source' | 'equipmentId' | 'capsuleId' | 'connector'>, equipmentName: (id: string) => string | undefined, capsuleName: (id: string) => string | undefined) {
-  const item = line.equipmentId ? equipmentName(line.equipmentId) : undefined
+export function describeSource(line: Pick<PatchLine, 'source' | 'equipmentId' | 'capsuleId' | 'connector'> & { micText?: string }, equipmentName: (id: string) => string | undefined, capsuleName: (id: string) => string | undefined) {
+  const item = (line.equipmentId ? equipmentName(line.equipmentId) : undefined) || line.micText || undefined
   if (line.source === 'port') return line.connector ? CONNECTOR_LABELS[line.connector] : 'Port'
   if (line.source === 'wireless') return [item ?? tx('Bezdrôtový'), line.capsuleId && capsuleName(line.capsuleId)].filter(Boolean).join(' + ')
   return item ?? PATCH_SOURCE_LABELS[line.source]
@@ -88,7 +91,9 @@ export function patchSummary(lines: PatchLine[], equipmentName: (id: string) => 
   const counts = new Map<string, number>()
   const add = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1)
   for (const line of lines) {
-    if ((line.source === 'mic' || line.source === 'di' || line.source === 'wireless') && line.equipmentId) add(equipmentName(line.equipmentId) ?? PATCH_SOURCE_LABELS[line.source])
+    const mic = line.source === 'mic' || line.source === 'di' || line.source === 'wireless'
+    if (mic && line.equipmentId) add(equipmentName(line.equipmentId) ?? PATCH_SOURCE_LABELS[line.source])
+    else if (mic && line.micText) add(line.micText)
     else if (line.source === 'di') add('DI box')
     if (line.source === 'wireless' && line.capsuleId) add(`kapsula ${capsuleName(line.capsuleId) ?? ''}`.trim())
     if (line.source === 'port') add(tf('kábel {0}', line.connector ? tx(CONNECTOR_LABELS[line.connector]) : '').trim())

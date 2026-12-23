@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
 import type { Connector, PatchFields, PatchLine, PatchSource, Stand } from './model'
+import type { SheetChanges } from './sheet'
 
 export const patchKeys = { ofEvent: (companyId: string, eventId: string) => ['company', companyId, 'events', eventId, 'patch'] as const }
 
@@ -19,9 +20,10 @@ type Row = {
   note: string
   insert_note?: string
   color?: PatchLine['color']
+  mic_text?: string
 }
 
-const COLUMNS = 'id, channel, name, stagebox, stagebox_input, source, equipment_id, capsule_id, connector, stand, phantom, note, insert_note, color'
+const COLUMNS = 'id, channel, name, stagebox, stagebox_input, source, equipment_id, capsule_id, connector, stand, phantom, note, insert_note, color, mic_text'
 
 const toLine = (row: Row): PatchLine => ({
   id: row.id,
@@ -38,6 +40,7 @@ const toLine = (row: Row): PatchLine => ({
   note: row.note,
   insertNote: row.insert_note ?? '',
   color: row.color ?? '',
+  micText: row.mic_text ?? '',
 })
 
 const toRow = (fields: PatchFields) => ({
@@ -55,6 +58,8 @@ const toRow = (fields: PatchFields) => ({
   note: fields.note.trim(),
   insert_note: (fields.insertNote ?? '').trim(),
   color: fields.color ?? '',
+  // Text len keď mikrofón nie je vybraný z techniky (port ho nemá).
+  mic_text: fields.equipmentId || fields.source === 'port' ? '' : (fields.micText ?? '').trim(),
 })
 
 export async function fetchPatch(companyId: string, eventId: string): Promise<PatchLine[]> {
@@ -71,6 +76,22 @@ export async function savePatchLine(companyId: string, eventId: string, id: stri
   const table = getSupabase().from('event_patch')
   const { error } = id ? await table.update(toRow(fields)).eq('id', id) : await table.insert({ ...toRow(fields), company_id: companyId, event_id: eventId })
   if (error) throw error
+}
+
+/** Zmeny z tabuľky: najprv nové a upravené, až potom zmazané – pri chybe tak nič nezmizne. */
+export async function savePatchSheet(companyId: string, eventId: string, changes: SheetChanges<PatchFields>) {
+  const table = () => getSupabase().from('event_patch')
+  if (changes.insert.length > 0) {
+    const { error } = await table().insert(changes.insert.map((fields) => ({ ...toRow(fields), company_id: companyId, event_id: eventId })))
+    if (error) throw error
+  }
+  const updated = await Promise.all(changes.update.map(({ id, data }) => table().update(toRow(data)).eq('id', id)))
+  const failed = updated.find((result) => result.error)
+  if (failed?.error) throw failed.error
+  if (changes.remove.length > 0) {
+    const { error } = await table().delete().in('id', changes.remove)
+    if (error) throw error
+  }
 }
 
 export async function deletePatchLine(id: string) {

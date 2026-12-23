@@ -40,10 +40,11 @@ describe('input / output list', () => {
 
   it('CSV bez hlavičky z Excelu: kanál, názov, mikrofón', () => {
     const back = parseInputsCsv('1;Kick In;Beta 91A\n2;Snare;SM58\n3;Bass;DI', equipment)
-    expect(back.map((item) => [item.channel, item.name, item.equipmentId, item.source, item.note])).toEqual([
+    // Mikrofón mimo techniky ostane zapísaný textom, nie v poznámke.
+    expect(back.map((item) => [item.channel, item.name, item.equipmentId, item.source, item.micText])).toEqual([
       [1, 'Kick In', null, 'mic', 'Beta 91A'],
       [2, 'Snare', 'sm58', 'mic', ''],
-      [3, 'Bass', null, 'di', 'DI'],
+      [3, 'Bass', null, 'di', ''],
     ])
   })
 

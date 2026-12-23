@@ -5,6 +5,19 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.6
+
+- **Input list as a table**: the **Edit as a table** button opens all channels at once – you type straight into the
+  fields, Enter and the arrows move like in Excel and everything is saved with one button. Outputs and the DMX patch
+  can be edited the same way.
+- **Paste from Excel and Google Sheets**: copied cells are pasted with Ctrl+V. A row with column names (for example
+  Ch, Instrument, Mic) is recognised, and microphones and lights from your equipment are matched by name.
+- **Sized like the desk**: in the table choose a desk from your equipment or a channel count and that many rows open.
+  A desk added to the event is picked automatically and empty rows are not saved.
+- **A microphone that is not in your equipment** (borrowed, the band's own) can be typed as text and shows in the list,
+  in print, in the CSV and on the shared page.
+- Database: migration 0223.
+
 ### 14.5
 
 - **English throughout the app**: texts that stayed in Slovak in the English version are now translated – messages,

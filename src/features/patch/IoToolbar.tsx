@@ -186,7 +186,7 @@ export function IoTools({ companyId, event, lines, outputs, equipment, canEdit, 
                   <tr key={index} className="border-t">
                     <td className="px-2 py-1 font-mono">{row.channel}</td>
                     <td className="px-2 py-1">{row.name}</td>
-                    <td className="px-2 py-1">{row.equipmentId ? equipmentName(row.equipmentId) : tx(PATCH_SOURCE_LABELS[row.source])}</td>
+                    <td className="px-2 py-1">{row.equipmentId ? equipmentName(row.equipmentId) : row.micText || tx(PATCH_SOURCE_LABELS[row.source])}</td>
                     <td className="px-2 py-1">{row.phantom ? '✓' : ''}</td>
                     <td className="px-2 py-1 text-muted-foreground">{row.note}</td>
                   </tr>

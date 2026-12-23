@@ -5,6 +5,18 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.6 – 23. 12. 2026
+
+- **Input list ako tabuľka**: tlačidlo **Upraviť ako tabuľku** otvorí všetky kanály naraz – píše sa priamo do políčok,
+  Enter a šípky skáču ako v Exceli a všetko sa uloží jedným tlačidlom. Rovnako sa dajú upraviť výstupy a DMX patch.
+- **Vkladanie z Excelu a Google tabuliek**: skopírované bunky sa vložia cez Ctrl+V. Riadok s nadpismi stĺpcov
+  (napríklad Ch, Instrument, Mic) sa rozpozná a mikrofóny aj svetlá z vašej techniky sa priradia podľa názvu.
+- **Veľkosť podľa pultu**: v tabuľke si vyberiete pult zo svojej techniky alebo počet kanálov a otvorí sa toľko
+  riadkov. Pult pridaný k akcii sa vyberie sám a prázdne riadky sa neukladajú.
+- **Mikrofón, ktorý nemáte v technike** (požičaný, kapelový), sa dá napísať textom a ukáže sa v zozname, pri tlači,
+  v CSV aj na zdieľanej stránke.
+- Databáza: migrácia 0223.
+
 ### 14.5 – 23. 12. 2026
 
 - **Angličtina v celej appke**: preložené sú aj texty, ktoré v anglickej verzii ostávali po slovensky – hlásenia,

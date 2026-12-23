@@ -10,6 +10,7 @@ const line = (patch: Partial<PatchLine>): PatchLine => ({
   source: 'mic',
   equipmentId: null,
   capsuleId: null,
+  micText: '',
   connector: '',
   stand: '',
   phantom: false,

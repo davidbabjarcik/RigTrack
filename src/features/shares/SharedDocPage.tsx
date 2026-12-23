@@ -75,7 +75,7 @@ function IoList({ data, previous, names }: { data: SharedIoList; previous: Share
                 </span>
               </td>
               <td className="px-2 py-1">{row.name}</td>
-              <td className="px-2 py-1">{(row.equipment_id && names[row.equipment_id]) || tx(PATCH_SOURCE_LABELS[row.source as PatchSource]) || ''}</td>
+              <td className="px-2 py-1">{(row.equipment_id && names[row.equipment_id]) || row.mic_text || tx(PATCH_SOURCE_LABELS[row.source as PatchSource]) || ''}</td>
               <td className="px-2 py-1 font-mono">{[row.stagebox, row.stagebox_input].filter((value) => value !== null && value !== '').join('-')}</td>
               <td className="px-2 py-1 whitespace-nowrap">{row.phantom ? '48 V' : ''}</td>
               <td className="px-2 py-1">{row.insert_note}</td>

@@ -155,3 +155,53 @@ test('tlač input listu: nákres zapojenia pultu a patch sheet stageboxu', async
   await expect(desk.getByRole('row', { name: /^8 PA R Main$/ })).toBeVisible()
   await page.screenshot({ path: info.outputPath(`patch-zapojenie-${info.project.name}.png`), fullPage: true })
 })
+
+test('input list ako tabuľka: vloženie z Excelu a uloženie naraz', async ({ page }, info) => {
+  await signIn(page)
+  await fakeBackend(page, { events: [event], equipment: [mic], event_patch: [patch('p1', 1, 'Spev'), patch('p2', 2, 'Gitara')], event_outputs: [output] })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+  await page.getByRole('button', { name: 'Upraviť ako tabuľku' }).first().click()
+  const table = page.getByRole('table', { name: 'Input list – patch zvuku' })
+  await expect(table.getByLabel('Čo ide na kanál, riadok 1', { exact: true })).toHaveValue('Spev')
+  // Výber pultu: toľko riadkov, koľko má kanálov; prázdne sa neuložia.
+  await page.getByLabel('Pult', { exact: true }).selectOption('n32')
+  await expect(table.getByRole('row')).toHaveCount(33)
+  await expect(table.getByLabel('Kanál, riadok 32', { exact: true })).toHaveValue('32')
+  // Blok skopírovaný z tabuľky: riadok s nadpismi a tri kanály.
+  await table.getByLabel('Kanál, riadok 1', { exact: true }).evaluate((field, text) => {
+    const data = new DataTransfer()
+    data.setData('text/plain', text)
+    field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  }, 'Ch\tInstrument\tMic\n1\tKick\tBeta 91A\n2\tSnare\tDI\n3\tOH\tUkážkový kondenzátor\n')
+  await expect(table.getByLabel('Čo ide na kanál, riadok 3', { exact: true })).toHaveValue('OH')
+  await expect(table.getByLabel('Mikrofón / DI, riadok 1', { exact: true })).toHaveValue('Beta 91A')
+  await expect(table.getByLabel('48 V, riadok 3', { exact: true })).toBeChecked()
+  await page.screenshot({ path: info.outputPath(`tabulka-${info.project.name}.png`), fullPage: true })
+
+  const inserted = page.waitForRequest((req) => req.url().includes('/event_patch') && req.method() === 'POST')
+  const updated = page.waitForRequest((req) => req.url().includes('/event_patch?id=eq.p1') && req.method() === 'PATCH')
+  await page.getByRole('button', { name: 'Uložiť', exact: true }).click()
+  expect((await inserted).postDataJSON()).toEqual([expect.objectContaining({ channel: 3, name: 'OH', equipment_id: MIC, phantom: true, event_id: EVENT_ID, company_id: COMPANY_ID })])
+  expect((await updated).postDataJSON()).toMatchObject({ name: 'Kick', mic_text: 'Beta 91A', equipment_id: null })
+  await expect(table).toHaveCount(0)
+})
+
+test('tabuľka: odchod s neuloženými zmenami sa opýta', async ({ page }) => {
+  await signIn(page)
+  await fakeBackend(page, { events: [event], equipment: [mic], event_patch: [patch('p1', 1, 'Spev')], event_outputs: [] })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+  await page.getByRole('button', { name: 'Upraviť ako tabuľku' }).first().click()
+  const name = page.getByLabel('Čo ide na kanál, riadok 1', { exact: true })
+  await name.fill('Spev hlavný')
+  // Enter za posledným riadkom pridá ďalší kanál a kurzor zostane v tom istom stĺpci.
+  await name.press('Enter')
+  await expect(page.getByLabel('Čo ide na kanál, riadok 2', { exact: true })).toBeFocused()
+  await expect(page.getByLabel('Kanál, riadok 2', { exact: true })).toHaveValue('2')
+  page.once('dialog', (dialog) => void dialog.dismiss())
+  await page.getByRole('button', { name: 'Zrušiť', exact: true }).click()
+  await expect(name).toHaveValue('Spev hlavný')
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Zrušiť', exact: true }).click()
+  await expect(page.getByRole('table', { name: 'Input list – patch zvuku' })).toHaveCount(0)
+})
+

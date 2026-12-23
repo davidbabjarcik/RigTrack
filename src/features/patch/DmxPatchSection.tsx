@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookmarkPlus, Lightbulb, Plus, Printer, Trash2, Wand2 } from 'lucide-react'
+import { BookmarkPlus, Lightbulb, Plus, Printer, Table2, Trash2, Wand2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { Button, LinkButton } from '@/components/ui/button'
@@ -10,8 +10,16 @@ import { isLighting, type Equipment, isGone } from '@/features/equipment/model'
 import type { CompanyEvent } from '@/features/events/model'
 import { cn } from '@/lib/utils'
 import { addressesFromEquipment, dmxConflicts, dmxFromEquipment, EMPTY_DMX, fillAddresses, lastAddress, nextDmxAddress, type DmxFields, type DmxLine } from './dmx'
-import { deleteDmxLine, dmxKeys, saveDmxLine, savePatchTemplate, useDmxPatch, usePatchTemplates, writeDmxPatch } from './dmxApi'
+import { deleteDmxLine, dmxKeys, saveDmxLine, saveDmxSheet, savePatchTemplate, useDmxPatch, usePatchTemplates, writeDmxPatch } from './dmxApi'
+import type { SheetChanges, SheetRow } from './sheet'
+import { dmxColumns, emptyDmxRow, nextDmxRow, pastedDmxRow } from './sheetColumns'
+import { SheetEditor } from './SheetEditor'
 import { tx, tf } from '@/lib/i18n'
+
+/** Prekryté adresy sa v tabuľke zvýraznia hneď pri písaní. */
+function conflictRows(rows: SheetRow<DmxFields>[]) {
+  return { address: dmxConflicts(rows.map((row) => ({ ...row.data, id: row.key }))) }
+}
 
 function DmxForm({ initial, lights, onSave, onCancel, onDelete, saving }: {
   initial: DmxFields
@@ -93,6 +101,7 @@ export function DmxPatchSection({ companyId, event, canEdit }: { companyId: stri
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
   const [editing, setEditing] = useState<string | null>(null)
   const [templateId, setTemplateId] = useState('')
+  const [sheet, setSheet] = useState(false)
   const refresh = () => queryClient.invalidateQueries({ queryKey: dmxKeys.ofEvent(companyId, event.id) })
   const save = useMutation({
     mutationFn: ({ id, fields }: { id: string | null; fields: DmxFields }) => saveDmxLine(companyId, event.id, id, fields),
@@ -104,6 +113,14 @@ export function DmxPatchSection({ companyId, event, canEdit }: { companyId: stri
   const saveTemplate = useMutation({
     mutationFn: (name: string) => savePatchTemplate(companyId, null, { kind: 'dmx', name, lines: (patch.data ?? []).map(({ id: _omit, ...fields }) => (void _omit, fields)) }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: dmxKeys.templates(companyId) }),
+  })
+  const saveSheet = useMutation({
+    mutationFn: (changes: SheetChanges<DmxFields>) => saveDmxSheet(companyId, event.id, changes),
+    onSuccess: async () => {
+      await refresh()
+      setSheet(false)
+    },
+    onError: refresh,
   })
   // Bez migrácie 0104 sa sekcia neukáže.
   if (patch.isError || !patch.data) return null
@@ -144,88 +161,111 @@ export function DmxPatchSection({ companyId, event, canEdit }: { companyId: stri
         </>
       }
     >
-      {conflicts.size > 0 && <p className="mb-2 text-sm text-destructive">{tx('Niektoré adresy sa na tej istej linke prekrývajú alebo presahujú 512 (označené červenou).')}</p>}
-      {lines.length > 0 && (
-        <ul className="mb-3 divide-y overflow-hidden rounded-xl border bg-surface text-sm">
-          {lines.map((line) =>
-            editing === line.id ? (
-              <li key={line.id} className="p-2">
-                {form(line)}
-              </li>
-            ) : (
-              <li key={line.id}>
-                <button type="button" disabled={!canEdit} onClick={() => setEditing(line.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left enabled:hover:bg-muted">
-                  <span className={cn('w-24 shrink-0 font-mono font-semibold', conflicts.has(line.id) && 'text-destructive')}>
-                    {line.universe || '–'}.{line.address ? String(line.address).padStart(3, '0') : '???'}
-                    {line.address && line.channels > 1 && <span className="font-normal text-muted-foreground">–{String(lastAddress(line)).padStart(3, '0')}</span>}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{line.name || '—'}</span>
-                    <span className="block truncate text-muted-foreground">{[line.mode && tf('mód {0}', line.mode), `${line.channels} ch`, line.note].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </button>
-                <LineChannels line={line} items={items} />
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-      {canEdit && editing === 'new' && <div className="mb-3">{form(null)}</div>}
-      {canEdit && editing !== 'new' && (
-        <div className="flex flex-wrap items-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => setEditing('new')}>
-            <Plus className="size-4" aria-hidden />{tx('Pridať svetlo')}</Button>
-          {fromEvent.length > 0 && (
-            <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => confirmReplace() && load.mutate({ lines: fillAddresses(fromEvent), replace: true })}>
-              <Lightbulb className="size-4" aria-hidden />{tx('Zo svetiel eventu (')}{fromEvent.length})
-            </Button>
-          )}
-          {fromGear.changed > 0 && (
-            <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => load.mutate({ lines: fromGear.lines, replace: true })}>
-              <Lightbulb className="size-4" aria-hidden />{tx('Prevziať adresy z techniky (')}{fromGear.changed})
-            </Button>
-          )}
-          {lines.some((line) => !line.address) && (
-            <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => load.mutate({ lines: fillAddresses(fromGear.lines), replace: true })}>
-              <Wand2 className="size-4" aria-hidden />{tx('Doplniť chýbajúce adresy')}</Button>
-          )}
-          {dmxTemplates.length > 0 && (
-            <>
-              <SelectField label={tx('Šablóna')} hideLabel className="w-52" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
-                <option value="">{tx('Zo šablóny…')}</option>
-                {dmxTemplates.map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {template.name} ({template.lines.length})
-                  </option>
-                ))}
-              </SelectField>
-              {templateId && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={load.isPending}
-                  onClick={() => {
-                    const template = dmxTemplates.find((item) => item.id === templateId)
-                    if (template && confirmReplace()) load.mutate({ lines: template.lines as DmxFields[], replace: true })
-                    setTemplateId('')
-                  }}
-                >{tx('Načítať')}</Button>
-              )}
-            </>
-          )}
+      {sheet ? (
+        <SheetEditor
+          label="DMX patch list"
+          columns={dmxColumns(lights)}
+          initial={lines.map(({ id, ...data }) => ({ key: id, id, data }))}
+          next={nextDmxRow}
+          pasted={pastedDmxRow}
+          isBlank={emptyDmxRow}
+          invalid={conflictRows}
+          saving={saveSheet.isPending}
+          failed={saveSheet.isError}
+          onSave={saveSheet.mutate}
+          onClose={() => {
+            saveSheet.reset()
+            setSheet(false)
+          }}
+        />
+      ) : (
+        <>
+          {conflicts.size > 0 && <p className="mb-2 text-sm text-destructive">{tx('Niektoré adresy sa na tej istej linke prekrývajú alebo presahujú 512 (označené červenou).')}</p>}
           {lines.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={saveTemplate.isPending}
-              onClick={() => {
-                const name = window.prompt(tx('Názov šablóny DMX patch listu:'), event.name)
-                if (name?.trim()) saveTemplate.mutate(name.trim())
-              }}
-            >
-              <BookmarkPlus className="size-4" aria-hidden />{tx('Uložiť ako šablónu')}</Button>
+            <ul className="mb-3 divide-y overflow-hidden rounded-xl border bg-surface text-sm">
+              {lines.map((line) =>
+                editing === line.id ? (
+                  <li key={line.id} className="p-2">
+                    {form(line)}
+                  </li>
+                ) : (
+                  <li key={line.id}>
+                    <button type="button" disabled={!canEdit} onClick={() => setEditing(line.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left enabled:hover:bg-muted">
+                      <span className={cn('w-24 shrink-0 font-mono font-semibold', conflicts.has(line.id) && 'text-destructive')}>
+                        {line.universe || '–'}.{line.address ? String(line.address).padStart(3, '0') : '???'}
+                        {line.address && line.channels > 1 && <span className="font-normal text-muted-foreground">–{String(lastAddress(line)).padStart(3, '0')}</span>}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{line.name || '—'}</span>
+                        <span className="block truncate text-muted-foreground">{[line.mode && tf('mód {0}', line.mode), `${line.channels} ch`, line.note].filter(Boolean).join(' · ')}</span>
+                      </span>
+                    </button>
+                    <LineChannels line={line} items={items} />
+                  </li>
+                ),
+              )}
+            </ul>
           )}
-        </div>
+          {canEdit && editing === 'new' && <div className="mb-3">{form(null)}</div>}
+          {canEdit && editing !== 'new' && (
+            <div className="flex flex-wrap items-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setEditing('new')}>
+                <Plus className="size-4" aria-hidden />{tx('Pridať svetlo')}</Button>
+              <Button variant="outline" size="sm" onClick={() => { setEditing(null); setSheet(true) }}>
+                <Table2 className="size-4" aria-hidden />{tx('Upraviť ako tabuľku')}</Button>
+              {fromEvent.length > 0 && (
+                <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => confirmReplace() && load.mutate({ lines: fillAddresses(fromEvent), replace: true })}>
+                  <Lightbulb className="size-4" aria-hidden />{tx('Zo svetiel eventu (')}{fromEvent.length})
+                </Button>
+              )}
+              {fromGear.changed > 0 && (
+                <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => load.mutate({ lines: fromGear.lines, replace: true })}>
+                  <Lightbulb className="size-4" aria-hidden />{tx('Prevziať adresy z techniky (')}{fromGear.changed})
+                </Button>
+              )}
+              {lines.some((line) => !line.address) && (
+                <Button variant="outline" size="sm" disabled={load.isPending} onClick={() => load.mutate({ lines: fillAddresses(fromGear.lines), replace: true })}>
+                  <Wand2 className="size-4" aria-hidden />{tx('Doplniť chýbajúce adresy')}</Button>
+              )}
+              {dmxTemplates.length > 0 && (
+                <>
+                  <SelectField label={tx('Šablóna')} hideLabel className="w-52" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+                    <option value="">{tx('Zo šablóny…')}</option>
+                    {dmxTemplates.map((template) => (
+                      <option key={template.id} value={template.id}>
+                        {template.name} ({template.lines.length})
+                      </option>
+                    ))}
+                  </SelectField>
+                  {templateId && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={load.isPending}
+                      onClick={() => {
+                        const template = dmxTemplates.find((item) => item.id === templateId)
+                        if (template && confirmReplace()) load.mutate({ lines: template.lines as DmxFields[], replace: true })
+                        setTemplateId('')
+                      }}
+                    >{tx('Načítať')}</Button>
+                  )}
+                </>
+              )}
+              {lines.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={saveTemplate.isPending}
+                  onClick={() => {
+                    const name = window.prompt(tx('Názov šablóny DMX patch listu:'), event.name)
+                    if (name?.trim()) saveTemplate.mutate(name.trim())
+                  }}
+                >
+                  <BookmarkPlus className="size-4" aria-hidden />{tx('Uložiť ako šablónu')}</Button>
+              )}
+            </div>
+          )}
+        </>
       )}
       {saveTemplate.isSuccess && <p className="mt-2 text-sm text-muted-foreground">{tx('Šablóna je uložená (Patch listy).')}</p>}
       {(save.isError || remove.isError || load.isError || saveTemplate.isError) && <p className="mt-2 text-sm text-destructive">{tx('Zmena sa nepodarila.')}</p>}
