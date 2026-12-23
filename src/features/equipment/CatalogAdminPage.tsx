@@ -17,6 +17,8 @@ import {
   CAMERA_SENSOR_LABELS,
   CAMERA_SENSORS,
   describeAttributes,
+  MIC_STAND_SIZE_LABELS,
+  MIC_STAND_SIZES,
   DJ_TYPE_LABELS,
   DJ_TYPES,
   IT_TYPE_LABELS,
@@ -54,7 +56,7 @@ const KEY_LABELS: Record<string, string> = {
   biamp: 'Bi-amp', connectors: 'Konektory', poleMount: 'Hniezdo na stojan', subDesign: 'Konštrukcia subu (direct / horn)', weightKg: 'Váha (kg)',
   boxWidthCm: 'Šírka (cm)', boxDepthCm: 'Hĺbka (cm)', boxHeightCm: 'Výška (cm)', ampKind: 'Zosilňovač (analog / digital)', ampPresetSlots: 'Počet presetov',
   ampW2: 'Výkon 2 Ω (W)', ampW4: 'Výkon 4 Ω (W)', ampW8: 'Výkon 8 Ω (W)', ampBridge4: 'Bridge 4 Ω (W)', ampBridge8: 'Bridge 8 Ω (W)', mixerKind: 'Mixpult (analog / digital)',
-  mixerChannels: 'Počet kanálov', micKind: 'Mikrofón (wired / wireless)', micType: 'Typ mikrofónu (dynamic / condenser)', rfRange: 'Frekvenčné pásmo',
+  mixerChannels: 'Počet kanálov', micKind: 'Mikrofón (wired / wireless)', micType: 'Typ mikrofónu (dynamic / condenser)', standSize: 'Druh stojana', rfRange: 'Frekvenčné pásmo',
   wirelessRx: 'Prijímač', wirelessTxs: 'Vysielače (JSON)', lightType: 'Typ svetla', lightSource: 'Zdroj svetla', powerW: 'Príkon (W)', dmxModes: 'DMX módy (JSON)',
   dipSwitches: 'DIP prepínače', nodeProtocols: 'Protokoly nodu (JSON)', nodePorts: 'Porty nodu', trussType: 'Typ trussu', trussShape: 'Tvar trussu', lengthM: 'Dĺžka dielu (m)',
   stageType: 'Typ pódia (deck / accessory)', stageSize: 'Veľkosť', djType: 'Typ DJ techniky', videoType: 'Typ videa', cameraSensor: 'Snímač', hdmiOut: 'HDMI výstup',
@@ -76,6 +78,7 @@ const SELECTS: Record<string, [string, string][]> = {
   mixerKind: [['analog', 'Analógový'], ['digital', 'Digitálny']],
   micKind: [['wired', 'Káblový'], ['wireless', 'Bezdrôtový']],
   micType: [['dynamic', 'Dynamický'], ['condenser', 'Kondenzátorový']],
+  standSize: pairs(MIC_STAND_SIZES, MIC_STAND_SIZE_LABELS),
   lightType: pairs(LIGHT_TYPES as readonly LightType[], LIGHT_TYPE_LABELS),
   lightSource: pairs(LIGHT_SOURCES, LIGHT_SOURCE_LABELS),
   trussType: pairs(TRUSS_TYPES, TRUSS_TYPE_LABELS),
@@ -103,6 +106,8 @@ function fieldsFor(kind: EquipmentKind, values: Record<string, string>): string[
           ? ['micKind', 'micType', 'freqRange', 'connectors']
           : audio === 'wireless' || audio === 'iem'
             ? ['rfRange', 'wirelessRx', 'connectors', 'weightKg']
+            : audio === 'mic_stand'
+              ? ['standSize', 'weightKg']
             : SPEAKER_FIELDS)],
     light: ['lightType', 'lightSource', 'powerW', 'weightKg', 'dipSwitches'],
     truss: ['trussType', 'trussShape', 'lengthM', 'weightKg'],

@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.6-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.7-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.7** | Input list ponúkne len mikrofóny a stojany, ktoré ešte máte voľné; druhy stojanov |
 | **14.6** | Input list, výstupy a DMX patch ako tabuľka (veľká ako váš pult) s vkladaním z Excelu a Google tabuliek |
 | **14.5** | Angličtina v celej appke aj na stránkach cez odkaz a anglický README |
 | **14.4** | Vianočný pozdrav od 20. do 26. decembra, každý rok |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.0** | Export frekvencií pre Shure Wireless Workbench, váhy a dva reproboxy v databáze techniky, 14-dňové zálohy v zásadách |
 | **13.19** | Komu sa ukážu odkazy na recenzie (každému, alebo len pri 4–5★), klientské stránky aj po anglicky, meno klienta sa po 24 mesiacoch vymaže |
 | **13.18** | Hodnotenie od klienta: meno a kontakt, úprava do 30 dní, kopírovanie textu a zmazanie adminom |
-| **13.17** | Pri prideľovaní IP sa technika s DHCP vynechá alebo sa tak označí |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -119,7 +119,7 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 
 - **Input / output list** – kanály s mikrofónom, stageboxom, phantomom a farbou, výstupy s mixom; varovania,
   CSV, návrh z PDF ridera a scéna pre Behringer X32 / M32. Upravuje sa aj ako tabuľka s vkladaním z Excelu
-  a Google tabuliek (tak aj DMX patch).
+  a Google tabuliek (tak aj DMX patch). Mikrofóny a stojany len do počtu, ktorý máte.
 - **Racky 19"** – osadenie spredu aj zozadu ťahaním, váha, príkon, hĺbka, PDF a šablóny.
 - **Stage plán** – pódium v mierke s kanálmi z input listu, PDF A4 / A3.
 - **Synoptika** – blokové zapojenie so signálom, káblom a dĺžkou, súhrn káblov.

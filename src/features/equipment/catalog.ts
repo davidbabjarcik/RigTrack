@@ -20,7 +20,7 @@ export const CATALOG_KEYS = [
   'connector', 'powerW', 'rackU', 'rackWidth', 'depthMm', 'rearSupport', 'lightSource', 'lightType', 'cableVariant', 'dipSwitches', 'nodeProtocols', 'nodePorts',
   'trussType', 'trussShape', 'stageType', 'stageSize', 'audioType', 'djType', 'videoType', 'cameraSensor', 'hdmiOut',
   'itType', 'applianceType', 'ampKind', 'ampPresetSlots', 'mixerKind', 'mixerChannels', 'micKind', 'cableType',
-  'rfRange', 'micType', 'wirelessRx', 'wirelessTxs', 'powered', 'rmsW', 'peakW', 'woofer', 'maxSplDb', 'connectors',
+  'rfRange', 'micType', 'standSize', 'wirelessRx', 'wirelessTxs', 'powered', 'rmsW', 'peakW', 'woofer', 'maxSplDb', 'connectors',
   'poleMount', 'subDesign', 'programW', 'maxSplPeakDb', 'sensitivityDb', 'impedanceOhm', 'freqRange', 'freqResponse',
   'coverage', 'crossover', 'biamp', 'hfDriver', 'weightKg', 'boxWidthCm', 'boxDepthCm', 'boxHeightCm', 'dmxModes',
   'ampW2', 'ampW4', 'ampW8', 'ampBridge4', 'ampBridge8', 'lengthM', 'thomannCode', 'compatibleAmps',

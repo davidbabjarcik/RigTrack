@@ -1,6 +1,7 @@
 import type { Equipment } from '@/features/equipment/model'
 import { CHANNEL_COLOR_LABELS, CHANNEL_COLORS, EMPTY_LINE, PATCH_SOURCE_LABELS, STAND_LABELS, type ChannelColor, type PatchFields, type PatchLine, type Stand } from './model'
 import type { OutputLine } from './outputs'
+import { missingStands, quantityOf, standText, stockOf } from './stock'
 import { tf } from '@/lib/i18n'
 
 // Input / output list: varovania pred odoslaním, technika do pack listu, CSV a návrh z PDF ridera.
@@ -29,10 +30,13 @@ export function ioWarnings(lines: PatchLine[], outputs: OutputLine[], equipment:
     const over = lines.filter((line) => line.channel > mixerChannels)
     warnings.push({ text: tf('Pult na akcii má {0} vstupných kanálov, input list ide po kanál {1}', mixerChannels, highest), channels: over.map((line) => line.channel) })
   }
+  const stock = stockOf(equipment)
+  for (const item of missingStands(lines, stock).sizes) warnings.push({ text: standText(item), channels: lines.filter((line) => line.stand === item.size).map((line) => line.channel) })
   for (const [id, count] of usedEquipment(lines, outputs)) {
     const item = itemOf(id)
     if (!item) continue
-    const have = item.trackUnits && item.unitIds.length > 0 ? item.unitIds.length : item.quantity
+    // Pri mikrofónoch a bezdrôtových systémoch platí to isté počítanie ako pri zákaze v liste.
+    const have = stock.pieces.get(id) ?? quantityOf(item)
     if (count > have) warnings.push({ text: tf('{0}: v liste {1}×, vo firme len {2} ks', item.name, count, have), channels: lines.filter((line) => line.equipmentId === id).map((line) => line.channel) })
   }
   return warnings

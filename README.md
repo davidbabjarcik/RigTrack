@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.6-f59e0b)
+![version](https://img.shields.io/badge/version-14.7-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ browser's language and can be switched), while printed documents are in Slovak f
 
 | Version | What's new |
 |---|---|
+| **14.7** | The input list only offers microphones and stands you still have free; stand types |
 | **14.6** | Input list, outputs and DMX patch editable as a table sized like your desk, paste from Excel and Google Sheets |
 | **14.5** | English throughout the app and on link pages; English README |
 | **14.4** | Christmas greeting from 20 to 26 December, every year |
@@ -78,7 +79,6 @@ browser's language and can be switched), while printed documents are in Slovak f
 | **14.0** | Frequency export for Shure Wireless Workbench, more weights and speakers in the equipment database, 14-day backups in the privacy policy |
 | **13.19** | Choose who sees the review links (everyone, or only 4–5★), client pages in English, client names erased after 24 months |
 | **13.18** | Client rating: name and contact, editing for 30 days, copying the text, deletion by an admin |
-| **13.17** | Devices on DHCP are skipped or marked when IP addresses are assigned |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -121,7 +121,7 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 
 - **Input / output list** – channels with microphone, stagebox, phantom and colour, outputs with mixes; warnings,
   CSV, draft from a PDF rider and a scene file for Behringer X32 / M32. Editable as a table with paste from Excel or
-  Google Sheets (also the DMX patch).
+  Google Sheets (also the DMX patch). Microphones and stands only within what you own.
 - **19" racks** – front and rear layout by drag and drop, weight, power draw, depth, PDF and templates.
 - **Stage plot** – stage to scale with channels from the input list, PDF A4 / A3.
 - **Signal flow** – block diagram with signal, cable and length, cable summary.

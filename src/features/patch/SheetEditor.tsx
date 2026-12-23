@@ -231,12 +231,15 @@ export function SheetEditor<T>({ label, columns, initial, next, pasted, isBlank,
                           <input type="checkbox" className="size-4" data-cell={cell} aria-label={name} checked={value === '1'} onChange={(event) => update(row.key, column, event.target.checked ? '1' : '')} onKeyDown={onKeys} />
                         </span>
                       ) : column.kind === 'select' ? (
-                        <select data-cell={cell} aria-label={name} className={cn(control, column.className)} value={value} onChange={(event) => update(row.key, column, event.target.value)} onKeyDown={onKeys}>
-                          {column.options?.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
+                        <select data-cell={cell} aria-label={name} aria-invalid={bad || undefined} className={cn(control, column.className)} value={value} onChange={(event) => update(row.key, column, event.target.value)} onKeyDown={onKeys}>
+                          {column.options?.map((option) => {
+                            const blocked = option.value !== value && (column.blocked?.test(option.value, rows.filter((other) => other.key !== row.key).map((other) => other.data)) ?? false)
+                            return (
+                              <option key={option.value} value={option.value} disabled={blocked}>
+                                {blocked ? `${option.label} – ${column.blocked?.suffix}` : option.label}
+                              </option>
+                            )
+                          })}
                         </select>
                       ) : (
                         <TextCell

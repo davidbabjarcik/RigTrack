@@ -6,6 +6,7 @@ import { colorFrom, looksCondenser, matchEquipment, standFrom } from './ioTools'
 import { CHANNEL_COLOR_LABELS, CHANNEL_COLORS, EMPTY_LINE, STAND_LABELS, STANDS, type PatchFields } from './model'
 import { OUTPUT_KIND_LABELS, OUTPUT_KINDS, type OutputFields, type OutputKind } from './outputs'
 import { checkFrom, intFrom, plain, type SheetColumn } from './sheet'
+import { standFree, stockOf, type Stock } from './stock'
 
 const names = (items: Equipment[]) => [...new Set(items.map((item) => item.name))].sort((a, b) => a.localeCompare(b, 'sk'))
 const nameOf = (items: Equipment[], id: string | null) => (id ? (items.find((item) => item.id === id)?.name ?? '') : '')
@@ -44,7 +45,7 @@ export function setMic(line: PatchFields, text: string, equipment: Equipment[]):
   return { ...empty, source: /\bdi\b/i.test(value) ? 'di' : 'mic', micText: value.slice(0, 80), phantom: line.phantom || looksCondenser(value) }
 }
 
-export function patchColumns(equipment: Equipment[]): SheetColumn<PatchFields>[] {
+export function patchColumns(equipment: Equipment[], stock: Stock = stockOf(equipment)): SheetColumn<PatchFields>[] {
   return [
     {
       key: 'channel',
@@ -84,6 +85,7 @@ export function patchColumns(equipment: Equipment[]): SheetColumn<PatchFields>[]
       className: 'min-w-36',
       aliases: ['stojan', 'stand'],
       options: [{ value: '', label: '—' }, ...STANDS.map((stand) => ({ value: stand, label: tx(STAND_LABELS[stand]) }))],
+      blocked: { suffix: tx('žiadny voľný'), test: (value, others) => !standFree(value, others, stock) },
       value: (row) => row.stand,
       update: (row, text) => ({ ...row, stand: standFrom(text) }),
     },

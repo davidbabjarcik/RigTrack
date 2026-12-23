@@ -19,6 +19,7 @@ import { useOutputs } from './outputs'
 import type { SheetChanges, SheetRow } from './sheet'
 import { emptyPatchRow, nextPatchRow, pastedPatchRow, patchColumns } from './sheetColumns'
 import { SheetEditor } from './SheetEditor'
+import { missingStands, overusedPieces, pieceFree, standFree, stockOf, stockProblem, type Stock } from './stock'
 import {
   CHANNEL_COLOR_CSS,
   CHANNEL_COLOR_LABELS,
@@ -39,10 +40,18 @@ import {
 } from './model'
 import { tf, tx } from '@/lib/i18n'
 
-/** Kanály zadané dvakrát – v tabuľke sa zvýraznia hneď pri písaní. */
-function duplicateRows(rows: SheetRow<PatchFields>[]) {
+/** Kanály zadané dvakrát a mikrofóny či stojany, ktorých nie je dosť – v tabuľke sa zvýraznia hneď pri písaní. */
+function markRows(rows: SheetRow<PatchFields>[], stock: Stock, elsewhere: (string | null)[]) {
+  const data = rows.map((row) => row.data)
   const channels = duplicateChannels(rows.filter((row) => !emptyPatchRow(row.data)).map((row) => ({ ...row.data, id: row.key })))
-  return { channel: new Set(rows.filter((row) => channels.has(row.data.channel)).map((row) => row.key)) }
+  const mics = overusedPieces([...data.map((line) => line.equipmentId), ...elsewhere], stock)
+  const stands = new Set<string>(missingStands(data, stock).sizes.map((item) => item.size))
+  const keys = (test: (line: PatchFields) => boolean) => new Set(rows.filter((row) => test(row.data)).map((row) => row.key))
+  return {
+    channel: keys((line) => channels.has(line.channel)),
+    mic: keys((line) => mics.has(line.equipmentId ?? '')),
+    stand: keys((line) => stands.has(line.stand)),
+  }
 }
 
 const DESK_SIZES = [16, 24, 32, 48, 64]
@@ -73,9 +82,13 @@ function equipmentFor(source: PatchSource, items: Equipment[]) {
   return typed.length > 0 ? typed : audio
 }
 
-function LineForm({ initial, equipment, capsules, onSave, onCancel, onDelete, saving }: {
+function LineForm({ initial, equipment, capsules, stock, others, elsewhere, onSave, onCancel, onDelete, saving }: {
   initial: PatchFields
   equipment: Equipment[]
+  /** Zásoby firmy a to, čo už berú ostatné riadky (mikrofóny aj vo výstupoch). */
+  stock: Stock
+  others: PatchFields[]
+  elsewhere: (string | null)[]
   capsules: { id: string; name: string; manufacturer: string }[]
   onSave: (fields: PatchFields) => void
   onCancel: () => void
@@ -85,6 +98,7 @@ function LineForm({ initial, equipment, capsules, onSave, onCancel, onDelete, sa
   const [fields, setFields] = useState<PatchFields>(initial)
   const set = (patch: Partial<PatchFields>) => setFields((value) => ({ ...value, ...patch }))
   const options = equipmentFor(fields.source, equipment)
+  const taken = [...others.map((line) => line.equipmentId), ...elsewhere]
   // Kapsule, ktoré pasujú na vybraný bezdrôtový mikrofón, sú v zozname prvé.
   const fitting = equipment.find((item) => item.id === fields.equipmentId)?.attributes.capsuleIds ?? []
   function submit(event: FormEvent) {
@@ -127,11 +141,14 @@ function LineForm({ initial, equipment, capsules, onSave, onCancel, onDelete, sa
             }}
           >
             <option value="">{tx('— z techniky (nepovinné) —')}</option>
-            {options.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
+            {options.map((item) => {
+              const used = item.id !== fields.equipmentId && !pieceFree(item.id, taken, stock)
+              return (
+                <option key={item.id} value={item.id} disabled={used}>
+                  {used ? `${item.name} – ${tx('všetky použité')}` : item.name}
+                </option>
+              )
+            })}
           </SelectField>
         )
       )}
@@ -154,11 +171,14 @@ function LineForm({ initial, equipment, capsules, onSave, onCancel, onDelete, sa
       )}
       <SelectField label={tx('Stojan')} value={fields.stand} onChange={(e) => set({ stand: e.target.value as PatchFields['stand'] })}>
         <option value="">—</option>
-        {STANDS.map((stand) => (
-          <option key={stand} value={stand}>
-            {tx(STAND_LABELS[stand])}
-          </option>
-        ))}
+        {STANDS.map((stand) => {
+          const used = stand !== fields.stand && !standFree(stand, others, stock)
+          return (
+            <option key={stand} value={stand} disabled={used}>
+              {used ? `${tx(STAND_LABELS[stand])} – ${tx('žiadny voľný')}` : tx(STAND_LABELS[stand])}
+            </option>
+          )
+        })}
       </SelectField>
       <label className="flex items-end gap-2 pb-3 text-sm">
         <input type="checkbox" className="size-4" checked={fields.phantom} onChange={(e) => set({ phantom: e.target.checked })} />{tx('Phantom 48 V')}</label>
@@ -239,11 +259,21 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
     .flatMap((line) => items.filter((item) => item.id === line.equipmentId && (item.attributes.mixerChannels ?? 0) > 0))
     .sort((a, b) => (b.attributes.mixerChannels ?? 0) - (a.attributes.mixerChannels ?? 0))[0]
   const otherEvents = events.filter((item) => item.id !== event.id).sort((a, b) => b.startsOn.localeCompare(a.startsOn)).slice(0, 50)
+  const stock = stockOf(items)
+  const outputGear = (outputs.data ?? []).map((output) => output.equipmentId)
+  // Nový kanál preberie stojan z predošlého, len ak je ešte voľný.
+  const fresh = () => {
+    const next = nextLine(lines)
+    return standFree(next.stand, lines, stock) ? next : { ...next, stand: '' as const }
+  }
   const form = (line: PatchLine | null) => (
     <LineForm
-      initial={line ?? nextLine(lines)}
+      initial={line ?? fresh()}
       equipment={items}
       capsules={capsules.data ?? []}
+      stock={stock}
+      others={lines.filter((other) => other.id !== line?.id)}
+      elsewhere={outputGear}
       saving={save.isPending}
       onSave={(fields) => save.mutate({ id: line?.id ?? null, fields })}
       onCancel={() => setEditing(null)}
@@ -265,13 +295,17 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
       {sheet ? (
         <SheetEditor
           label={tx('Input list – patch zvuku')}
-          columns={patchColumns(items)}
+          columns={patchColumns(items, stock)}
           initial={[...lines].sort((a, b) => a.channel - b.channel).map(({ id, ...data }) => ({ key: id, id, data }))}
           next={nextPatchRow}
           pasted={pastedPatchRow}
           isBlank={emptyPatchRow}
-          invalid={duplicateRows}
-          check={(rows) => (rows.some((row) => !row.data.channel && (row.id !== null || !emptyPatchRow(row.data))) ? tx('Niektorému riadku chýba číslo kanála.') : null)}
+          invalid={(rows) => markRows(rows, stock, outputGear)}
+          check={(rows) =>
+            rows.some((row) => !row.data.channel && (row.id !== null || !emptyPatchRow(row.data)))
+              ? tx('Niektorému riadku chýba číslo kanála.')
+              : stockProblem(lines, rows.map((row) => row.data), outputGear, stock, (id) => equipmentName(id) ?? '')
+          }
           sizes={{ label: tx('Pult'), options: deskSizes(items), initial: eventDesk?.id ?? '', numberOf: (row) => row.channel, create: (channel) => ({ ...EMPTY_LINE, channel }) }}
           saving={saveSheet.isPending}
           failed={saveSheet.isError}

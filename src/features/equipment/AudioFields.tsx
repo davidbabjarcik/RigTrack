@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { Field, SelectField } from '@/components/ui/field'
 import { useCapsules } from '@/features/capsules/api'
 import { cn } from '@/lib/utils'
-import { asOptionalNumber, AUDIO_TYPE_LABELS, AUDIO_TYPES, PA_TYPES, STAND_TYPES, SUB_DESIGN_LABELS, hasBox, isAudio, type EquipmentFormValues } from './model'
+import { asOptionalNumber, AUDIO_TYPE_LABELS, AUDIO_TYPES, MIC_STAND_SIZE_LABELS, MIC_STAND_SIZES, PA_TYPES, STAND_TYPES, SUB_DESIGN_LABELS, hasBox, isAudio, type EquipmentFormValues } from './model'
 import { AmpPresetsFields } from './AmpPresetsFields'
 import { Group } from './FormGroup'
 import { TransmittersFields, WirelessSuggestion } from './TransmittersFields'
@@ -101,6 +101,16 @@ export function AudioFields({ companyId }: { companyId: string }) {
           </>
         )}
         {audioType === 'stagebox' && <Field label={tx('Karta / protokol')} placeholder={tx('napr. Dante, AES50, MADI')} maxLength={80} {...register('mixerCard')} />}
+        {audioType === 'mic_stand' && (
+          <SelectField label={tx('Druh stojana')} error={errors.standSize?.message} {...register('standSize')}>
+            <option value="">{tx('— nezadané —')}</option>
+            {MIC_STAND_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {tx(MIC_STAND_SIZE_LABELS[size])}
+              </option>
+            ))}
+          </SelectField>
+        )}
         {audioType === 'microphone' && (
           <>
             <SelectField label={tx('Mikrofón')} error={errors.micKind?.message} {...register('micKind')}>

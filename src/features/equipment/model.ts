@@ -214,6 +214,9 @@ export const AUDIO_TYPES = ['line_array', 'speaker', 'monitor', 'subwoofer', 'mi
 export const STAND_TYPES = ['speaker_stand', 'mic_stand'] as const
 /** Typy zvuku v skupine PA (ozvučenie); ostatné sú mikrofóny, stageboxy a pod. */
 export const PA_TYPES = ['line_array', 'speaker', 'monitor', 'subwoofer', 'mixer', 'amplifier', 'processor', 'stagebox'] as const
+export const MIC_STAND_SIZES = ['tall', 'short', 'clamp'] as const
+export type MicStandSize = (typeof MIC_STAND_SIZES)[number]
+export const MIC_STAND_SIZE_LABELS: Record<MicStandSize, string> = { tall: 'Vysoký', short: 'Nízky', clamp: 'Klipsa / objímka' }
 /** DI box sa zadáva pri kábloch (Kábel → typ DI box); starší zvuk s typom DI ostáva platný. */
 export const HIDDEN_AUDIO_TYPES = ['di'] as const
 export type AudioType = (typeof AUDIO_TYPES)[number]
@@ -343,6 +346,8 @@ export type EquipmentAttributes = {
   /** Mikrofón: káblový alebo bezdrôtový, dynamický alebo kondenzátorový (ten potrebuje phantom 48 V). */
   micKind?: 'wired' | 'wireless'
   micType?: 'dynamic' | 'condenser'
+  /** Stojan na mikrofón: vysoký, nízky alebo klipsa – podľa toho ho input list ponúka. */
+  standSize?: MicStandSize
   /** Bezdrôtový mikrofón: kapsule, ktoré k nemu pasujú (id zo zoznamu kapsúl). */
   capsuleIds?: string[]
   /** Bezdrôtový systém: model prijímača (napr. MRK960) a vysielače – ručné (handka) aj bodypacky, každý s modelom a počtom. */
@@ -658,6 +663,7 @@ export const equipmentSchema = z.object({
   cableType: z.enum(['cable', 'adapter', 'di', '']).optional(),
   rfRange: text(60).optional(),
   micType: z.enum(['dynamic', 'condenser', '']).optional(),
+  standSize: z.enum(['tall', 'short', 'clamp', '']).optional(),
   capsuleIds: z.array(z.string()).max(30).optional(),
   wirelessRx: text(60).optional(),
   wirelessTxs: z
@@ -893,6 +899,7 @@ export function attributesFor(
         | 'cableType'
         | 'rfRange'
         | 'micType'
+        | 'standSize'
         | 'capsuleIds'
         | 'wirelessRx'
         | 'wirelessTxs'
@@ -1025,6 +1032,7 @@ export function attributesFor(
     if (values.micKind) attributes.micKind = values.micKind
     if (values.micType) attributes.micType = values.micType
   }
+  if (audio && values.audioType === 'mic_stand' && values.standSize) attributes.standSize = values.standSize
   const wireless = audio && (values.audioType === 'wireless' || (values.audioType === 'microphone' && values.micKind === 'wireless'))
   if (wireless && values.capsuleIds?.length) attributes.capsuleIds = values.capsuleIds
   if (audio && values.audioType === 'wireless') {
@@ -1234,6 +1242,7 @@ export function describeAttributes(item: Pick<Equipment, 'attributes'>, options:
     a.mixerCard && tf('karta {0}', a.mixerCard),
     a.micKind && (a.micKind === 'wireless' ? tx('bezdrôtový') : tx('káblový')),
     a.micType && (a.micType === 'condenser' ? tx('kondenzátorový') : tx('dynamický')),
+    a.standSize && tx(MIC_STAND_SIZE_LABELS[a.standSize]).toLowerCase(),
     a.powered && (a.powered === 'active' ? tx('aktívny') : tx('pasívny')),
     a.subDesign && tx(SUB_DESIGN_LABELS[a.subDesign === 'snail' ? 'horn' : a.subDesign]).toLowerCase(),
     a.woofer,

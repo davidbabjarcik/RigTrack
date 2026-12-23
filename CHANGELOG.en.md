@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.7
+
+- **Only what you have free**: the input list does not let you choose a microphone or stand once all its pieces are
+  used. In the table the extra fields are marked red and the list is not saved with them; a borrowed microphone can be
+  typed as text.
+- **Stand type**: for equipment of the type “Microphone stand” you choose tall, short or clip. If you have no short
+  stand, it cannot be chosen in the input list. A company with no stands recorded is not limited.
+
 ### 14.6
 
 - **Input list as a table**: the **Edit as a table** button opens all channels at once – you type straight into the

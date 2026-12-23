@@ -10,6 +10,8 @@ export type SheetColumn<T> = {
   /** Prečíta napísaný alebo vložený text a vráti upravený riadok. */
   update: (row: T, text: string) => T
   options?: { value: string; label: string }[]
+  /** Možnosti, ktoré sa v riadku nedajú vybrať (napr. už nie je voľný stojan); `suffix` sa dopíše k názvu. */
+  blocked?: { suffix: string; test: (value: string, others: T[]) => boolean }
   suggestions?: string[]
   maxLength?: number
   numeric?: boolean

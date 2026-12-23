@@ -205,3 +205,38 @@ test('tabuľka: odchod s neuloženými zmenami sa opýta', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Input list – patch zvuku' })).toHaveCount(0)
 })
 
+test('input list: mikrofón ani stojan, ktorý firma nemá voľný, sa pridať nedá', async ({ page }, info) => {
+  await signIn(page)
+  const item = (id: string, name: string, attributes: object) => ({ ...mic, id, name, quantity: 1, attributes })
+  const sm = '00000000-0000-4000-8000-0000000000a2'
+  await fakeBackend(page, {
+    events: [event],
+    equipment: [item(sm, 'Ukážkový dynamický', { audioType: 'microphone' }), item('00000000-0000-4000-8000-0000000000a3', 'Ukážkový stojan', { audioType: 'mic_stand', standSize: 'tall' })],
+    event_patch: [{ ...patch('p1', 1, 'Spev'), equipment_id: sm }, { ...patch('p2', 2, 'Gitara'), equipment_id: null, stand: '' }],
+    event_outputs: [],
+  })
+  await page.goto(`/events/${EVENT_ID}?tab=gear`)
+
+  // Jeden kanál: jediný kus mikrofónu aj vysokého stojana je obsadený, nízky firma nemá.
+  await page.getByRole('button', { name: 'Pridať kanál' }).click()
+  const stand = page.getByLabel('Stojan', { exact: true })
+  await expect(stand).toHaveValue('')
+  await expect(stand.locator('option[value=tall]')).toBeDisabled()
+  await expect(stand.locator('option[value=short]')).toBeDisabled()
+  await expect(stand.locator('option[value=short]')).toHaveText('Nízky stojan – žiadny voľný')
+  await expect(page.getByLabel('Mikrofón', { exact: true }).locator(`option[value="${sm}"]`)).toBeDisabled()
+  await page.getByRole('button', { name: 'Zrušiť', exact: true }).click()
+
+  // Tabuľka: to isté, a napísaný obsadený mikrofón sa neuloží.
+  await page.getByRole('button', { name: 'Upraviť ako tabuľku' }).first().click()
+  const table = page.getByRole('table', { name: 'Input list – patch zvuku' })
+  await expect(table.getByLabel('Stojan, riadok 2', { exact: true }).locator('option[value=short]')).toBeDisabled()
+  const second = table.getByLabel('Mikrofón / DI, riadok 2', { exact: true })
+  await second.fill('Ukážkový dynamický')
+  await second.press('Tab')
+  await expect(second).toHaveAttribute('aria-invalid', 'true')
+  await page.getByRole('button', { name: 'Uložiť', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Požičaný kus' })).toContainText('Ukážkový dynamický: v liste 2×, vo firme len 1 ks')
+  await page.screenshot({ path: info.outputPath(`zasoby-${info.project.name}.png`), fullPage: true })
+})
+

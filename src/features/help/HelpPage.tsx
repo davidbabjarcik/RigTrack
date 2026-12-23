@@ -110,6 +110,7 @@ const TOPICS: Topic[] = [
           'V detaile eventu pri input liste „Upraviť ako tabuľku“ – píše sa priamo do políčok, Enter a šípky skáču ako v Exceli.',
           'Z Excelu alebo Google tabuliek skopírujte bunky aj s nadpismi stĺpcov a vložte ich (Ctrl+V) do prvého políčka.',
           'Rovnako sa dajú upraviť výstupy a DMX patch.',
+          'Mikrofón či stojan, ktorý už nie je voľný, sa vybrať nedá – druh stojana (vysoký, nízky, klipsa) nastavíte pri technike.',
         ],
       },
     ],

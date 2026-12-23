@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.7 – 23. 12. 2026
+
+- **Len to, čo máte voľné**: v input liste sa nedá vybrať mikrofón ani stojan, ktorého všetky kusy sú už použité.
+  V tabuľke sa nadpočetné políčka zvýraznia červenou a list sa s nimi neuloží; požičaný mikrofón sa dá dopísať textom.
+- **Druh stojana**: pri technike typu „Stojan na mikrofón“ vyberiete vysoký, nízky alebo klipsu. Keď nízky stojan
+  nemáte, v input liste ho nepôjde vybrať. Firma bez zapísaných stojanov obmedzená nie je.
+
 ### 14.6 – 23. 12. 2026
 
 - **Input list ako tabuľka**: tlačidlo **Upraviť ako tabuľku** otvorí všetky kanály naraz – píše sa priamo do políčok,
