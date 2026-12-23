@@ -281,6 +281,7 @@ export function PrivacyPage() {
 const STORAGE_ROWS: [string, string, string, string][] = [
   ['sb-…-auth-token', 'Nevyhnutné', 'Prihlásenie (Supabase) – kým sa neodhlásite', 'localStorage'],
   ['rigtrack:active-company', 'Nevyhnutné', 'Vybraná firma', 'localStorage, do zmeny'],
+  ['rigtrack:lang', 'Nevyhnutné', 'Jazyk appky, ktorý ste si vybrali (slovenčina / angličtina)', 'localStorage, do zmeny'],
   ['rigtrack:login-lock', 'Nevyhnutné', 'Odpočet pri zablokovanom prihlásení', 'localStorage, kým blok trvá'],
   ['rigtrack.pack.*', 'Nevyhnutné', 'Pack list rozpracovaný bez signálu (aby sa nestratil)', 'localStorage, kým sa neodošle'],
   ['rigtrack.attendance.enabled', 'Nevyhnutné', 'Dochádzka polohou zapnutá na tomto zariadení (zapínate ju vy)', 'localStorage, do vypnutia'],
@@ -288,7 +289,6 @@ const STORAGE_ROWS: [string, string, string, string][] = [
   ['rigtrack:consent', 'Nevyhnutné', 'Vaša voľba v tejto lište', 'localStorage, do zmeny pravidiel'],
   ['Cache Storage (service worker)', 'Nevyhnutné', 'Súbory appky na rýchle a offline spustenie (bez vašich údajov)', 'do novej verzie'],
   ['rigtrack:theme', 'Funkčné', 'Svetlý / tmavý režim', 'localStorage, do zmeny'],
-  ['rigtrack:lang', 'Funkčné', 'Jazyk appky (slovenčina / angličtina)', 'localStorage, do zmeny'],
   ['rigtrack.*.filter, rigtrack.calendar.view', 'Funkčné', 'Filtre a zobrazenie zoznamov', 'localStorage, do zmeny'],
   ['rigtrack:collapsed, rigtrack:pinned-nav, rigtrack:pinned-companies:*', 'Funkčné', 'Zbalené časti, pripnuté položky a firmy', 'localStorage, do zmeny'],
   ['rigtrack:stats-*, rigtrack:poster:*, rigtrack.quote.*, rigtrack.label.*, rigtrack.tape, rigtrack.led*', 'Funkčné', 'Rozloženie štatistík a nastavenia tlače, štítkov a kalkulačiek', 'localStorage, do zmeny'],
@@ -624,6 +624,7 @@ function PrivacyEn() {
 const STORAGE_ROWS_EN: [string, string, string, string][] = [
   ['sb-…-auth-token', 'Necessary', 'Sign-in (Supabase) – until you sign out', 'localStorage'],
   ['rigtrack:active-company', 'Necessary', 'Selected company', 'localStorage, until changed'],
+  ['rigtrack:lang', 'Necessary', 'The app language you chose (Slovak / English)', 'localStorage, until changed'],
   ['rigtrack:login-lock', 'Necessary', 'Countdown while sign-in is locked', 'localStorage, while the lock lasts'],
   ['rigtrack.pack.*', 'Necessary', 'Pack list in progress without signal (so it is not lost)', 'localStorage, until sent'],
   ['rigtrack.attendance.enabled', 'Necessary', 'Attendance by location switched on on this device (you switch it on)', 'localStorage, until switched off'],
@@ -631,7 +632,6 @@ const STORAGE_ROWS_EN: [string, string, string, string][] = [
   ['rigtrack:consent', 'Necessary', 'Your choice in this banner', 'localStorage, until the rules change'],
   ['Cache Storage (service worker)', 'Necessary', 'App files for fast and offline start (without your data)', 'until a new version'],
   ['rigtrack:theme', 'Functional', 'Light / dark mode', 'localStorage, until changed'],
-  ['rigtrack:lang', 'Functional', 'App language (Slovak / English)', 'localStorage, until changed'],
   ['rigtrack.*.filter, rigtrack.calendar.view', 'Functional', 'List filters and views', 'localStorage, until changed'],
   ['rigtrack:collapsed, rigtrack:pinned-nav, rigtrack:pinned-companies:*', 'Functional', 'Collapsed sections, pinned items and companies', 'localStorage, until changed'],
   ['rigtrack:stats-*, rigtrack:poster:*, rigtrack.quote.*, rigtrack.label.*, rigtrack.tape, rigtrack.led*', 'Functional', 'Statistics layout and settings of printing, labels and calculators', 'localStorage, until changed'],

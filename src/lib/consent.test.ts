@@ -7,6 +7,7 @@ describe('consent', () => {
   it('sorts keys into necessary and functional', () => {
     expect(isNecessaryKey('sb-abc-auth-token')).toBe(true)
     expect(isNecessaryKey('rigtrack:active-company')).toBe(true)
+    expect(isNecessaryKey('rigtrack:lang')).toBe(true)
     expect(isNecessaryKey('rigtrack.pack.queue.1')).toBe(true)
     expect(isFunctionalKey('rigtrack:theme')).toBe(true)
     expect(isFunctionalKey('rigtrack.equipment.filter')).toBe(true)

@@ -12,7 +12,7 @@ export const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
 ]
 
-/** Zvolený jazyk v prehliadači (funkčné úložisko – bez súhlasu sa nezapíše; v účte je uložený zvlášť). */
+/** Zvolený jazyk v prehliadači (nevyhnutná položka – voľba používateľa, nepotrebuje súhlas; v účte je uložený zvlášť). */
 export const LANG_STORAGE_KEY = 'rigtrack:lang'
 
 const isLang = (value: unknown): value is Lang => value === 'sk' || value === 'en'
@@ -61,18 +61,47 @@ export function getLang() {
   return current
 }
 
-/** Prepne jazyk (a zapamätá ho v prehliadači, ak to súhlas dovolí). */
-export function setLang(lang: Lang) {
-  if (!isLang(lang) || lang === current) return
-  current = lang
-  apply(lang)
+function store(lang: Lang) {
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang)
   } catch {
     // platí do zatvorenia
   }
+}
+
+/** Prepne jazyk a zapamätá ho v prehliadači. */
+export function setLang(lang: Lang) {
+  if (!isLang(lang) || lang === current) return
+  current = lang
+  apply(lang)
+  store(lang)
   if (lang === 'en') void loadDict()
   notify()
+}
+
+/** Má tento prehliadač uložený jazyk? (Bez úložiska sa nepýtame – voľba by sa aj tak nezapamätala.) */
+export function hasStoredLang() {
+  try {
+    return isLang(localStorage.getItem(LANG_STORAGE_KEY))
+  } catch {
+    return true
+  }
+}
+
+let justChosen = false
+
+/** Jazyk, ktorý si človek sám vybral: zapamätá sa aj bez zmeny a po prihlásení má prednosť pred jazykom z účtu. */
+export function chooseLang(lang: Lang) {
+  justChosen = true
+  store(lang)
+  setLang(lang)
+}
+
+/** Vybral si človek od poslednej kontroly jazyk sám? Odpovie raz a zabudne. */
+export function takeChosenLang() {
+  const chosen = justChosen
+  justChosen = false
+  return chosen
 }
 
 function subscribe(listener: () => void) {

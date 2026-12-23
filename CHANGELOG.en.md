@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.11
+
+- **Choose the language on first open.** Visitors who are not signed in and have not chosen a language yet are asked
+  whether they want Slovak or English. The choice is remembered in the browser (even if optional storage is rejected)
+  and saved to the account after signing in. Link pages for clients don't ask.
+
 ### 14.10
 
 - **English screenshots.** The English home page and README now show the app in English, with sample data.

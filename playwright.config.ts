@@ -18,6 +18,8 @@ export default defineConfig({
     // Service worker by obišiel náhradný server; v teste netreba offline režim.
     serviceWorkers: 'block',
     locale: 'sk-SK',
+    // Jazyk už zvolený, aby otázka pri prvom otvorení neprekryla testy (overuje ju language.e2e.ts).
+    storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'rigtrack:lang', value: 'sk' }] }] },
     trace: 'retain-on-failure',
   },
   projects: [

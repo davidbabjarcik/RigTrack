@@ -21,7 +21,7 @@ const CATEGORIES = [
     id: 'necessary',
     title: 'Nevyhnutné',
     always: true,
-    text: 'Prihlásenie (Supabase), vybraná firma, ochrana prihlásenia, rozpracovaný pack list bez signálu a táto voľba. Bez nich appka nefunguje, preto nepotrebujú súhlas.',
+    text: 'Prihlásenie (Supabase), vybraná firma, zvolený jazyk, ochrana prihlásenia, rozpracovaný pack list bez signálu a táto voľba. Bez nich appka nefunguje, preto nepotrebujú súhlas.',
   },
   {
     id: 'functional',

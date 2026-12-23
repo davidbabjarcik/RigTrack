@@ -9,6 +9,7 @@ import { installErrorReporting } from './lib/errorReporting'
 import { installStaleChunkReload } from './lib/staleChunks'
 import { installStorageGuard } from './lib/consent'
 import { ConsentBanner } from './components/consent/ConsentBanner'
+import { LanguagePrompt } from './components/layout/LanguagePrompt'
 import { i18nReady, useLangKey } from './lib/i18n'
 import { PUBLIC_PATH, startDomTranslation } from './lib/domTranslate'
 import { UpdatePrompt } from './components/feedback/UpdatePrompt'
@@ -38,6 +39,7 @@ function Screens() {
       <div key={key} className="contents">
       <RouterProvider router={router} />
       <ConsentBanner />
+      <LanguagePrompt />
       </div>
     </>
   )

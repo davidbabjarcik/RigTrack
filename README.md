@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.10-f59e0b)
+![version](https://img.shields.io/badge/version-14.11-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -23,8 +23,8 @@ send to sound engineers and venues: input list, stage plot, signal flow, RF plan
 the browser on desktop and mobile, can be added to the home screen, and one account works with several companies –
 each of them sees only its own data.
 
-I'm Slovak, so RigTrack is developed in Slovak too: the app is available in English and Slovak (it follows your
-browser's language and can be switched), while printed documents are in Slovak for now.
+I'm Slovak, so RigTrack is developed in Slovak too: the app is available in English and Slovak (it asks on first
+open and can be switched any time), while printed documents are in Slovak for now.
 
 ## Screenshots
 
@@ -69,6 +69,7 @@ browser's language and can be switched), while printed documents are in Slovak f
 
 | Version | What's new |
 |---|---|
+| **14.11** | Asks on first open whether you want Slovak or English |
 | **14.10** | English screenshots; DJ gigs no longer doubled in the month calendar; more of the app translated |
 | **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
@@ -78,7 +79,6 @@ browser's language and can be switched), while printed documents are in Slovak f
 | **14.4** | Christmas greeting from 20 to 26 December, every year |
 | **14.3** | Edit several equipment items at once; add gear and crew from last year's event with one tick |
 | **14.2** | One-line notices at the top on mobile; pages open from the top after following a link |
-| **14.1** | Clicking a number in the statistics opens exactly that; active equipment filters as chips, filters for no cables and by connector |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 

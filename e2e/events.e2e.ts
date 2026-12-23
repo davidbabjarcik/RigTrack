@@ -331,7 +331,8 @@ test('pri nastavení len 4–5 hviezdičiek databáza odkazy nepošle a stránka
 })
 
 test.describe('klient s anglickým prehliadačom', () => {
-  test.use({ locale: 'en-US' })
+  // Bez uloženého jazyka: rozhoduje prehliadač klienta.
+  test.use({ locale: 'en-US', storageState: { cookies: [], origins: [] } })
 
   // Prihlásený prehliadač: prvá udalosť prihlásenia nesmie vymazať dotaz verejnej stránky, ktorá sa práve načítava
   // (inak ostane navždy na „Načítavam…“). Pozri AuthProvider.

@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.11 – 23. 12. 2026
+
+- **Výber jazyka pri prvom otvorení.** Kto ešte nie je prihlásený a jazyk si nevybral, toho sa appka najprv opýta,
+  či ju chce po slovensky alebo po anglicky. Voľba sa pamätá v prehliadači (aj keď niekto odmietne nepovinné
+  ukladanie) a po prihlásení sa zapíše do účtu. Na stránkach na odkaz pre klientov sa nepýta.
+
 ### 14.10 – 23. 12. 2026
 
 - **Anglické ukážky.** Anglická úvodná stránka a anglický README ukazujú snímky appky po anglicky, s ukážkovými

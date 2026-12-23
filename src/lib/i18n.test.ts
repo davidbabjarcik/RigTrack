@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getLang, i18nReady, LANG_STORAGE_KEY, setLang, tf, tr, tx } from './i18n'
+import { chooseLang, getLang, hasStoredLang, i18nReady, LANG_STORAGE_KEY, setLang, takeChosenLang, tf, tr, tx } from './i18n'
 import en from './i18n-en.json'
 import { localizeNav, NAV_ITEMS } from './navigation'
 
@@ -13,6 +13,15 @@ describe('i18n', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(localizeNav(NAV_ITEMS.find((item) => item.id === 'warehouse')!, 'en').label).toBe('Warehouse')
     setLang('sk')
+  })
+
+  it('remembers a chosen language even when it does not change, and reports the choice once', () => {
+    localStorage.removeItem(LANG_STORAGE_KEY)
+    expect(hasStoredLang()).toBe(false)
+    chooseLang('sk')
+    expect(hasStoredLang()).toBe(true)
+    expect(takeChosenLang()).toBe(true)
+    expect(takeChosenLang()).toBe(false)
   })
 
   it('has an English name for every menu item', () => {

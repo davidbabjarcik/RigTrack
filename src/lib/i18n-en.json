@@ -3406,7 +3406,7 @@
  "Priemerná spotreba": "Average consumption",
  "Priestorový nákres nakladania: {0}, pohľad {1}": "3D loading drawing: {0}, view {1}",
  "Prihlásenie": "Sign in",
- "Prihlásenie (Supabase), vybraná firma, ochrana prihlásenia, rozpracovaný pack list bez signálu a táto voľba. Bez nich appka nefunguje, preto nepotrebujú súhlas.": "Sign-in (Supabase), the chosen company, sign-in protection, an unfinished pack list without signal and this choice. The app doesn't work without them, so they don't need consent.",
+ "Prihlásenie (Supabase), vybraná firma, zvolený jazyk, ochrana prihlásenia, rozpracovaný pack list bez signálu a táto voľba. Bez nich appka nefunguje, preto nepotrebujú súhlas.": "Sign-in (Supabase), the chosen company, the chosen language, sign-in protection, an unfinished pack list without signal and this choice. The app doesn't work without them, so they don't need consent.",
  "Prihlásenie do správy routera": "Router admin sign-in",
  "Prihlásenie sa teraz nedá overiť. Skúste to o chvíľu.": "Sign-in cannot be verified right now. Try again in a moment.",
  "Prihlásenie zlyhalo – skontrolujte pripojenie a skúste to znova.": "Sign-in failed – check your connection and try again.",
