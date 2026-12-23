@@ -9,7 +9,7 @@ begin
   if to_regclass('public.attachments') is not null then
     begin
       execute $sql$alter table public.attachments drop constraint if exists attachments_entity_type_check$sql$;
-      execute $sql$alter table public.attachments add constraint attachments_entity_type_check CHECK ((entity_type = ANY (ARRAY['service'::text, 'vehicle'::text]))) not valid$sql$;
+      execute $sql$alter table public.attachments add constraint attachments_entity_type_check CHECK ((entity_type = ANY (ARRAY['service'::text, 'vehicle'::text, 'incident'::text]))) not valid$sql$;
     exception when others then raise notice 'Kontrola attachments_entity_type_check: %', sqlerrm;
     end;
   end if;
@@ -3390,7 +3390,8 @@ begin
  SET search_path TO ''
 AS $function$
 begin
-  if coalesce(to_jsonb(new) ->> 'counter', '') <> '' then
+  -- Ďalšie počítadlá (výbojka…) sa len zapíšu; prevádzkové hodiny techniky mení len hlavné.
+  if coalesce(new.counter, '') <> '' then
     return new;
   end if;
   if new.unit is null then
@@ -3402,7 +3403,7 @@ begin
     with latest as (
       select distinct on (r.unit) r.hours, r.read_on
       from public.equipment_hour_readings r
-      where r.equipment_id = new.equipment_id and r.unit is not null and coalesce(to_jsonb(r) ->> 'counter', '') = ''
+      where r.equipment_id = new.equipment_id and r.unit is not null and coalesce(r.counter, '') = ''
       order by r.unit, r.read_on desc, r.created_at desc
     )
     update public.equipment
@@ -3433,7 +3434,7 @@ begin
     set phone = p.phone, email = p.email, birth_date = p.birth_date, name_day = p.name_day, licences = p.licences,
         socials = case when p.socials = '{}'::jsonb then s.socials else p.socials end,
         skills = case when p.skills = '' then s.skills else p.skills end
-    where s.member_id = _user_id and s.sync_profile;
+    where s.member_id = _user_id and s.sync_profile and public.is_member_of(s.company_id, _user_id);
   if p.home_address <> '' then
     insert into public.member_homes (company_id, user_id, address, lat, lon, updated_at)
       select m.company_id, _user_id, p.home_address, p.home_lat, p.home_lon, now()
@@ -3529,7 +3530,7 @@ begin
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  select coalesce(
+  select public.mfa_ok() and coalesce(
     (
       select m.role in ('admin', 'ceo') or coalesce(
         (select mp.allowed from public.member_permissions mp
@@ -3631,12 +3632,12 @@ begin
     raise exception 'Only an admin can see account status' using errcode = '42501';
   end if;
   return query
-    select u.email::text, u.id, true, true, u.email_confirmed_at is not null, u.last_sign_in_at
+    select u.email::text, u.id, true, true, u.email_confirmed_at is not null, public.last_seen(u.id)
     from public.company_members m
     join auth.users u on u.id = m.user_id
     where m.company_id = _company
     union all
-    select i.email, u.id, false, u.id is not null, u.email_confirmed_at is not null, u.last_sign_in_at
+    select i.email, u.id, false, u.id is not null, u.email_confirmed_at is not null, public.last_seen(u.id)
     from public.company_invitations i
     left join auth.users u on lower(u.email) = i.email
     where i.company_id = _company;
@@ -3747,10 +3748,10 @@ begin
   perform public.seed_demo_extras(_id, auth.uid());
   perform public.seed_demo_v4(_id, auth.uid());
   perform public.seed_demo_v46(_id);
-  begin
-    perform public.seed_demo_v7(_id);
-  exception when undefined_function then null;
-  end;
+  perform public.seed_demo_v7(_id);
+  perform public.seed_demo_v11(_id);
+  perform public.seed_demo_v12(_id);
+  perform public.seed_demo_v13(_id);
   return _id;
 end;
 $function$$repairfn$;
@@ -4237,7 +4238,7 @@ begin
   update public.equipment c
     set name = new.name, kind = new.kind, attributes = new.attributes, manufacturer = new.manufacturer, model = new.model,
         serial_number = new.serial_number, quantity = new.quantity, track_units = new.track_units, unit_ids = new.unit_ids, note = new.note
-    where c.shared_from = new.id
+    where c.shared_from = new.id and public.is_live_copy(c.id)
       and (c.name, c.kind, c.attributes, c.manufacturer, c.model, c.serial_number, c.quantity, c.track_units, c.unit_ids, c.note)
           is distinct from (new.name, new.kind, new.attributes, new.manufacturer, new.model, new.serial_number, new.quantity, new.track_units, new.unit_ids, new.note);
   return new;
@@ -4276,7 +4277,7 @@ AS $function$
 declare
   p public.personal_profiles%rowtype;
 begin
-  if new.member_id is null or not new.sync_profile then return new; end if;
+  if new.member_id is null or not new.sync_profile or not public.is_member_of(new.company_id, new.member_id) then return new; end if;
   if tg_op = 'UPDATE' and old.sync_profile then return new; end if;
   select * into p from public.personal_profiles where user_id = new.member_id;
   if found then
@@ -4310,8 +4311,10 @@ AS $function$
     and (
       (length(regexp_replace(coalesce(_ico, ''), '\s', '', 'g')) >= 6
         and regexp_replace(coalesce(p.ico, ''), '\s', '', 'g') = regexp_replace(_ico, '\s', '', 'g'))
-      or (trim(coalesce(_name, '')) <> '' and (lower(trim(c.name)) = lower(trim(_name)) or lower(trim(coalesce(p.legal_name, ''))) = lower(trim(_name))))
-      or (trim(coalesce(_legal_name, '')) <> '' and (lower(trim(c.name)) = lower(trim(_legal_name)) or lower(trim(coalesce(p.legal_name, ''))) = lower(trim(_legal_name))))
+      or (length(public.company_name_key(_name)) >= 2
+        and public.company_name_key(_name) in (public.company_name_key(c.name), public.company_name_key(p.legal_name)))
+      or (length(public.company_name_key(_legal_name)) >= 2
+        and public.company_name_key(_legal_name) in (public.company_name_key(c.name), public.company_name_key(p.legal_name)))
     )
   order by c.name
   limit 5;
@@ -4480,6 +4483,8 @@ AS $function$
     and x.company_id = _company_id
     and co.demo_owner is null
     and (x.shared_from is not null or exists (select 1 from public.equipment c where c.shared_from = x.id))
+    and (x.shared_from is null or public.is_live_copy(x.id))
+    and (r.shared_from is null or public.is_live_copy(r.id))
     and e.status <> 'cancelled'
     and e.starts_on <= _to and e.ends_on >= _from
   group by x.id;
@@ -4553,12 +4558,12 @@ begin
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-    select exists (
-      select 1 from public.company_members m
-      where m.company_id = _company_id and m.user_id = auth.uid()
-        and (m.role = any (_roles) or (m.role = 'ceo' and 'admin' = any (_roles)))
-    );
-  $function$$repairfn$;
+  select public.mfa_ok() and exists (
+    select 1 from public.company_members m
+    where m.company_id = _company_id and m.user_id = auth.uid()
+      and (m.role = any (_roles) or (m.role = 'ceo' and 'admin' = any (_roles)))
+  );
+$function$$repairfn$;
 exception when others then raise notice 'Funkcia has_role: %', sqlerrm;
 end;
 $repair$;
@@ -4595,7 +4600,7 @@ begin
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  select exists (
+  select public.mfa_ok() and exists (
     select 1 from public.company_members m
     where m.company_id = _company_id and m.user_id = auth.uid()
   );
@@ -4690,7 +4695,7 @@ begin
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  select exists (select 1 from public.staff s where s.id = _staff_id and s.member_id = auth.uid())
+  select exists (select 1 from public.staff s where s.id = _staff_id and s.member_id = auth.uid() and public.is_company_member(s.company_id))
 $function$$repairfn$;
 exception when others then raise notice 'Funkcia is_my_staff: %', sqlerrm;
 end;
@@ -5314,7 +5319,7 @@ AS $function$
   select exists (
     select 1 from public.equipment e
     join public.staff s on s.id = e.owner_staff_id and s.company_id = e.company_id
-    where e.id = _equipment_id and s.member_id = auth.uid()
+    where e.id = _equipment_id and s.member_id = auth.uid() and public.is_company_member(e.company_id)
   )
 $function$$repairfn$;
 exception when others then raise notice 'Funkcia owns_equipment: %', sqlerrm;
@@ -5360,6 +5365,9 @@ AS $function$
     ('cases.edit', array['skladnik', 'technik']::public.app_role[]),
     ('cases.delete', array['skladnik']::public.app_role[]),
     ('cases.check', array['skladnik', 'technik']::public.app_role[]),
+    ('racks.view', array['skladnik', 'technik', 'viewer', 'helper']::public.app_role[]),
+    ('racks.edit', array['skladnik', 'technik']::public.app_role[]),
+    ('racks.delete', array['skladnik']::public.app_role[]),
     ('orders.view', array['skladnik']::public.app_role[]),
     ('orders.edit', array['skladnik']::public.app_role[]),
     ('orders.delete', array[]::public.app_role[]),
@@ -6984,7 +6992,7 @@ begin
   update public.equipment c
     set name = e.name, kind = e.kind, attributes = e.attributes, manufacturer = e.manufacturer, model = e.model,
         serial_number = e.serial_number, quantity = e.quantity, track_units = e.track_units, unit_ids = e.unit_ids, note = e.note
-    where c.shared_from = _equipment_id;
+    where c.shared_from = _equipment_id and public.is_live_copy(c.id);
   get diagnostics _count = row_count;
   return _count;
 end;
@@ -7006,7 +7014,8 @@ begin
     return new;
   end if;
   if tg_table_name = 'profiles' then
-    update public.staff set name = new.full_name where member_id = new.id and name is distinct from new.full_name;
+    update public.staff set name = new.full_name
+    where member_id = new.id and name is distinct from new.full_name and public.is_member_of(company_id, new.id);
   elsif new.member_id is not null and new.member_id = auth.uid() and trim(new.name) <> '' then
     update public.profiles set full_name = new.name where id = new.member_id and full_name is distinct from new.name;
   end if;
@@ -7083,7 +7092,11 @@ AS $function$
 begin
   update public.attachments set deleted_at = now(), deleted_by_name = public.actor_name()
   where id = _id and deleted_at is null
-    and public.can(company_id, case entity_type when 'service' then 'service.edit' else 'vehicles.log' end);
+    and case entity_type
+      when 'incident' then public.can_edit_incident(entity_id)
+      when 'service' then public.can(company_id, 'service.edit')
+      else public.can(company_id, 'vehicles.log')
+    end;
   if not found then
     raise exception 'Prílohu sa nepodarilo zmazať' using errcode = 'insufficient_privilege';
   end if;

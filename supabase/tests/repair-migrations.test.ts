@@ -1,9 +1,24 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { createTestDb } from './helpers'
+import { buildMigratedDb, createTestDb } from './helpers'
 
 const sql = (file: string) => readFileSync(`supabase/migrations/${file}`, 'utf8')
+
+// Všetko, čo rozhoduje o tom, kto čo smie: funkcie, pravidlá prístupu, kontroly, spúšťače a oprávnenia.
+const SCHEMA = `
+  select 'function ' || p.oid::regprocedure::text as name, replace(pg_get_functiondef(p.oid), E'\\r', '') as def
+    from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+  union all select 'policy ' || tablename || '.' || policyname, concat_ws(' ', cmd, roles::text, qual, with_check) from pg_policies where schemaname in ('public', 'storage')
+  union all select 'constraint ' || conrelid::regclass::text || '.' || conname, replace(pg_get_constraintdef(oid), ' NOT VALID', '') from pg_constraint where connamespace = 'public'::regnamespace
+  union all select 'trigger ' || c.relname || '.' || t.tgname, pg_get_triggerdef(t.oid) from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace = 'public'::regnamespace
+  union all select 'grant ' || table_name || ' ' || grantee, string_agg(privilege_type, ',' order by privilege_type) from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated') group by table_name, grantee
+  union all select 'execute ' || p.oid::regprocedure::text, concat_ws(' ', has_function_privilege('anon', p.oid, 'execute'), has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace
+`
+
+type Query = { query: <T>(text: string) => Promise<{ rows: T[] }> }
+const schemaOf = async (db: Query) => new Map((await db.query<{ name: string; def: string }>(SCHEMA)).rows.map((r) => [r.name, r.def]))
+const differences = (a: Map<string, string>, b: Map<string, string>) => [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key))
 
 describe('repair migrations', () => {
   it('0070 rebuilds Wi-Fi networks on a database without 0055 and can run twice', async () => {
@@ -68,4 +83,24 @@ describe('repair migrations', () => {
     await t.as('owner', `insert into public.member_devices (company_id, kind, name, mac, ethernet_mac) values ($1, 'laptop', 'DB-PC', '74:4C:A1:D8:DC:65', '38:F3:AB:CD:3E:20')`, [company])
     expect(await t.as('owner', 'select kind from public.member_devices')).toEqual([{ kind: 'laptop' }])
   })
+
+  // Opravné súbory a update-all.sql sa nesmú vrátiť k starším verziám (stratilo by sa napr. vynútenie 2FA).
+  it('0071 and 0072 change nothing on a current database', async () => {
+    const t = await createTestDb()
+    const current = await schemaOf({ query: async <T,>(text: string) => ({ rows: (await t.rows(text)) as T[] }) })
+    await t.exec(sql('0071_repair_all_columns.sql'))
+    await t.exec(sql('0072_repair_checks_functions.sql'))
+    expect(differences(current, await schemaOf({ query: async <T,>(text: string) => ({ rows: (await t.rows(text)) as T[] }) }))).toEqual([])
+  }, 60_000)
+
+  it('update-all.sql brings an old database to the current one', async () => {
+    const script = readFileSync('supabase/update-all.sql', 'utf8')
+    const full = await buildMigratedDb()
+    const current = await schemaOf(full)
+    await full.exec(script)
+    expect(differences(current, await schemaOf(full))).toEqual([])
+    const old = await buildMigratedDb(85)
+    await old.exec(script)
+    expect(differences(current, await schemaOf(old))).toEqual([])
+  }, 180_000)
 })

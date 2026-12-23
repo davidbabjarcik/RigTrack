@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.8 – 23. 12. 2026
+
+- Oprava: **Prísnejšie prístupy medzi firmami.** Vlastnú techniku si do ďalšej firmy pripojí naozaj len jej majiteľ a
+  kartu s kontom človeka založí správca len pre člena svojej firmy.
+- Oprava: **Po odchode z firmy** už človek nevidí ani nemení svoju bývalú kartu a jeho profil ani zmeny jeho techniky
+  sa medzi firmami ďalej neprenášajú.
+- Databáza: migrácia 0224. Kto aktualizuje súborom `supabase/update-all.sql`, nech ho spustí znova – staršia verzia
+  súboru pri migrácii vracala staré pravidlá (aj vynútenie dvojfaktorového overenia).
+
 ### 14.7 – 23. 12. 2026
 
 - **Len to, čo máte voľné**: v input liste sa nedá vybrať mikrofón ani stojan, ktorého všetky kusy sú už použité.

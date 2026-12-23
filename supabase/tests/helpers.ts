@@ -53,15 +53,15 @@ const BASELINE = 'supabase/baseline.sql'
 
 type Row = Record<string, string>
 
-/** Databáza postavená od nuly: Supabase náhrady, baseline a migrácie novšie ako baseline. */
-export async function buildMigratedDb() {
+/** Databáza postavená od nuly: Supabase náhrady, baseline a migrácie novšie ako baseline (najviac po `upTo`). */
+export async function buildMigratedDb(upTo = Infinity) {
   const db = new PGlite()
   await db.exec(SUPABASE_STUB)
   const baseline = readFileSync(BASELINE, 'utf8')
   const last = Number(baseline.match(/^-- baseline: (\d+)/m)?.[1] ?? 0)
   await db.exec(baseline)
   for (const file of readdirSync(MIGRATIONS).filter((name) => /^\d{4}_.*\.sql$/.test(name)).sort()) {
-    if (Number(file.slice(0, 4)) <= last) continue
+    if (Number(file.slice(0, 4)) <= last || Number(file.slice(0, 4)) > upTo) continue
     await db.exec(readFileSync(`${MIGRATIONS}/${file}`, 'utf8'))
   }
   return db

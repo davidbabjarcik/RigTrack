@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.8
+
+- Fix: **Stricter access between companies.** Only the owner can really link their own equipment into another company,
+  and an administrator can create a card with a person's account only for a member of their company.
+- Fix: **After leaving a company** a person no longer sees or edits their former card, and their profile and equipment
+  changes are no longer carried between companies.
+- Database: migration 0224. If you upgrade with `supabase/update-all.sql`, run it again – the previous version of the
+  file restored old rules during migration (including the two-factor requirement).
+
 ### 14.7
 
 - **Only what you have free**: the input list does not let you choose a microphone or stand once all its pieces are

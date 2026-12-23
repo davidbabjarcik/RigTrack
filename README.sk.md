@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.7-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.8-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.8** | Bezpečnosť: prísnejšie prístupy medzi firmami; aktualizácia databázy nevracia staré pravidlá |
 | **14.7** | Input list ponúkne len mikrofóny a stojany, ktoré ešte máte voľné; druhy stojanov |
 | **14.6** | Input list, výstupy a DMX patch ako tabuľka (veľká ako váš pult) s vkladaním z Excelu a Google tabuliek |
 | **14.5** | Angličtina v celej appke aj na stránkach cez odkaz a anglický README |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.1** | Klik na číslo v štatistikách otvorí len to, čo ukazuje; zapnuté filtre v Technike ako štítky, filtre bez káblov a podľa konektora |
 | **14.0** | Export frekvencií pre Shure Wireless Workbench, váhy a dva reproboxy v databáze techniky, 14-dňové zálohy v zásadách |
 | **13.19** | Komu sa ukážu odkazy na recenzie (každému, alebo len pri 4–5★), klientské stránky aj po anglicky, meno klienta sa po 24 mesiacoch vymaže |
-| **13.18** | Hodnotenie od klienta: meno a kontakt, úprava do 30 dní, kopírovanie textu a zmazanie adminom |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
