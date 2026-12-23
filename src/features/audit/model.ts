@@ -1,3 +1,5 @@
+import { tx } from '@/lib/i18n'
+
 // História zmien: čítanie záznamov z audit_log a ich preklad do zrozumiteľnej podoby.
 
 export type AuditAction = 'insert' | 'update' | 'delete'
@@ -77,7 +79,7 @@ const COLUMN_LABELS: Record<string, string> = {
 }
 
 export function describeChanges(changed: string[]) {
-  return changed.map((column) => COLUMN_LABELS[column] ?? column).join(', ')
+  return changed.map((column) => tx(COLUMN_LABELS[column]) ?? column).join(', ')
 }
 
 /** Odkaz na záznam, ak ešte existuje (zmazané záznamy odkaz nemajú). */

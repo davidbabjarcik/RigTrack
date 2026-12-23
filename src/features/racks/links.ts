@@ -3,6 +3,7 @@ import { channelCount } from './faces'
 import { topU, type FitSlot, type slotInfo } from './fit'
 import type { RackCategory } from './library'
 import type { Accessory } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 // Prepojenia v racku: porty prístrojov (podľa kategórie), káble medzi nimi, dĺžky a súhrn káblov.
 
@@ -39,7 +40,7 @@ const net = (id = 'net', label = 'Sieť'): Port => ({ id, label, kind: 'network'
 /** Porty prístroja (zjednodušene podľa kategórie, počtu kanálov a šírky). */
 export function portsOf(input: PortInput): Port[] {
   const narrow = input.width !== 'full'
-  if (input.accessory === 'pdu') return [{ id: 'in', label: 'Vstup', kind: 'power', dir: 'in' }, ...many(narrow ? 3 : 8, (i) => `out-${i}`, (i) => `Zásuvka ${i}`, 'power', 'out')]
+  if (input.accessory === 'pdu') return [{ id: 'in', label: 'Vstup', kind: 'power', dir: 'in' }, ...many(narrow ? 3 : 8, (i) => `out-${i}`, (i) => tf('Zásuvka {0}', i), 'power', 'out')]
   if (input.accessory === 'patch') return many(narrow ? 8 : 16, (i) => `p-${i}`, (i) => `Patch ${i}`, 'patch', 'io')
   if (input.accessory) return []
   const connectors = String(input.attributes?.connectors ?? '')
@@ -49,8 +50,8 @@ export function portsOf(input: PortInput): Port[] {
   switch (input.category) {
     case 'amp':
       return [
-        ...many(ampChannels, (i) => `in-${i}`, (i) => `Vstup ${String.fromCharCode(64 + i)}`, 'audio', 'in'),
-        ...many(ampChannels, (i) => `out-${i}`, (i) => `Výstup ${i} (NL4)`, 'speaker', 'out'),
+        ...many(ampChannels, (i) => `in-${i}`, (i) => tf('Vstup {0}', String.fromCharCode(64 + i)), 'audio', 'in'),
+        ...many(ampChannels, (i) => `out-${i}`, (i) => tf('Výstup {0} (NL4)', i), 'speaker', 'out'),
         net(),
         power,
       ]
@@ -58,54 +59,54 @@ export function portsOf(input: PortInput): Port[] {
       return [
         { id: 'ant-a', label: 'Anténa A', kind: 'rf', dir: 'in' },
         { id: 'ant-b', label: 'Anténa B', kind: 'rf', dir: 'in' },
-        ...many(channels, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'audio', 'out'),
+        ...many(channels, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'audio', 'out'),
         ...(narrow ? [] : [net()]),
         power,
       ]
     case 'iem':
       return [
-        ...many(channels, (i) => `in-${i}`, (i) => `Vstup ${i}`, 'audio', 'in'),
-        ...many(channels, (i) => `rf-${i}`, (i) => `Anténa ${i}`, 'rf', 'out'),
+        ...many(channels, (i) => `in-${i}`, (i) => tf('Vstup {0}', i), 'audio', 'in'),
+        ...many(channels, (i) => `rf-${i}`, (i) => tf('Anténa {0}', i), 'rf', 'out'),
         power,
       ]
     case 'stagebox':
       return [
-        ...many(16, (i) => `in-${i}`, (i) => `Vstup ${i}`, 'audio', 'in'),
-        ...many(8, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'audio', 'out'),
+        ...many(16, (i) => `in-${i}`, (i) => tf('Vstup {0}', i), 'audio', 'in'),
+        ...many(8, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'audio', 'out'),
         net('net-a', 'Sieť A'),
         net('net-b', 'Sieť B'),
         power,
       ]
     case 'mixer':
       return [
-        ...many(16, (i) => `in-${i}`, (i) => `Vstup ${i}`, 'audio', 'in'),
-        ...many(8, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'audio', 'out'),
+        ...many(16, (i) => `in-${i}`, (i) => tf('Vstup {0}', i), 'audio', 'in'),
+        ...many(8, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'audio', 'out'),
         net('net-a', 'Sieť A'),
         net('net-b', 'Sieť B'),
         power,
       ]
     case 'processor':
-      return [...many(3, (i) => `in-${i}`, (i) => `Vstup ${String.fromCharCode(64 + i)}`, 'audio', 'in'), ...many(6, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'audio', 'out'), net(), power]
+      return [...many(3, (i) => `in-${i}`, (i) => tf('Vstup {0}', String.fromCharCode(64 + i)), 'audio', 'in'), ...many(6, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'audio', 'out'), net(), power]
     case 'antenna':
       // Kombinér (in-ear) zlučuje vysielače do jednej antény; rozbočovač delí antény A/B pre prijímače.
-      if (/pa821|ac 3|combin|kombin/.test(name)) return [...many(narrow ? 4 : 8, (i) => `in-${i}`, (i) => `Vstup ${i}`, 'rf', 'in'), { id: 'ant', label: 'Anténa', kind: 'rf', dir: 'out' }, power]
+      if (/pa821|ac 3|combin|kombin/.test(name)) return [...many(narrow ? 4 : 8, (i) => `in-${i}`, (i) => tf('Vstup {0}', i), 'rf', 'in'), { id: 'ant', label: 'Anténa', kind: 'rf', dir: 'out' }, power]
       return [
         { id: 'ant-a', label: 'Anténa A', kind: 'rf', dir: 'in' },
         { id: 'ant-b', label: 'Anténa B', kind: 'rf', dir: 'in' },
-        ...many(narrow ? 2 : 4, (i) => `a-${i}`, (i) => `Výstup A${i}`, 'rf', 'out'),
-        ...many(narrow ? 2 : 4, (i) => `b-${i}`, (i) => `Výstup B${i}`, 'rf', 'out'),
+        ...many(narrow ? 2 : 4, (i) => `a-${i}`, (i) => tf('Výstup A{0}', i), 'rf', 'out'),
+        ...many(narrow ? 2 : 4, (i) => `b-${i}`, (i) => tf('Výstup B{0}', i), 'rf', 'out'),
         power,
       ]
     case 'charger':
       return [net(), power]
     case 'power':
-      return [{ id: 'in', label: 'Vstup', kind: 'power', dir: 'in' }, ...many(6, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'power', 'out')]
+      return [{ id: 'in', label: 'Vstup', kind: 'power', dir: 'in' }, ...many(6, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'power', 'out')]
     case 'network':
       return [...many(narrow ? 8 : 16, (i) => `port-${i}`, (i) => `Port ${i}`, 'network', 'io'), power]
     case 'light':
       return [{ id: 'dmx-in', label: 'DMX vstup', kind: 'dmx', dir: 'in' }, ...many(narrow ? 2 : 4, (i) => `dmx-${i}`, (i) => `DMX ${i}`, 'dmx', 'out'), net(), power]
     case 'video':
-      return [...many(2, (i) => `in-${i}`, (i) => `Vstup ${i}`, 'video', 'in'), ...many(2, (i) => `out-${i}`, (i) => `Výstup ${i}`, 'video', 'out'), net(), power]
+      return [...many(2, (i) => `in-${i}`, (i) => tf('Vstup {0}', i), 'video', 'in'), ...many(2, (i) => `out-${i}`, (i) => tf('Výstup {0}', i), 'video', 'out'), net(), power]
     default:
       return [power]
   }
@@ -180,13 +181,14 @@ export const portLabel = (label: string, translate: (text: string) => string = (
 
 /** Názov portu len podľa jeho id (zdieľaný rack nemá údaje o prístrojoch): „out-3“ → „Výstup 3“. */
 export function portLabelFromId(id: string, accessory?: string | null) {
-  if (accessory === 'pdu' && /^out-\d+$/.test(id)) return `Zásuvka ${id.slice(4)}`
+  if (accessory === 'pdu' && /^out-\d+$/.test(id)) return tf('Zásuvka {0}', id.slice(4))
   const fixed: Record<string, string> = { power: 'Napájanie', net: 'Sieť', 'net-a': 'Sieť A', 'net-b': 'Sieť B', in: 'Vstup', ant: 'Anténa', 'ant-a': 'Anténa A', 'ant-b': 'Anténa B', 'dmx-in': 'DMX vstup' }
-  if (fixed[id]) return fixed[id]
+  if (fixed[id]) return tx(fixed[id])
   const match = id.match(/^(in|out|rf|a|b|p|port|dmx)-(\d+)$/)
   if (!match) return id
   const words: Record<string, string> = { in: 'Vstup ', out: 'Výstup ', rf: 'Anténa ', a: 'Výstup A', b: 'Výstup B', p: 'Patch ', port: 'Port ', dmx: 'DMX ' }
-  return `${words[match[1]]}${match[2]}`
+  const word = words[match[1]]
+  return `${tx(word.trim())}${word.endsWith(' ') ? ' ' : ''}${match[2]}`
 }
 
 /** Popis konca prepojenia: „Zosilňovač · Výstup 1 (NL4)“. */

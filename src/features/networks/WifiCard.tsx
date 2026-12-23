@@ -51,7 +51,7 @@ export function WifiCard({ network: full, login, equipment, onEdit, showAddresse
         <div className="min-w-0 flex-1">
           <p className="font-medium break-words">{network.ssid}</p>
           <p className="text-sm text-muted-foreground">
-            {[network.scope === 'company' && 'sieť firmy', network.place, network.hidden && 'skrytá sieť', network.security === 'nopass' && 'bez hesla'].filter(Boolean).join(' · ') || 'Wi-Fi'}
+            {[network.scope === 'company' && tx('sieť firmy'), network.place, network.hidden && tx('skrytá sieť'), network.security === 'nopass' && tx('bez hesla')].filter(Boolean).join(' · ') || 'Wi-Fi'}
           </p>
         </div>
         {onEdit && (

@@ -1,5 +1,6 @@
 import { AUDIO_TYPE_LABELS, AUDIO_TYPES, EQUIPMENT_KINDS, EQUIPMENT_STATUSES, isValidIp, KIND_LABELS, normalizeMac, STATUS_LABELS } from './model'
 import type { AudioType, Equipment, EquipmentAttributes, EquipmentKind, EquipmentStatus, Lookup } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 // Export a import techniky v Exceli. Stĺpce majú slovenské hlavičky; druh, stav a typ zvuku sa píšu
 // slovom (napr. „Svetlo“, „Dostupná“), pri importe sa berú aj bez diakritiky a bez ohľadu na veľkosť písmen.
@@ -113,7 +114,7 @@ export function parseExcelRows(
   existingIds: Set<string>,
   options: { sheet?: string; defaultCategory?: string; checkDuplicates?: boolean } = {},
 ): ImportResult {
-  const where = (row: number) => (options.sheet ? `Hárok ${options.sheet}, riadok ${row}` : `Riadok ${row}`)
+  const where = (row: number) => (options.sheet ? tf('Hárok {0}, riadok {1}', options.sheet, row) : tf('Riadok {0}', row))
   const errors: string[] = []
   const items: ImportedItem[] = []
   if (rows.length === 0) return { items, errors: options.sheet ? [] : ['Súbor je prázdny.'] }
@@ -124,7 +125,7 @@ export function parseExcelRows(
     if (position >= 0) index.set(column.key, position)
   }
   if (!index.has('name')) {
-    return { items, errors: [`${options.sheet ? `Hárok ${options.sheet}: c` : 'C'}hýba stĺpec „Názov“. Použite tabuľku z exportu.`] }
+    return { items, errors: [options.sheet ? tf('Hárok {0}: chýba stĺpec „Názov“. Použite tabuľku z exportu.', options.sheet) : tx('Chýba stĺpec „Názov“. Použite tabuľku z exportu.')] }
   }
 
   rows.slice(1).forEach((cells, offset) => {
@@ -137,35 +138,35 @@ export function parseExcelRows(
     const problems: string[] = []
 
     const name = text('name', 120)
-    if (!name) problems.push('chýba názov')
+    if (!name) problems.push(tx('chýba názov'))
     const kindText = text('kind')
     const kind = kindText ? byLabel(EQUIPMENT_KINDS, KIND_LABELS, kindText) : 'general'
-    if (!kind) problems.push(`neznámy druh „${kindText}“`)
+    if (!kind) problems.push(tf('neznámy druh „{0}“', kindText))
     const statusText = text('status')
     const status = statusText ? byLabel(EQUIPMENT_STATUSES, STATUS_LABELS, statusText) : 'available'
-    if (!status) problems.push(`neznámy stav „${statusText}“`)
+    if (!status) problems.push(tf('neznámy stav „{0}“', statusText))
     const audioText = text('audioType')
     const audioType = audioText ? byLabel<AudioType>(AUDIO_TYPES, AUDIO_TYPE_LABELS, audioText) : null
-    if (audioText && !audioType) problems.push(`neznámy typ zvuku „${audioText}“`)
+    if (audioText && !audioType) problems.push(tf('neznámy typ zvuku „{0}“', audioText))
 
     const quantity = toNumber(get('quantity'))
-    if (quantity === 'bad' || (quantity !== null && (!Number.isInteger(quantity) || quantity < 0 || quantity > 100000))) problems.push('počet kusov musí byť celé číslo')
+    if (quantity === 'bad' || (quantity !== null && (!Number.isInteger(quantity) || quantity < 0 || quantity > 100000))) problems.push(tx('počet kusov musí byť celé číslo'))
     const rentalPrice = toNumber(get('rentalPrice'))
-    if (rentalPrice === 'bad' || (rentalPrice !== null && rentalPrice < 0)) problems.push('cena musí byť číslo')
+    if (rentalPrice === 'bad' || (rentalPrice !== null && rentalPrice < 0)) problems.push(tx('cena musí byť číslo'))
     const lengthM = toNumber(get('lengthM'))
-    if (lengthM === 'bad' || (lengthM !== null && lengthM <= 0)) problems.push('dĺžka musí byť kladné číslo')
+    if (lengthM === 'bad' || (lengthM !== null && lengthM <= 0)) problems.push(tx('dĺžka musí byť kladné číslo'))
     const powerW = toNumber(get('powerW'))
-    if (powerW === 'bad' || (powerW !== null && powerW <= 0)) problems.push('výkon musí byť kladné číslo')
+    if (powerW === 'bad' || (powerW !== null && powerW <= 0)) problems.push(tx('výkon musí byť kladné číslo'))
 
     const mac = text('macAddress', 40)
     const macAddress = mac ? normalizeMac(mac) : ''
-    if (mac && !/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(macAddress)) problems.push(`neplatná MAC „${mac}“`)
+    if (mac && !/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(macAddress)) problems.push(tf('neplatná MAC „{0}“', mac))
     const ipAddress = text('ipAddress', 40)
-    if (ipAddress && !isValidIp(ipAddress)) problems.push(`neplatná IP „${ipAddress}“`)
+    if (ipAddress && !isValidIp(ipAddress)) problems.push(tf('neplatná IP „{0}“', ipAddress))
 
     const idText = text('id', 60)
     const id = idText && existingIds.has(idText) ? idText : null
-    if (idText && !id) problems.push('ID nepatrí žiadnej technike tejto firmy (pre novú techniku ho nechajte prázdne)')
+    if (idText && !id) problems.push(tx('ID nepatrí žiadnej technike tejto firmy (pre novú techniku ho nechajte prázdne)'))
 
     if (problems.length > 0) {
       errors.push(`${where(row)}: ${problems.join(', ')}.`)
@@ -211,7 +212,7 @@ function duplicateNumbers(items: { inventoryNumber: string; where: string }[]) {
     const key = item.inventoryNumber.toLowerCase()
     if (!key) continue
     const first = seen.get(key)
-    if (first) errors.push(`${item.where}: inventárne číslo „${item.inventoryNumber}“ sa opakuje (prvýkrát: ${first.charAt(0).toLowerCase()}${first.slice(1)}).`)
+    if (first) errors.push(tf('{0}: inventárne číslo „{1}“ sa opakuje (prvýkrát: {2}{3}).', item.where, item.inventoryNumber, first.charAt(0).toLowerCase(), first.slice(1)))
     else seen.set(key, item.where)
   }
   return errors
@@ -289,7 +290,7 @@ export function parseCaseRows(rows: unknown[][], existingIds: Set<string>): { ca
     const position = header.findIndex((title) => title === plain(column.title) || title === plain(column.title.replace(' *', '')))
     if (position >= 0) index.set(column.key, position)
   }
-  if (!index.has('name')) return { cases, errors: [`Hárok ${CASES_SHEET}: chýba stĺpec „Názov“.`] }
+  if (!index.has('name')) return { cases, errors: [tf('Hárok {0}: chýba stĺpec „Názov“.', CASES_SHEET)] }
   rows.slice(1).forEach((cells, offset) => {
     const row = offset + 2
     const get = (key: CaseKey) => (index.has(key) ? cells[index.get(key)!] : null)
@@ -298,19 +299,19 @@ export function parseCaseRows(rows: unknown[][], existingIds: Set<string>): { ca
     if (text('name') === CASE_COLUMNS[0].hint) return
     const problems: string[] = []
     const name = text('name', 120)
-    if (!name) problems.push('chýba názov')
+    if (!name) problems.push(tx('chýba názov'))
     const numbers = (['weightKg', 'widthCm', 'lengthCm', 'depthCm'] as const).map((key) => {
       const value = toNumber(get(key))
       if (value === 'bad' || (value !== null && value <= 0)) {
-        problems.push(`${CASE_COLUMNS.find((c) => c.key === key)!.title.toLowerCase()} musí byť kladné číslo`)
+        problems.push(tf('{0} musí byť kladné číslo', CASE_COLUMNS.find((c) => c.key === key)!.title.toLowerCase()))
       }
       return typeof value === 'number' && value > 0 ? value : null
     })
     const idText = text('id', 60)
     const id = idText && existingIds.has(idText) ? idText : null
-    if (idText && !id) problems.push('ID nepatrí žiadnemu case tejto firmy (pre nový ho nechajte prázdne)')
+    if (idText && !id) problems.push(tx('ID nepatrí žiadnemu case tejto firmy (pre nový ho nechajte prázdne)'))
     if (problems.length > 0) {
-      errors.push(`Hárok ${CASES_SHEET}, riadok ${row}: ${problems.join(', ')}.`)
+      errors.push(tf('Hárok {0}, riadok {1}: {2}.', CASES_SHEET, row, problems.join(', ')))
       return
     }
     const [weightKg, widthCm, lengthCm, depthCm] = numbers
@@ -327,7 +328,7 @@ export function parseCaseRows(rows: unknown[][], existingIds: Set<string>): { ca
       note: text('note', 2000),
     })
   })
-  errors.push(...duplicateNumbers(cases.map((item) => ({ inventoryNumber: item.inventoryNumber, where: `Hárok ${CASES_SHEET}, riadok ${item.row}` }))))
+  errors.push(...duplicateNumbers(cases.map((item) => ({ inventoryNumber: item.inventoryNumber, where: tf('Hárok {0}, riadok {1}', CASES_SHEET, item.row) }))))
   return { cases, errors }
 }
 
@@ -362,7 +363,7 @@ export function parseWorkbook(sheets: { sheet: string; data: unknown[][] }[], eq
     items.push(...parsed.items.map((item) => ({ ...item, sheet })))
     errors.push(...parsed.errors)
   }
-  errors.push(...duplicateNumbers(items.map((item) => ({ inventoryNumber: item.inventoryNumber, where: `Hárok ${item.sheet}, riadok ${item.row}` }))))
+  errors.push(...duplicateNumbers(items.map((item) => ({ inventoryNumber: item.inventoryNumber, where: tf('Hárok {0}, riadok {1}', item.sheet, item.row) }))))
   return { items, cases, errors }
 }
 

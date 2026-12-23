@@ -21,6 +21,7 @@ import { buildPdf, canvasJpeg, pageSizePt } from './sheetPdf'
 import { LABEL_HEIGHT, LABEL_WIDTH } from './label'
 import { caseLabelContent, drawCaseLabelFor } from './renderSheets'
 import { useCases } from './useCases'
+import { tf } from '@/lib/i18n'
 
 export function CaseLabelPage() {
   const { id = '' } = useParams()
@@ -138,7 +139,7 @@ export function CaseLabelPage() {
       {back}
       <PageHeader
         title="Flight case štítok"
-        description={`${current.name} · ${labelSizeCm(scale)} pri ${scale} %`}
+        description={tf('{0} · {1} pri {2} %', current.name, labelSizeCm(scale), scale)}
         action={
           <div className="flex flex-wrap gap-2">
             <AddToPrintButton companyId={companyId} kind="case" targetIds={[current.id]} label="case_label" />
@@ -188,7 +189,7 @@ export function CaseLabelPage() {
         ref={canvas}
         width={LABEL_WIDTH}
         height={LABEL_HEIGHT}
-        aria-label={`Náhľad štítku pre ${current.name}`}
+        aria-label={tf('Náhľad štítku pre {0}', current.name)}
         className="h-auto w-full rounded-lg border bg-white"
       />
       {!hasMain && secondary.length === 0 && (
@@ -202,7 +203,7 @@ export function CaseLabelPage() {
         <p role="status" className="mt-3 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm">
           Hlavný prvok nemá fotku.{' '}
           <Link to={`/equipment/${main.id}`} className="font-medium text-accent hover:underline">
-            Pridať fotku k „{main.name}“
+            {tf('Pridať fotku k „{0}“', main.name)}
           </Link>
         </p>
       )}

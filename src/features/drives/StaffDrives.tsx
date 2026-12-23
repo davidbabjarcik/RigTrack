@@ -30,7 +30,7 @@ export function StaffDrives({ companyId, person, events }: { companyId: string; 
               <Link to={`/events/${drive.eventId}`} className="flex items-center gap-3 px-4 py-2 hover:bg-muted">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{event?.name ?? 'Event'}</span>
-                  <span className="block truncate text-muted-foreground">{[formatDate(drive.date), plateOf(drive.vehicleId), DIRECTION_LABELS[drive.direction], drive.route].filter(Boolean).join(' · ')}</span>
+                  <span className="block truncate text-muted-foreground">{[formatDate(drive.date), plateOf(drive.vehicleId), tx(DIRECTION_LABELS[drive.direction]), drive.route].filter(Boolean).join(' · ')}</span>
                 </span>
                 {drive.km !== null && <span className="shrink-0 tabular-nums">{formatNumber(drive.km)}{' '}{tx('km')}</span>}
               </Link>

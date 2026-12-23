@@ -220,7 +220,7 @@ export function StaffDetailPage() {
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold tracking-tight break-words">{person.name}</h1>
           <p className="mt-1 text-muted-foreground">
-            {[person.position, role && ROLE_LABELS[role], !person.isMember && 'brigádnik bez účtu', !person.active && 'neaktívny'].filter(Boolean).join(' · ')}
+            {[person.position, role && tx(ROLE_LABELS[role]), !person.isMember && tx('brigádnik bez účtu'), !person.active && tx('neaktívny')].filter(Boolean).join(' · ')}
           </p>
           <div className="mt-2 flex flex-col gap-1 text-sm">
             {person.phone && (

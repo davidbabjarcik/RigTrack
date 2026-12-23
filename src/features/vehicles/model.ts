@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { DeadlineChecks } from './verify'
+import { tf, tx } from '@/lib/i18n'
 
 export const VEHICLE_STATUSES = ['active', 'in_service', 'retired'] as const
 export type VehicleStatus = (typeof VEHICLE_STATUSES)[number]
@@ -51,7 +52,7 @@ export type Vehicle = {
  */
 export type CargoObstacle = { label: string; x: number; y: number; length: number; width: number; height: number }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const optionalDate = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Zadajte dátum')
 
 const cargoSide = (max: number) => z.number('Zadajte číslo').int('Celé centimetre').min(1, 'Aspoň 1 cm').max(max).optional()
@@ -131,9 +132,9 @@ export function upcomingDeadlines(vehicles: Vehicle[], today: string) {
 
 /** „po termíne 5 dní“, „dnes“, „o 12 dní“ */
 export function describeDays(days: number) {
-  if (days < 0) return `po termíne ${-days} ${-days === 1 ? 'deň' : -days <= 4 ? 'dni' : 'dní'}`
+  if (days < 0) return tf('po termíne {0} {1}', -days, -days === 1 ? tx('deň') : -days <= 4 ? tx('dni') : tx('dní'))
   if (days === 0) return 'dnes'
-  return `o ${days} ${days === 1 ? 'deň' : days <= 4 ? 'dni' : 'dní'}`
+  return tf('o {0} {1}', days, days === 1 ? tx('deň') : days <= 4 ? tx('dni') : tx('dní'))
 }
 
 // ---------------------------------------------------------------------------

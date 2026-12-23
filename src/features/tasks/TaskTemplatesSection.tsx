@@ -58,9 +58,9 @@ export function TaskTemplatesSection({ companyId, canEdit }: { companyId: string
                   <span className="block text-sm text-muted-foreground">
                     {[
                       template.category,
-                      template.daysAfter === 0 ? 'v deň konca' : `${template.daysAfter} d po evente`,
+                      template.daysAfter === 0 ? tx('v deň konca') : tf('{0} d po evente', template.daysAfter),
                       template.assigneeIds.map((id) => memberName(members.data, id)).filter(Boolean).join(', '),
-                      !template.active && 'vypnutá',
+                      !template.active && tx('vypnutá'),
                     ]
                       .filter(Boolean)
                       .join(' · ')}

@@ -13,7 +13,7 @@ import { useIssuers, useOffers, type Issuer } from '@/features/offers/api'
 import type { Offer } from '@/features/offers/model'
 import { fetchEventPartners, partnerKeys, usePartners, type Partner } from '@/features/partners/api'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
-import { tf, tx } from '@/lib/i18n'
+import { tf, tx, inSlovak } from '@/lib/i18n'
 import { can } from '@/lib/permissions'
 import {
   CONTRACT_KIND_LABELS,
@@ -105,7 +105,7 @@ function ContractForm({ event, issuers, partners, offers, organizerId, canSave, 
       eventName: event.name,
       when: event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`,
       venue: event.venue,
-      times: describeTimes(event),
+      times: inSlovak(() => describeTimes(event)),
       getIn: event.getInTime,
       power: event.power ? `${POWER_LABELS[event.power]}${event.powerCount && event.powerCount > 1 ? `, ${event.powerCount}×` : ''}` : '',
       gear,

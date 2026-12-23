@@ -56,7 +56,7 @@ export function ResponsibilitiesSettings({ companyId }: { companyId: string }) {
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium">{item.name}</p>
                 <p className="text-muted-foreground">
-                  {[...item.kinds.map((kind) => KIND_LABELS[kind as keyof typeof KIND_LABELS] ?? kind), ...item.caseIds.map(caseName)].join(', ') || tx('bez rozsahu')}
+                  {[...item.kinds.map((kind) => tx(KIND_LABELS[kind as keyof typeof KIND_LABELS]) ?? kind), ...item.caseIds.map(caseName)].join(', ') || tx('bez rozsahu')}
                 </p>
                 <p className="text-muted-foreground">
                   {item.memberIds.map((id) => memberName(members.data, id) || tx('bývalý člen')).join(', ') || 'nikto'}

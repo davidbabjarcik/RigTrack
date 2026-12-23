@@ -10,7 +10,7 @@ import { isAdminRole } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useIssuers, useOffers } from './api'
 import { OFFER_STATUS_LABELS, sumPrices } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const STATUS_TONES = { draft: 'bg-muted text-muted-foreground', sent: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', accepted: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', rejected: 'bg-destructive/10 text-destructive' } as const
 
@@ -55,7 +55,7 @@ export function OffersPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{offer.title || tx('Bez názvu')}</span>
                     <span className="block text-sm text-muted-foreground">
-                      {[`č. ${offer.number || '—'}`, formatDate(offer.issuedOn), offer.client.name, offer.issuer.name].filter(Boolean).join(' · ')}
+                      {[tf('č. {0}', offer.number || '—'), formatDate(offer.issuedOn), offer.client.name, offer.issuer.name].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', STATUS_TONES[offer.status])}>{tx(OFFER_STATUS_LABELS[offer.status])}</span>

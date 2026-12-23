@@ -99,7 +99,7 @@ export function DmxPage() {
             {fixtures.map((item) => (
               <li key={item.fixture} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span>
-                  <span className="font-medium">#{item.fixture}</span> · {item.universe > 1 && `univerzum ${item.universe} · `}{tx('adresa')}{' '}<span className="font-mono font-semibold">{item.address}</span>
+                  <span className="font-medium">#{item.fixture}</span> · {item.universe > 1 && tf('univerzum {0} · ', item.universe)}{tx('adresa')}{' '}<span className="font-mono font-semibold">{item.address}</span>
                   <span className="text-muted-foreground">{' '}{tx('(do')}{' '}{item.last})</span>
                 </span>
                 <button type="button" className="text-xs text-accent hover:underline" onClick={() => setAddress(Math.min(511, item.address))}>{tx('dip:')}{' '}{dipSwitches(item.address, switchCount).flatMap((value, index) => (value ? [index + 1] : [])).join(', ')}

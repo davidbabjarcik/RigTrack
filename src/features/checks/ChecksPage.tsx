@@ -144,7 +144,7 @@ export function ChecksPage() {
 
       <Section icon={<ClipboardCheck className="size-5 text-accent" aria-hidden />} title={tx('Cases a racky na kontrolu')} count={dueCases.length}>
         {dueCases.map((item) => (
-          <Row key={item.id} to={`/cases/${item.id}`} title={caseTitle(item)} detail={item.lastCheck ? `Naposledy ${formatDate(item.lastCheck.checkedAt.slice(0, 10))} · ${item.lastCheck.checkedByName || tx('neznámy')}` : tx('Zatiaľ nekontrolované')} late />
+          <Row key={item.id} to={`/cases/${item.id}`} title={caseTitle(item)} detail={item.lastCheck ? tf('Naposledy {0} · {1}', formatDate(item.lastCheck.checkedAt.slice(0, 10)), item.lastCheck.checkedByName || tx('neznámy')) : tx('Zatiaľ nekontrolované')} late />
         ))}
       </Section>
 
@@ -157,7 +157,7 @@ export function ChecksPage() {
               key={group.key}
               to={linkOf(group.items)}
               title={nameOf(group.items)}
-              detail={[group.items.length > 1 && `${group.items.length} častí – odčítať všetkým naraz`, states.includes('unknown') ? 'ešte neodčítané' : late ? 'po termíne' : 'do 30 dní'].filter(Boolean).join(' · ')}
+              detail={[group.items.length > 1 && tf('{0} častí – odčítať všetkým naraz', group.items.length), states.includes('unknown') ? tx('ešte neodčítané') : late ? tx('po termíne') : tx('do 30 dní')].filter(Boolean).join(' · ')}
               late={late}
             />
           )
@@ -178,7 +178,7 @@ export function ChecksPage() {
               key={`${rule.id}|${item.id}`}
               to={`/equipment/${item.id}`}
               title={`${rule.name}: ${item.name}`}
-              detail={[rows.length > 1 && `${rows.length} ks`, rows.length === 1 && rows[0].unit !== null && `#${rows[0].unit}`, describeDue(worst, rule, formatDate, formatNumber)].filter(Boolean).join(' · ')}
+              detail={[rows.length > 1 && tf('{0} ks', rows.length), rows.length === 1 && rows[0].unit !== null && `#${rows[0].unit}`, describeDue(worst, rule, formatDate, formatNumber)].filter(Boolean).join(' · ')}
               late={isLate(worst.state)}
             />
           ))}

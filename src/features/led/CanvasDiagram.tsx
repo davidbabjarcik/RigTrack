@@ -12,7 +12,7 @@ export function CanvasDiagram({ placements, canvases, inputW, inputH, walls }: {
         const inside = placements.filter((place) => place.canvas === canvas || (place.canvas < canvas && place.canvas + place.tilesX * place.tilesY > canvas))
         return (
           <figure key={canvas} className="flex flex-col gap-1">
-            <svg viewBox={`0 0 ${inputW * scale} ${inputH * scale}`} width={inputW * scale} className="max-w-full rounded border bg-slate-900" role="img" aria-label={`Vstup ${canvas + 1}`}>
+            <svg viewBox={`0 0 ${inputW * scale} ${inputH * scale}`} width={inputW * scale} className="max-w-full rounded border bg-slate-900" role="img" aria-label={tf('Vstup {0}', canvas + 1)}>
               {inside.map((place) => {
                 const color = COLORS[walls.indexOf(place.wall) % COLORS.length]
                 const tiled = place.tilesX * place.tilesY > 1

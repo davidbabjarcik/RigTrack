@@ -20,6 +20,7 @@ import { fetchPhotoBlob, PHOTO_URL_STALE_MS } from './photo'
 import { POSTER_KINDS, POSTER_TITLES, posterSections } from './poster'
 import { renderPoster, type PosterPaper } from './posterCanvas'
 import { useEquipmentLookups } from './useEquipmentLookups'
+import { tf, tx } from '@/lib/i18n'
 
 /** staff: aj technika zamestnancov, linked: aj technika zdieľaných (prepojených) firiem. */
 type Settings = { title: string; subtitle: string; notes: string; hidden: string[]; portrait: boolean; paper: PosterPaper; staff: boolean; linked: boolean }
@@ -195,7 +196,7 @@ export function InventoryPosterPage() {
       </div>
 
       <div className="mb-4 grid gap-3 rounded-xl border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
-        <SelectField label="Druh techniky" value={kind} onChange={(e) => setParams({ kind: e.target.value }, { replace: true })}>
+        <SelectField label={tx('Druh techniky')} value={kind} onChange={(e) => setParams({ kind: e.target.value }, { replace: true })}>
           {POSTER_KINDS.map((value) => (
             <option key={value} value={value}>
               {KIND_LABELS[value]}
@@ -253,7 +254,7 @@ export function InventoryPosterPage() {
 
       {sections.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-surface p-6 text-center text-sm text-muted-foreground">
-          V technike zatiaľ nie je nič druhu „{KIND_LABELS[kind]}“. {kind === 'truss' && 'Pri hliníku vyplňte typ (1–4-point), tvar a dĺžku – podľa nich sa rozdelí na rovné diely, rohy a základne.'}
+          {tf('V technike zatiaľ nie je nič druhu „{0}“.', tx(KIND_LABELS[kind]))} {kind === 'truss' && 'Pri hliníku vyplňte typ (1–4-point), tvar a dĺžku – podľa nich sa rozdelí na rovné diely, rohy a základne.'}
           {kind === 'stage' && 'Pri pódiu vyplňte Dosky / Príslušenstvo a rozmer platne.'}
         </p>
       ) : !ready ? (
@@ -264,7 +265,7 @@ export function InventoryPosterPage() {
             <img
               key={index}
               src={url}
-              alt={`Plagát, strana ${index + 1}`}
+              alt={tf('Plagát, strana {0}', index + 1)}
               className="w-full rounded-lg border bg-white shadow-lg"
               style={{ maxWidth: settings.portrait ? 720 : 1100 }}
             />

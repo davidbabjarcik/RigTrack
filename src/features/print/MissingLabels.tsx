@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { addToPrintQueue, markPrinted, printKeys } from './api'
+import { tf, tx } from '@/lib/i18n'
 
 export type MissingEntry = { kind: 'case' | 'equipment'; id: string; name: string; detail: string; to: string }
 
@@ -77,7 +78,7 @@ export function MissingLabels({ companyId, entries }: { companyId: string; entri
                 <ul className="max-h-64 divide-y overflow-y-auto rounded-lg border text-sm">
                   {list.map((entry) => (
                     <li key={key(entry)} className="flex shrink-0 items-center gap-2 px-2 py-1.5">
-                      <input type="checkbox" aria-label={`Vybrať ${entry.name}`} className="size-4 shrink-0" checked={picked.has(key(entry))} onChange={() => toggle(entry)} />
+                      <input type="checkbox" aria-label={tf('Vybrať {0}', entry.name)} className="size-4 shrink-0" checked={picked.has(key(entry))} onChange={() => toggle(entry)} />
                       <span className="min-w-0 flex-1 truncate">
                         <Link to={entry.to} className="hover:underline">
                           {entry.name}
@@ -101,7 +102,7 @@ export function MissingLabels({ companyId, entries }: { companyId: string; entri
           size="sm"
           variant="outline"
           disabled={chosen.length === 0 || markSelected.isPending}
-          onClick={() => window.confirm(`Naozaj majú ${chosen.length} ${chosen.length === 1 ? 'položka' : 'položiek'} nalepený QR štítok? Zmiznú zo zoznamu.`) && markSelected.mutate()}
+          onClick={() => window.confirm(tf('Naozaj majú {0} {1} nalepený QR štítok? Zmiznú zo zoznamu.', chosen.length, chosen.length === 1 ? tx('položka') : tx('položiek'))) && markSelected.mutate()}
         >
           <Check className="size-4" aria-hidden />
           Už olepené ({chosen.length})

@@ -88,7 +88,7 @@ export function MyCalendar({ userId, memberships }: { userId: string; membership
                       <span className="min-w-0 flex-1">
                         <span className={cn('block font-medium', event.cancelled && 'line-through opacity-60')}>{event.name}</span>
                         <span className="block text-sm text-muted-foreground">
-                          {[range(event), event.venue, companyName(event.companyId), event.cancelled ? 'zrušené' : RESPONSE[event.response]].filter(Boolean).join(' · ')}
+                          {[range(event), event.venue, companyName(event.companyId), event.cancelled ? tx('zrušené') : RESPONSE[event.response]].filter(Boolean).join(' · ')}
                         </span>
                         {clash && (
                           <span className="mt-0.5 flex items-center gap-1 text-sm text-destructive">

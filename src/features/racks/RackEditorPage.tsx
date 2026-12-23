@@ -147,7 +147,7 @@ function Editor({ companyId, rack, initial }: { companyId: string; rack: RackDes
       if (item.trackUnits && item.unitIds.length > 0) {
         return item.unitIds.slice(0, 40).map((unit) => ({ ...base, id: `${item.id}#${unit}`, name: `${item.name} #${unit}`, detail: detailOf(attributes), source: { equipmentId: item.id, unit }, used: usedPieces.has(`${item.id}|${unit}`) }))
       }
-      return [{ ...base, id: item.id, name: item.name, detail: [detailOf(attributes), item.quantity > 1 ? `${item.quantity} ks` : ''].filter(Boolean).join(' · '), source: { equipmentId: item.id }, used: !item.quantity || slots.filter((slot) => slot.equipmentId === item.id).length >= item.quantity }]
+      return [{ ...base, id: item.id, name: item.name, detail: [detailOf(attributes), item.quantity > 1 ? tf('{0} ks', item.quantity) : ''].filter(Boolean).join(' · '), source: { equipmentId: item.id }, used: !item.quantity || slots.filter((slot) => slot.equipmentId === item.id).length >= item.quantity }]
     })
   const modelsAll: Candidate[] = catalogData
     .filter((entry) => entry.attributes.rackU !== undefined && matches(`${entry.manufacturer} ${entry.model}`))

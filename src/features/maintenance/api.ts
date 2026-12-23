@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
+import { tf, tx } from '@/lib/i18n'
 
 /** Pravidlo limitu hodín (napr. Výbojka 1500 h) alebo revízie (napr. elektro každých 12 mesiacov); 0122. */
 export type MaintenanceRule = {
@@ -215,14 +216,14 @@ export const STATE_LABELS: Record<DueState, string> = {
 /** Text stavu pre človeka, napr. „1 010 / 1 000 h – prekročené“ alebo „revízia do 3. 5. 2027“. */
 export function describeDue(due: MaintenanceDue, rule: MaintenanceRule, formatDate: (iso: string) => string, formatNumber: (value: number) => string) {
   if (rule.kind === 'hours') {
-    if (due.used === null) return 'počítadlo ešte neodčítané'
+    if (due.used === null) return tx('počítadlo ešte neodčítané')
     const text = `${formatNumber(due.used)} / ${formatNumber(rule.limitHours ?? 0)} h`
-    return due.state === 'overdue' ? `${text} – limit prekročený` : due.state === 'soon' ? `${text} – blíži sa limit` : text
+    return due.state === 'overdue' ? tf('{0} – limit prekročený', text) : due.state === 'soon' ? tf('{0} – blíži sa limit', text) : text
   }
-  if (due.state === 'unknown') return 'revízia ešte nebola'
-  if (due.state === 'failed') return `revízia ${formatDate(due.lastDone!)} nevyhovela`
+  if (due.state === 'unknown') return tx('revízia ešte nebola')
+  if (due.state === 'failed') return tf('revízia {0} nevyhovela', formatDate(due.lastDone!))
   const next = due.dueOn ? formatDate(due.dueOn) : ''
-  return due.state === 'overdue' ? `revízia po termíne (mala byť ${next})` : due.state === 'soon' ? `revízia do ${next}` : `ďalšia revízia ${next}`
+  return due.state === 'overdue' ? tf('revízia po termíne (mala byť {0})', next) : due.state === 'soon' ? tf('revízia do {0}', next) : tf('ďalšia revízia {0}', next)
 }
 
 /** Čo treba riešiť: prekročené, nevyhovené a blížiace sa; pri revíziách aj tie, čo ešte neboli. */

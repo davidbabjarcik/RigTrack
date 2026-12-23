@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent, Ref } from 'react'
 import { bounds, linkEnds, linkText, NODE_H, NODE_KIND_LABELS, NODE_W, SIGNAL_DASH, type SynLink, type SynNode } from './model'
+import { tx } from '@/lib/i18n'
 
 type Props = {
   nodes: SynNode[]
@@ -28,7 +29,7 @@ export function SynopticSvg({ nodes, links, names = {}, selected, connectFrom, o
       viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
       className={className}
       role="img"
-      aria-label="Synoptika"
+      aria-label={tx('Synoptika')}
       style={{ touchAction: onNodePointerDown ? 'none' : undefined }}
       onPointerDown={(event) => {
         if ((event.target as Element).getAttribute('data-bg') === '1' || event.target === event.currentTarget) onBackground?.()

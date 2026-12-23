@@ -161,7 +161,7 @@ export function LoanDetailPage() {
           <p className="mt-1 text-sm text-muted-foreground">{tx('Označte, čo sa vrátilo poškodené. Poškodeným kusom sa otvorí servisný záznam, ostatné sa vrátia medzi dostupnú techniku.')}</p>
           <ul className="mt-3 flex flex-col gap-4">
             {loan.items.map((item) => {
-              const name = itemOf(item.equipmentId)?.name ?? 'Technika'
+              const name = itemOf(item.equipmentId)?.name ?? tx('Technika')
               const entry = damage[item.equipmentId]
               return (
                 <li key={item.equipmentId}>
@@ -250,14 +250,14 @@ export function LoanDetailPage() {
               <Link to={`/cases/${caseId}`} className="min-w-0 flex-1 hover:underline">
                 <span className="block truncate font-medium">{cases.data?.find((item) => item.id === caseId)?.name ?? 'Case'}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {describeContent(content, (equipmentId) => itemOf(equipmentId)?.name ?? 'Technika')}
+                  {describeContent(content, (equipmentId) => itemOf(equipmentId)?.name ?? tx('Technika'))}
                 </span>
               </Link>
               {content.some((item) => item.damaged) && (
                 <span className="shrink-0 text-sm text-destructive">
                   {content
                     .filter((item) => item.damaged)
-                    .map((item) => `${itemOf(item.equipmentId)?.name ?? 'Technika'}: ${describeDamage(item)}`)
+                    .map((item) => `${itemOf(item.equipmentId)?.name ?? tx('Technika')}: ${describeDamage(item)}`)
                     .join(', ')}
                 </span>
               )}
@@ -270,10 +270,10 @@ export function LoanDetailPage() {
               <li key={item.equipmentId} className="flex items-center gap-3 px-4 py-3">
                 <PhotoThumb url={thumbs[piece?.photoPath ?? '']} />
                 <Link to={`/equipment/${item.equipmentId}`} className="min-w-0 flex-1 hover:underline">
-                  <span className="block truncate font-medium">{piece?.name ?? 'Technika'}</span>
+                  <span className="block truncate font-medium">{piece?.name ?? tx('Technika')}</span>
                   {(piece?.inventoryNumber || item.unitNumbers.length > 0) && (
                     <span className="block truncate text-sm text-muted-foreground">
-                      {[item.unitNumbers.length > 0 && `kusy ${formatUnits(item.unitNumbers)}`, piece?.inventoryNumber && `inv. č. ${piece.inventoryNumber}`]
+                      {[item.unitNumbers.length > 0 && tf('kusy {0}', formatUnits(item.unitNumbers)), piece?.inventoryNumber && tf('inv. č. {0}', piece.inventoryNumber)]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
@@ -298,7 +298,7 @@ export function LoanDetailPage() {
           [
             'Cena',
             pricing.priced &&
-              `${formatMoney(pricing.total, 'EUR')} (${pricing.days} ${pricing.days === 1 ? tx('deň') : pricing.days < 5 ? 'dni' : tx('dní')}${
+              `${formatMoney(pricing.total, 'EUR')} (${pricing.days} ${pricing.days === 1 ? tx('deň') : pricing.days < 5 ? tx('dni') : tx('dní')}${
                 loan.price !== null ? tx(', dohodnutá') : ''
               })`,
           ],

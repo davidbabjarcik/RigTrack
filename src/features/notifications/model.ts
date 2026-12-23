@@ -3,6 +3,7 @@ import { isAwaitingIssue, isOverdue, type Loan } from '@/features/loans/model'
 import { isAssignedTo, isTaskOverdue, isTaskStale, type Task } from '@/features/tasks/model'
 import type { Responsibility } from '@/features/responsibilities/api'
 import { describeDays, upcomingDeadlines, type Vehicle } from '@/features/vehicles/model'
+import { tf } from '@/lib/i18n'
 
 // Upozornenia sú odvodené: vznikajú z aktuálneho stavu údajov a zmiznú, keď sa vec vybaví.
 
@@ -97,7 +98,7 @@ export function buildNotifications(sources: NotificationSources, today: string, 
         id: `restock-${item.id}`,
         severity: item.quantity === 0 ? 'urgent' : 'soon',
         title: item.name,
-        detail: item.quantity === 0 ? 'došlo, treba kúpiť' : `ostáva ${item.quantity} ks, treba kúpiť`,
+        detail: item.quantity === 0 ? 'došlo, treba kúpiť' : tf('ostáva {0} ks, treba kúpiť', item.quantity),
         to: `/equipment/${item.id}`,
         equipmentId: item.id,
         pieces: item.quantity,

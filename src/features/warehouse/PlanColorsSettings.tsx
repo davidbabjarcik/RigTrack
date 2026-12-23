@@ -28,7 +28,7 @@ export function PlanColorsSettings({ companyId, warehouse }: { companyId: string
           <li key={kind} className="flex items-center gap-2 rounded-xl border bg-surface px-3 py-2 text-sm">
             <input
               type="color"
-              aria-label={`Farba: ${SPOT_KIND_LABELS[kind]}`}
+              aria-label={tf('Farba: {0}', tx(SPOT_KIND_LABELS[kind]))}
               className="h-9 w-10 shrink-0 cursor-pointer rounded-lg border bg-surface p-0.5"
               value={draft[kind] ?? SPOT_KIND_FILLS[kind]}
               onChange={(e) => setDraft({ ...draft, [kind]: e.target.value })}
@@ -37,7 +37,7 @@ export function PlanColorsSettings({ companyId, warehouse }: { companyId: string
             {draft[kind] && (
               <button
                 type="button"
-                aria-label={tf('Predvolená farba: {0}', SPOT_KIND_LABELS[kind])}
+                aria-label={tf('Predvolená farba: {0}', tx(SPOT_KIND_LABELS[kind]))}
                 title={tx('Predvolená')}
                 className="rounded p-1 text-muted-foreground hover:bg-muted"
                 onClick={() => {

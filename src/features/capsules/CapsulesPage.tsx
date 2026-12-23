@@ -99,7 +99,7 @@ export function CapsulesPage() {
                 <Mic className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium break-words">{[capsule.manufacturer, capsule.name].filter(Boolean).join(' ')}</span>
-                  <span className="block text-sm text-muted-foreground">{[`${capsule.quantity} ks`, capsule.fits && `pasuje na ${capsule.fits}`, capsule.note].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-sm text-muted-foreground">{[tf('{0} ks', capsule.quantity), capsule.fits && tf('pasuje na {0}', capsule.fits), capsule.note].filter(Boolean).join(' · ')}</span>
                 </span>
                 {canEdit && (
                   <>

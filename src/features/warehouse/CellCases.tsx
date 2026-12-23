@@ -40,13 +40,13 @@ export function CellCases({ boxes, pallets, pallet, canEdit, busy, onRemove, onP
             {!known && <span className="text-xs text-muted-foreground">{tx('bez rozmerov')}</span>}
             {canEdit && pallets > 0 && (
               <select
-                aria-label={`Paleta pre ${item.name}`}
+                aria-label={tf('Paleta pre {0}', item.name)}
                 className="h-8 rounded-lg border bg-surface px-2 text-sm"
                 value={item.spotPallet && item.spotPallet <= pallets ? String(item.spotPallet) : ''}
                 disabled={busy}
                 onChange={(event) => onPallet(item, event.target.value ? Number(event.target.value) : null)}
               >
-                <option value="">{on ? `auto (paleta ${on})` : tx('auto (vedľa paliet)')}</option>
+                <option value="">{on ? tf('auto (paleta {0})', on) : tx('auto (vedľa paliet)')}</option>
                 {Array.from({ length: pallets }, (_, index) => (
                   <option key={index} value={index + 1}>{tx('paleta')}{' '}{index + 1}
                   </option>
@@ -54,7 +54,7 @@ export function CellCases({ boxes, pallets, pallet, canEdit, busy, onRemove, onP
               </select>
             )}
             {canEdit && (
-              <Button variant="ghost" size="sm" className="size-8 p-0" aria-label={`Rozmery: ${item.name}`} aria-expanded={sizing === item.id} onClick={() => setSizing(sizing === item.id ? null : item.id)}>
+              <Button variant="ghost" size="sm" className="size-8 p-0" aria-label={tf('Rozmery: {0}', item.name)} aria-expanded={sizing === item.id} onClick={() => setSizing(sizing === item.id ? null : item.id)}>
                 <Ruler className="size-4" aria-hidden />
               </Button>
             )}

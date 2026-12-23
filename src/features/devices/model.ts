@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isValidIp } from '@/features/equipment/model'
+import { tf } from '@/lib/i18n'
 
 export const DEVICE_KINDS = ['phone', 'laptop', 'tablet', 'other'] as const
 export type DeviceKind = (typeof DEVICE_KINDS)[number]
@@ -43,7 +44,7 @@ export function isRandomMac(mac: string) {
   return /^.[26AE]/.test(mac)
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 // Limity zodpovedajú check constraints v 0051_member_devices.sql.
 export const deviceSchema = z.object({

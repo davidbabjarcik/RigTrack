@@ -1,3 +1,5 @@
+import { tf } from '@/lib/i18n'
+
 // HF frekvenčný plán: kontrola odstupov, intermodulácií 3. rádu (2 aj 3 vysielače), voliteľne 5. rádu (2 vysielače),
 // TV kanály (DVB-T2, 8 MHz, UHF 21–48 = 470–694 MHz) a návrh frekvencií. Všetko v kHz (celé čísla – bez chýb
 // zaokrúhlenia), na obrazovke v MHz s tromi desatinnými miestami.
@@ -58,11 +60,11 @@ export function analyze(channels: RfChannel[], settings: RfSettings, excludedTv:
   }
   for (const carrier of carriers) {
     const channel = channels.find((item) => item.id === carrier.id)!
-    if (carrier.khz < toKhz(channel.min_mhz) || carrier.khz > toKhz(channel.max_mhz)) add(carrier.id, { kind: 'band', text: `Mimo pásma ${channel.min_mhz}–${channel.max_mhz} MHz` })
+    if (carrier.khz < toKhz(channel.min_mhz) || carrier.khz > toKhz(channel.max_mhz)) add(carrier.id, { kind: 'band', text: tf('Mimo pásma {0}–{1} MHz', channel.min_mhz, channel.max_mhz) })
     const tv = tvChannelOf(carrier.khz)
-    if (tv !== null && excludedTv.includes(tv)) add(carrier.id, { kind: 'tv', text: `V TV kanáli ${tv} (vysiela sa v mieste akcie)` })
+    if (tv !== null && excludedTv.includes(tv)) add(carrier.id, { kind: 'tv', text: tf('V TV kanáli {0} (vysiela sa v mieste akcie)', tv) })
     for (const other of carriers) {
-      if (other.id !== carrier.id && Math.abs(other.khz - carrier.khz) < settings.spacing_khz) add(carrier.id, { kind: 'spacing', text: `Blízko „${name(other.id)}“ (${Math.abs(other.khz - carrier.khz)} kHz)` })
+      if (other.id !== carrier.id && Math.abs(other.khz - carrier.khz) < settings.spacing_khz) add(carrier.id, { kind: 'spacing', text: tf('Blízko „{0}“ ({1} kHz)', name(other.id), Math.abs(other.khz - carrier.khz)) })
     }
   }
   for (const product of products(carriers, settings.fifth)) {
@@ -71,7 +73,7 @@ export function analyze(channels: RfChannel[], settings: RfSettings, excludedTv:
       if (product.sources.includes(carrier.id) || Math.abs(product.khz - carrier.khz) > window) continue
       const kind = product.order === 3 ? 'imd3' : 'imd5'
       const list = issues.get(carrier.id)!
-      const text = `IM ${product.order}. rádu z ${product.sources.map(name).join(' + ')} (${formatMhz(product.khz)} MHz)`
+      const text = tf('IM {0}. rádu z {1} ({2} MHz)', product.order, product.sources.map(name).join(' + '), formatMhz(product.khz))
       if (!list.some((issue) => issue.text === text)) list.push({ kind, text })
     }
   }

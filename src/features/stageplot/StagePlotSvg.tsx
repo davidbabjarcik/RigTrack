@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent, Ref } from 'react'
 import { itemText, KIND_INFO, type StageItem } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 export const PLOT_MARGIN = 1.2
 
@@ -44,7 +45,7 @@ export function StagePlotSvg({ widthM, depthM, items, channelName, selectedId, o
       viewBox={`${-m} ${-m} ${widthM + 2 * m} ${depthM + 2 * m}`}
       className={className}
       role="img"
-      aria-label={title ?? 'Stage plán'}
+      aria-label={title ?? tx('Stage plán')}
       style={{ touchAction: onItemPointerDown ? 'none' : undefined }}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget || (event.target as Element).getAttribute('data-bg') === '1') onBackgroundPointerDown?.()
@@ -64,7 +65,7 @@ export function StagePlotSvg({ widthM, depthM, items, channelName, selectedId, o
         <line key={`y${index}`} data-bg="1" x1={0} y1={index + 1} x2={widthM} y2={index + 1} stroke="currentColor" strokeWidth={0.01} opacity={0.25} />
       ))}
       <text x={widthM / 2} y={-0.35} fontSize={0.3} textAnchor="middle" fill="currentColor" opacity={0.7}>
-        {`${widthM.toLocaleString('sk-SK')} m · zadná stena`}
+        {tf('{0} m · zadná stena', widthM.toLocaleString('sk-SK'))}
       </text>
       <text x={widthM / 2} y={depthM + 0.75} fontSize={0.38} fontWeight={700} textAnchor="middle" fill="currentColor" letterSpacing={0.1}>
         PUBLIKUM

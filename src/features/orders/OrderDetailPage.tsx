@@ -93,10 +93,10 @@ export function OrderDetailPage() {
             <h1 className="text-2xl font-semibold tracking-tight break-words">{data.supplier}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {[
-                data.source === 'marketplace' && `${SOURCE_LABELS.marketplace}, kúpené ${formatDate(data.orderedAt)}`,
+                data.source === 'marketplace' && tf('{0}, kúpené {1}', SOURCE_LABELS.marketplace, formatDate(data.orderedAt)),
                 data.source === 'shop' && formatDate(data.orderedAt),
-                data.seller && `predajca ${data.seller}`,
-                data.orderNumber && `č. ${data.orderNumber}`,
+                data.seller && tf('predajca {0}', data.seller),
+                data.orderNumber && tf('č. {0}', data.orderNumber),
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -165,12 +165,12 @@ export function OrderDetailPage() {
                       {equipmentName(link.equipmentId)}
                       {line.mode === 'link'
                         ? link.unitNumbers.length > 0
-                          ? ` – kusy ${describeUnitIds(link.unitNumbers)}`
+                          ? tf(' – kusy {0}', describeUnitIds(link.unitNumbers))
                           : tx(' (prepojené)')
                         : line.equipment.length > 1
                           ? ` #${index + 1}`
                           : link.quantity > 1
-                            ? ` (+${link.quantity} ks)`
+                            ? tf(' (+{0} ks)', link.quantity)
                             : ''}
                     </Link>
                     {line.mode === 'link' && can(company, 'orders.edit') && (

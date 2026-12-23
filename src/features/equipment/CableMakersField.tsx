@@ -67,16 +67,16 @@ export function CableMakersField({ companyId, mode, onMode, oneName, onOneName, 
                   <span className="font-medium">
                     {row.title} · {Number.isFinite(row.quantity) ? row.quantity : 0}{' '}{tx('ks')}</span>
                   <span className={over ? 'text-destructive' : 'text-muted-foreground'}>
-                    {over ? `Spolu ${done} ks – viac ako ${row.quantity}` : done < row.quantity ? tf('bez výrobcu {0} ks', row.quantity - done) : tx('všetky kusy majú výrobcu')}
+                    {over ? tf('Spolu {0} ks – viac ako {1}', done, row.quantity) : done < row.quantity ? tf('bez výrobcu {0} ks', row.quantity - done) : tx('všetky kusy majú výrobcu')}
                   </span>
                 </p>
                 {row.makers.length > 0 && (
                   <ul className="mb-2 flex flex-col gap-2">
                     {row.makers.map((maker, index) => (
                       <li key={index} className="grid grid-cols-[1fr_6rem_2.5rem] items-start gap-2">
-                        <MakerNameField label={`Kto – ${row.title}`} hideLabel names={names} value={maker.name} onChange={(name) => set(index, { name })} />
+                        <MakerNameField label={tf('Kto – {0}', row.title)} hideLabel names={names} value={maker.name} onChange={(name) => set(index, { name })} />
                         <Field
-                          label={`Kusov – ${row.title}`}
+                          label={tf('Kusov – {0}', row.title)}
                           hideLabel
                           type="number"
                           inputMode="numeric"

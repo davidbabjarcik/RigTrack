@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { OSM_ATTRIBUTION, project, scaleBar, TILE, TILE_URL, unproject, type LatLon, type MapView } from './geo'
 import { MARKER_CODES, ROUTE_DASH, type SiteMarker, type SiteRoute } from './model'
+import { tx } from '@/lib/i18n'
 
 type Props = {
   view: MapView
@@ -127,8 +128,8 @@ export function MapCanvas({ view, onViewChange, markers, routes, draft, selected
       </svg>
       {onViewChange && (
         <div className="absolute top-2 right-2 flex flex-col overflow-hidden rounded-lg border bg-surface shadow" onPointerDown={(event) => event.stopPropagation()}>
-          <button type="button" aria-label="Priblížiť" className="p-2 hover:bg-muted" onClick={() => zoomBy(1)}><Plus className="size-4" aria-hidden /></button>
-          <button type="button" aria-label="Oddialiť" className="border-t p-2 hover:bg-muted" onClick={() => zoomBy(-1)}><Minus className="size-4" aria-hidden /></button>
+          <button type="button" aria-label={tx('Priblížiť')} className="p-2 hover:bg-muted" onClick={() => zoomBy(1)}><Plus className="size-4" aria-hidden /></button>
+          <button type="button" aria-label={tx('Oddialiť')} className="border-t p-2 hover:bg-muted" onClick={() => zoomBy(-1)}><Minus className="size-4" aria-hidden /></button>
         </div>
       )}
       <div className="pointer-events-none absolute bottom-1 left-2 flex items-end gap-1 text-[11px] font-semibold text-black">

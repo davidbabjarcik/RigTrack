@@ -83,8 +83,8 @@ export function UnitDetailsFields({ control, register, errors, unitIdsText, quan
                     <span className="hidden sm:block" />
                     {/* Svetlá: predvolené DMX zapojenie kusu (nepovinné). */}
                     <div className="col-span-1 grid grid-cols-3 gap-2 sm:col-span-3">
-                      <Field label={`DMX linka kusu #${unit}`} hideLabel placeholder={tx('linka (napr. 1, A)')} maxLength={20} autoComplete="off" value={infoOf(unit).dmxLine ?? ''} onChange={(event) => setInfo(unit, { dmxLine: event.target.value })} />
-                      <Field label={`DMX adresa kusu #${unit}`} hideLabel type="number" inputMode="numeric" min={1} max={512} placeholder={tx('adresa 1–512')} value={infoOf(unit).dmxAddress ?? ''} onChange={(event) => setInfo(unit, { dmxAddress: event.target.value })} />
+                      <Field label={tf('DMX linka kusu #{0}', unit)} hideLabel placeholder={tx('linka (napr. 1, A)')} maxLength={20} autoComplete="off" value={infoOf(unit).dmxLine ?? ''} onChange={(event) => setInfo(unit, { dmxLine: event.target.value })} />
+                      <Field label={tf('DMX adresa kusu #{0}', unit)} hideLabel type="number" inputMode="numeric" min={1} max={512} placeholder={tx('adresa 1–512')} value={infoOf(unit).dmxAddress ?? ''} onChange={(event) => setInfo(unit, { dmxAddress: event.target.value })} />
                       {dmxModes.length > 0 ? (
                         <select aria-label={tf('DMX mód kusu #{0}', unit)} className="h-10 rounded-lg border bg-background px-2 text-sm" value={infoOf(unit).dmxMode ?? ''} onChange={(event) => setInfo(unit, { dmxMode: event.target.value })}>
                           <option value="">{tx('mód –')}</option>

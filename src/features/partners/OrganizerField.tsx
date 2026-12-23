@@ -3,7 +3,7 @@ import { PhoneContactButton } from '@/components/share/PhoneContactButton'
 import { Field, SelectField } from '@/components/ui/field'
 import type { EventFormValues } from '@/features/events/model'
 import type { Partner } from './api'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 export const NEW_ORGANIZER = 'new'
 
@@ -56,7 +56,7 @@ export function OrganizerField({ partners, value, onChange, register, setValue, 
       )}
       {chosen && (
         <p className="text-sm text-muted-foreground sm:col-span-2">
-          {[chosen.ico && `IČO ${chosen.ico}`, chosen.address].filter(Boolean).join(' · ')}
+          {[chosen.ico && tf('IČO {0}', chosen.ico), chosen.address].filter(Boolean).join(' · ')}
           {chosen.contacts.length > 0 && ` · ${chosen.contacts.map((contact) => [contact.name, contact.phone].filter(Boolean).join(' ')).join(', ')}`}
         </p>
       )}

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { tf, tx } from '@/lib/i18n'
 
 // ---------------------------------------------------------------------------
 // Nastavenie pódiového systému (Nivtec): z čoho sa pódium skladá a ku ktorej
@@ -453,8 +454,8 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
   }
   const legItem = (height: number) => config.legs.find((leg) => leg.heightCm === height)
   const addLegs = (height: number, count: number) => {
-    if (!legItem(height) && config.legs.length > 0) warnings.push(`V nastavení nie sú nohy ${height} cm.`)
-    add(`leg-${height}`, 'Nohy', `Noha ${height} cm`, count, legItem(height)?.equipmentId ?? '')
+    if (!legItem(height) && config.legs.length > 0) warnings.push(tf('V nastavení nie sú nohy {0} cm.', height))
+    add(`leg-${height}`, 'Nohy', tf('Noha {0} cm', height), count, legItem(height)?.equipmentId ?? '')
   }
   const deckType = (id: string) => config.decks.find((item) => item.id === id)
 
@@ -493,7 +494,7 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
   // Dosky a nohy (pódium aj molo stoja na spoločných nohách, rizery majú vlastné)
   const allDecks = [...decks, ...catwalkDecks, ...risers.flatMap((riser) => riser.decks)]
   for (const type of config.decks) {
-    add(`deck-${type.id}`, 'Dosky', type.label || `Doska ${formatM(type.widthM)} × ${formatM(type.depthM)}`, allDecks.filter((item) => item.typeId === type.id).length, type.equipmentId)
+    add(`deck-${type.id}`, 'Dosky', type.label || tf('Doska {0} × {1}', formatM(type.widthM), formatM(type.depthM)), allDecks.filter((item) => item.typeId === type.id).length, type.equipmentId)
   }
   const stageLegs = legPoints([...decks, ...catwalkDecks])
   addLegs(heightCm, stageLegs)
@@ -545,12 +546,12 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
     const options = config.laths.filter((lath) => lath.profile === profile)
     const pieces = exactPieces(edge.toM - edge.fromM, options.map((lath) => lath.lengthM))
     if (!pieces) {
-      warnings.push(`Chýba lišta ${PROFILE_LABELS[profile]} pre hranu ${formatM(edge.toM - edge.fromM)}.`)
+      warnings.push(tf('Chýba lišta {0} pre hranu {1}.', tx(PROFILE_LABELS[profile]), formatM(edge.toM - edge.fromM)))
       continue
     }
     for (const [length, count] of pieces) {
       const lath = options.find((candidate) => candidate.lengthM === length)!
-      add(`lath-${profile}-${length}`, 'Lišty', lath.label || `Lišta ${PROFILE_LABELS[profile]} ${formatM(length)}`, count, lath.equipmentId)
+      add(`lath-${profile}-${length}`, 'Lišty', lath.label || tf('Lišta {0} {1}', tx(PROFILE_LABELS[profile]), formatM(length)), count, lath.equipmentId)
     }
   }
 
@@ -564,7 +565,7 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
   const skirtMeters = skirtRuns.reduce((sum, run) => sum + run.lengthM, 0)
   for (const height of [...new Set(skirtRuns.map((run) => run.heightCm))]) {
     const skirts = config.skirts.filter((skirt) => skirt.heightCm === 0 || skirt.heightCm === height)
-    if (skirts.length === 0) warnings.push(`Pre výšku ${height} cm nie sú v nastavení plachty.`)
+    if (skirts.length === 0) warnings.push(tf('Pre výšku {0} cm nie sú v nastavení plachty.', height))
     const pieces = new Map<number, number>()
     for (const run of skirtRuns.filter((candidate) => candidate.heightCm === height)) {
       for (const [size, count] of coverLength(run.lengthM, skirts.map((skirt) => skirt.coversM))) pieces.set(size, (pieces.get(size) ?? 0) + count)
@@ -572,7 +573,7 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
     for (const [size, count] of [...pieces].sort((a, b) => b[0] - a[0])) {
       const skirt = skirts.find((candidate) => candidate.coversM === size && candidate.heightCm === height) ?? skirts.find((candidate) => candidate.coversM === size)
       const own = height === heightCm
-      add(own ? `skirt-${size}` : `skirt-${size}-${height}`, 'Plachta', `Plachta na ${formatM(size)}${own ? '' : ` (rizer ${height} cm)`}`, count, skirt?.equipmentId ?? '')
+      add(own ? `skirt-${size}` : `skirt-${size}-${height}`, 'Plachta', tf('Plachta na {0}{1}', formatM(size), own ? '' : tf(' (rizer {0} cm)', height)), count, skirt?.equipmentId ?? '')
     }
   }
   if (skirtMeters > 0) add('skirtClip', 'Plachta', 'Štipec na plachtu', skirtMeters * config.skirtClip.perMeter, config.skirtClip.equipmentId)
@@ -595,7 +596,7 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
     }
     for (const [size, count] of [...pieces].sort((a, b) => b[0] - a[0])) {
       const railing = config.railings.find((candidate) => candidate.coversM === size)
-      add(`railing-${size}`, 'Zábradlie', `Zábradlie ${railing?.label || `na ${formatM(size)}`}`, count, railing?.equipmentId ?? '')
+      add(`railing-${size}`, 'Zábradlie', tf('Zábradlie {0}', railing?.label || tf('na {0}', formatM(size))), count, railing?.equipmentId ?? '')
     }
     const touches = (side: Side, end: 'start' | 'end') => {
       const length = sideLength(side, widthM, depthM)
@@ -611,8 +612,8 @@ export function planStage(request: StageRequest, config: StageConfig): StagePlan
     for (const fieldM of [...new Set(fields)].sort((a, b) => b - a)) {
       const count = Math.ceil(fields.filter((field) => field === fieldM).length / config.diagonalEvery)
       const item = config.diagonals.find((candidate) => candidate.fieldM === fieldM && heightCm >= candidate.minHeightCm && heightCm <= candidate.maxHeightCm)
-      if (!item) warnings.push(`V nastavení nie je výstuha pre pole ${formatM(fieldM)} a výšku ${heightCm} cm.`)
-      add(`diagonal-${fieldM}`, 'Výstuhy', item?.label || `Výstuha pole ${formatM(fieldM)}`, count, item?.equipmentId ?? '')
+      if (!item) warnings.push(tf('V nastavení nie je výstuha pre pole {0} a výšku {1} cm.', formatM(fieldM), heightCm))
+      add(`diagonal-${fieldM}`, 'Výstuhy', item?.label || tf('Výstuha pole {0}', formatM(fieldM)), count, item?.equipmentId ?? '')
     }
   }
 

@@ -755,7 +755,7 @@ function EquipmentForm({ companyId, equipment, copyFrom, categories, locations, 
                       onChange={(e) => setExtraLengths(extraLengths.map((item, i) => (i === index ? { ...item, lengthM: e.target.valueAsNumber } : item)))}
                     />
                     <Field
-                      label={`Kusov – riadok ${index + 2}`}
+                      label={tf('Kusov – riadok {0}', index + 2)}
                       hideLabel
                       type="number"
                       inputMode="numeric"
@@ -1248,7 +1248,7 @@ export function EquipmentFormPage() {
     const failed = item.error ?? cases.error ?? lookups.error
     body = (
       <ErrorBlock
-        message={tf('Údaje sa nepodarilo načítať{0}. {1}', item.isError ? ' (technika)' : cases.isError ? ' (cases)' : ' (kategórie / umiestnenia)', errorDetail(failed))}
+        message={tf('Údaje sa nepodarilo načítať{0}. {1}', item.isError ? ' (technika)' : cases.isError ? ' (cases)' : tx(' (kategórie / umiestnenia)'), errorDetail(failed))}
         onRetry={() => void Promise.all([item.refetch(), cases.refetch(), lookups.refetch()])}
       />
     )

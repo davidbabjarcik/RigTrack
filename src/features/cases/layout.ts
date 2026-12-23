@@ -1,3 +1,5 @@
+import { tf } from '@/lib/i18n'
+
 // Rozloženie v case (0186): časti (napr. šuplíky „Šuplík 1 – SM 57, 58“ alebo „Priehradky“), každá s mriežkou
 // riadkov × stĺpcov, a čo je v ktorej priehradke. Technika po kusoch po jednotlivých kusoch, ostatná s počtom kusov
 // (napr. 6 z 10 SM58 v šuplíku 1, zvyšok inde).
@@ -52,7 +54,7 @@ export function readLayout(raw: unknown): CaseLayout | null {
     const sections = (data.sections as Record<string, unknown>[])
       .filter((section) => section && typeof section === 'object')
       .slice(0, MAX_SECTIONS)
-      .map((section, index) => readSection(section, `Časť ${index + 1}`))
+      .map((section, index) => readSection(section, tf('Časť {0}', index + 1)))
     return sections.length > 0 ? { sections } : null
   }
   if (data.rows === undefined || data.cols === undefined) return null

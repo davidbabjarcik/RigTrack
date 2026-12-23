@@ -214,7 +214,7 @@ export function StaffOverview({ companyId, person, events, userId }: Props) {
               <dt className="text-xs text-muted-foreground">{tx('Zarobil')}</dt>
               <dd className="text-2xl font-semibold tabular-nums">{formatMoney(stats.earned, 'EUR')}</dd>
               <dd className="text-xs text-muted-foreground">
-                {[stats.advances > 0 && `zálohy ${formatMoney(stats.advances, 'EUR')}`, stats.unpaid > 0 && `nevyplatené ${formatMoney(stats.unpaid, 'EUR')}`].filter(Boolean).join(' · ') || tx('všetko vyplatené')}
+                {[stats.advances > 0 && tf('zálohy {0}', formatMoney(stats.advances, 'EUR')), stats.unpaid > 0 && tf('nevyplatené {0}', formatMoney(stats.unpaid, 'EUR'))].filter(Boolean).join(' · ') || tx('všetko vyplatené')}
               </dd>
             </div>
           )}

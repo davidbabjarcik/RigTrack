@@ -14,6 +14,7 @@ import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { describeContent, describeDamage, formatUnits, groupByCase, linePerDay, loanPricing } from './model'
 import { useLoans } from './useLoans'
 import { signatureOf, useLoanSignatures } from './signatures'
+import { inSlovak } from '@/lib/i18n'
 
 // Listina sa tlačí z prehliadača (Tlačiť → Uložiť ako PDF), preto je vždy čierna na bielom
 // a stojí mimo rozloženia aplikácie.
@@ -89,7 +90,7 @@ export function LoanSheetPage() {
   const grouped = groupByCase(loan.items)
   const pricing = loanPricing(loan)
   // Čo sa pri vrátení označilo ako poškodené: „Hlava: poškodené #2“.
-  const damages = loan.items.filter((item) => item.damaged).map((item) => `${nameOf(item.equipmentId)}: ${describeDamage(item)}`)
+  const damages = loan.items.filter((item) => item.damaged).map((item) => `${nameOf(item.equipmentId)}: ${inSlovak(() => describeDamage(item))}`)
   const eur = (amount: number) => formatMoney(amount, 'EUR')
   const rows = [
     ...grouped.cases.map(({ caseId, content }) => {

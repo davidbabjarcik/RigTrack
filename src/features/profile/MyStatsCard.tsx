@@ -30,7 +30,7 @@ export function MyStatsCard({ userId, memberships }: { userId: string; membershi
   const data = stats.data
   const summary = summarize(data, filter)
   const period = filter.year ? (filter.month ? `${filter.year}-${filter.month}` : filter.year) : ''
-  const periodLabel = !filter.year ? 'spolu' : filter.month ? `${MONTH_NAMES[Number(filter.month) - 1]} ${filter.year}` : filter.year
+  const periodLabel = !filter.year ? tx('spolu') : filter.month ? `${tx(MONTH_NAMES[Number(filter.month) - 1])} ${filter.year}` : filter.year
   const companyIds = filter.companyId ? [filter.companyId] : memberships.map((item) => item.companyId)
   const rows = statsByCompany(companyIds, data.events, data.payments, data.minutes, period)
   const years = [...new Set([thisYear, ...data.events.map((item) => item.startsOn.slice(0, 4)), ...data.payments.map((item) => item.date.slice(0, 4))])].sort().reverse()
@@ -69,14 +69,14 @@ export function MyStatsCard({ userId, memberships }: { userId: string; membershi
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label={tx('Akcie')} value={String(summary.events)} hint={tf('{0} {1} na akciách', summary.days, summary.days === 1 ? tx('deň') : summary.days >= 2 && summary.days <= 4 ? 'dni' : tx('dní'))} />
+        <Tile label={tx('Akcie')} value={String(summary.events)} hint={tf('{0} {1} na akciách', summary.days, summary.days === 1 ? tx('deň') : summary.days >= 2 && summary.days <= 4 ? tx('dni') : tx('dní'))} />
         <Tile
           label={tx('Odpracované')}
           value={`${decimal(hoursTotal)} h`}
-          hint={[summary.hoursEvent && `eventy ${decimal(summary.hoursEvent)} h`, summary.hoursCompany && `firma ${decimal(summary.hoursCompany)} h`, summary.hoursHome && `doma ${decimal(summary.hoursHome)} h`].filter(Boolean).join(' · ') || tx('bez záznamov')}
+          hint={[summary.hoursEvent && tf('eventy {0} h', decimal(summary.hoursEvent)), summary.hoursCompany && tf('firma {0} h', decimal(summary.hoursCompany)), summary.hoursHome && tf('doma {0} h', decimal(summary.hoursHome))].filter(Boolean).join(' · ') || tx('bez záznamov')}
         />
-        <Tile label={tx('Odmeny')} value={money(summary.earned)} hint={summary.events > 0 ? `≈ ${money(summary.perEvent)} na akciu` : '—'} />
-        <Tile label={tx('Jazdy')} value={`${decimal(summary.km)} km`} hint={`${summary.drives} ${summary.drives === 1 ? 'jazda' : summary.drives >= 2 && summary.drives <= 4 ? 'jazdy' : tx('jázd')} za volantom`} />
+        <Tile label={tx('Odmeny')} value={money(summary.earned)} hint={summary.events > 0 ? tf('≈ {0} na akciu', money(summary.perEvent)) : '—'} />
+        <Tile label={tx('Jazdy')} value={`${decimal(summary.km)} km`} hint={tf('{0} {1} za volantom', summary.drives, summary.drives === 1 ? tx('jazda') : summary.drives >= 2 && summary.drives <= 4 ? tx('jazdy') : tx('jázd'))} />
       </div>
 
       {summary.months.length > 0 && !filter.month && (
@@ -170,8 +170,8 @@ function MonthBars({ months, format, onPick }: { months: { month: string; value:
             key={item.month}
             type="button"
             role="listitem"
-            title={`${MONTH_NAMES[index]}: ${format(item.value)}`}
-            aria-label={`${MONTH_NAMES[index]}: ${format(item.value)}`}
+            title={`${tx(MONTH_NAMES[index])}: ${format(item.value)}`}
+            aria-label={`${tx(MONTH_NAMES[index])}: ${format(item.value)}`}
             onClick={() => onPick(item.month)}
             className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
           >

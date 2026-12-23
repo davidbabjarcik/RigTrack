@@ -4,296 +4,319 @@
 
 # RigTrack
 
-**Sklad, akcie a podklady pre zvukové a svetelné firmy.**
+**Warehouse, events and show documents for sound and lighting companies.**
 
-![verzia](https://img.shields.io/badge/verzia-14.4-f59e0b)
-![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
+**English** · [Slovensky](README.sk.md)
+
+![version](https://img.shields.io/badge/version-14.5-f59e0b)
+![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
 
-[Otvoriť RigTrack](https://davidbabjarcik.github.io/RigTrack) · [Čo je nové](CHANGELOG.md) · [Čo vie](#čo-vie) · [Spustenie](#spustenie) · [Pre vývojárov](#pre-vývojárov)
+[Open RigTrack](https://davidbabjarcik.github.io/RigTrack) · [What's new](CHANGELOG.en.md) · [Features](#features) · [Getting started](#getting-started) · [For developers](#for-developers)
 
 </div>
 
-RigTrack je webová aplikácia pre požičovne a firmy, ktoré robia zvuk, svetlo a pódiá. Eviduje techniku po kusoch,
-cases a sklad, plánuje akcie s posádkou a pack listom a pripraví podklady, ktoré sa posielajú zvukárom a klubom:
-input list, stage plán, synoptiku, HF plán, site plán a harmonogram. Beží v prehliadači na počítači aj na mobile,
-dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí len svoje dáta.
+RigTrack is a web app for rental houses and companies that do sound, lighting and staging. It keeps track of gear down
+to individual pieces, cases and the warehouse, plans events with crew and pack lists, and prepares the documents you
+send to sound engineers and venues: input list, stage plot, signal flow, RF plan, site plan and schedule. It runs in
+the browser on desktop and mobile, can be added to the home screen, and one account works with several companies –
+each of them sees only its own data.
 
-## Ako to vyzerá
+I'm Slovak, so RigTrack is developed in Slovak too: the app is available in English and Slovak (it follows your
+browser's language and can be switched), while printed documents are in Slovak for now.
+
+## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/stage-plot.png" alt="Stage plán" /><br /><sub><b>Stage plán</b> – pódium v mierke s kanálmi z input listu</sub></td>
-    <td width="50%"><img src="docs/screenshots/synoptic.png" alt="Synoptika" /><br /><sub><b>Synoptika</b> – zapojenie signálu, káble a dĺžky</sub></td>
+    <td width="50%"><img src="docs/screenshots/stage-plot.png" alt="Stage plot" /><br /><sub><b>Stage plot</b> – stage to scale with channels from the input list</sub></td>
+    <td width="50%"><img src="docs/screenshots/synoptic.png" alt="Signal flow" /><br /><sub><b>Signal flow</b> – connections, cables and lengths</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/rf-plan.png" alt="HF plán" /><br /><sub><b>HF plán</b> – intermodulácie, TV kanály a návrh frekvencií</sub></td>
-    <td><img src="docs/screenshots/dmx.png" alt="DMX patch list" /><br /><sub><b>DMX patch list</b> – zo svetiel akcie, s kontrolou adries</sub></td>
+    <td><img src="docs/screenshots/rf-plan.png" alt="RF plan" /><br /><sub><b>RF plan</b> – intermodulation, TV channels and suggested frequencies</sub></td>
+    <td><img src="docs/screenshots/dmx.png" alt="DMX patch list" /><br /><sub><b>DMX patch list</b> – from the lights of an event, with address checks</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/plan.png" alt="Plán skladu" /><br /><sub><b>Plán skladu</b> – regály, palety, hliník a miestnosti</sub></td>
-    <td><img src="docs/screenshots/rack.png" alt="Regál spredu" /><br /><sub><b>Regál spredu</b> – police, palety a cases na nich</sub></td>
+    <td><img src="docs/screenshots/plan.png" alt="Warehouse plan" /><br /><sub><b>Warehouse plan</b> – racking, pallets, truss and rooms</sub></td>
+    <td><img src="docs/screenshots/rack.png" alt="Racking from the front" /><br /><sub><b>Racking from the front</b> – shelves, pallets and the cases on them</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/truss.png" alt="Hliník v sklade" /><br /><sub><b>Hliník v sklade</b> – stohy trussov zhora aj spredu</sub></td>
-    <td><img src="docs/screenshots/case-layout.png" alt="Rozloženie v case" /><br /><sub><b>Rozloženie v case</b> – šuplíky a priehradky</sub></td>
+    <td><img src="docs/screenshots/truss.png" alt="Truss in the warehouse" /><br /><sub><b>Truss in the warehouse</b> – stacks seen from above and from the front</sub></td>
+    <td><img src="docs/screenshots/case-layout.png" alt="Case layout" /><br /><sub><b>Case layout</b> – drawers and compartments</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/sheet-cables.png" alt="Obsah káblového case" /><br /><sub><b>Obsah case</b> – káble podľa dĺžky a farby, QR kód</sub></td>
-    <td><img src="docs/screenshots/poster.png" alt="Plagát inventára" /><br /><sub><b>Plagát inventára</b> – na tlač, do PDF aj PNG</sub></td>
+    <td><img src="docs/screenshots/sheet-cables.png" alt="Contents of a cable case" /><br /><sub><b>Case contents</b> – cables by length and colour, QR code</sub></td>
+    <td><img src="docs/screenshots/poster.png" alt="Inventory poster" /><br /><sub><b>Inventory poster</b> – for printing, PDF and PNG</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/stage.png" alt="Pódium Nivtec" /><br /><sub><b>Pódium Nivtec</b> – dosky, nohy a poradie stavania</sub></td>
-    <td><img src="docs/screenshots/ip.png" alt="IP tabuľka" /><br /><sub><b>IP tabuľka</b> – zariadenia v sieti, tlač A4 / A5</sub></td>
+    <td><img src="docs/screenshots/stage.png" alt="Nivtec stage" /><br /><sub><b>Nivtec stage</b> – decks, legs and build order</sub></td>
+    <td><img src="docs/screenshots/ip.png" alt="IP table" /><br /><sub><b>IP table</b> – devices on the network, A4 / A5 printout</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/invoice.png" alt="Faktúra" /><br /><sub><b>Faktúry</b> – zálohová a konečná z cenovej ponuky</sub></td>
-    <td><img src="docs/screenshots/rating.png" alt="Hodnotenie od klienta" /><br /><sub><b>Hodnotenie</b> – klient ohodnotí akciu cez odkaz</sub></td>
+    <td><img src="docs/screenshots/invoice.png" alt="Invoice" /><br /><sub><b>Invoices</b> – advance and final, from a quote</sub></td>
+    <td><img src="docs/screenshots/rating.png" alt="Client rating" /><br /><sub><b>Rating</b> – the client rates the event through a link</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/kanban.png" alt="Úlohy" /><br /><sub><b>Úlohy</b> – kanban podľa priority, stavu či človeka</sub></td>
-    <td><img src="docs/screenshots/calendar.png" alt="Kalendár" /><br /><sub><b>Kalendár</b> – akcie zo všetkých firiem a kolízie</sub></td>
+    <td><img src="docs/screenshots/kanban.png" alt="Tasks" /><br /><sub><b>Tasks</b> – kanban by priority, status or person</sub></td>
+    <td><img src="docs/screenshots/calendar.png" alt="Calendar" /><br /><sub><b>Calendar</b> – events of all your companies and clashes</sub></td>
   </tr>
 </table>
 
-<sub>Snímky sú z ukážkovej firmy s vymyslenými údajmi.</sub>
+<sub>Screenshots show the Slovak interface with a sample company and made-up data.</sub>
 
-## Najnovšie
+## Latest
 
-| Verzia | Čo pribudlo |
+| Version | What's new |
 |---|---|
-| **14.4** | Vianočný pozdrav od 20. do 26. decembra, každý rok |
-| **14.3** | Úprava viacerých položiek techniky naraz; na ďalší ročník akcie sa jedným zaškrtnutím pridá technika aj posádka z minula |
-| **14.2** | Na mobile sú upozornenia hore len jednoriadkové a po kliknutí na odkaz sa stránka otvorí od začiatku |
-| **14.1** | Klik na číslo v štatistikách otvorí len to, čo ukazuje; zapnuté filtre v Technike ako štítky, filtre bez káblov a podľa konektora |
-| **14.0** | Export frekvencií pre Shure Wireless Workbench, váhy a dva reproboxy v databáze techniky, 14-dňové zálohy v zásadách |
-| **13.19** | Komu sa ukážu odkazy na recenzie (každému, alebo len pri 4–5★), klientské stránky aj po anglicky, meno klienta sa po 24 mesiacoch vymaže |
-| **13.18** | Hodnotenie od klienta: meno a kontakt, úprava do 30 dní, kopírovanie textu a zmazanie adminom |
-| **13.17** | Pri prideľovaní IP sa technika s DHCP vynechá alebo sa tak označí |
-| **13.16** | Demo s novinkami 12.18–13.15 a upozornenie na prekrytie pravidiel IP s DHCP |
-| **13.15** | Automatické pridelenie IP technike podľa pravidiel siete (predvolené alebo vlastné firmy) |
+| **14.5** | English throughout the app and on link pages; English README |
+| **14.4** | Christmas greeting from 20 to 26 December, every year |
+| **14.3** | Edit several equipment items at once; add gear and crew from last year's event with one tick |
+| **14.2** | One-line notices at the top on mobile; pages open from the top after following a link |
+| **14.1** | Clicking a number in the statistics opens exactly that; active equipment filters as chips, filters for no cables and by connector |
+| **14.0** | Frequency export for Shure Wireless Workbench, more weights and speakers in the equipment database, 14-day backups in the privacy policy |
+| **13.19** | Choose who sees the review links (everyone, or only 4–5★), client pages in English, client names erased after 24 months |
+| **13.18** | Client rating: name and contact, editing for 30 days, copying the text, deletion by an admin |
+| **13.17** | Devices on DHCP are skipped or marked when IP addresses are assigned |
+| **13.16** | Demo updated with versions 12.18–13.15; warning when IP rules overlap DHCP |
 
-Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
-
----
-
-## Čo vie
-
-### Technika
-
-- Zariadenia, káble, svetlá, zvuk, truss, pódium a spotrebný materiál – každý druh má vlastné polia
-  (dĺžka a konektor kábla, DMX módy svetla, rozmery boxu, U a hĺbka pre rack…).
-- Výrobca zo zoznamu značiek, model, sériové a inventárne číslo, MAC a IP, Thomann číslo s odkazom; fotky aj cez Ctrl+V.
-- Evidencia po kusoch (#1, #2… alebo vlastné čísla) s históriou každého kusu; drobnosti sa rátajú len na počet.
-- Farebný prúžok podľa kategórie, servisné intervaly a prevádzkové hodiny, hranica pre spotrebný materiál.
-- Sada káblov naraz podľa dĺžok s farbami, kto káble vyrobil alebo či sú kúpené hotové.
-- História nákupov, servisu, výpožičiek a akcií, návratnosť, predaná technika pre účtovníka.
-- Siete – Wi-Fi s QR kódom, IP a MAC adresy techniky, tlač IP tabuľky.
-- Programy a licencie, export a import do Excelu, plagát inventára.
-
-### Cases a sklad
-
-- Obsah, hmotnosť, rozmery, umiestnenie a kontroly obsahu po položkách (kto a kedy).
-- Šablóny cases, štítok case a hárok s obsahom (aj podľa rozloženia, s fotkami), tlač naraz ako ZIP.
-- Rozloženie v case – šuplíky a priehradky, čo leží v ktorej; rovnaké rozloženie pre celú sadu.
-- Inventúra skenovaním QR kódov – čo chýba, čo je vonku a čo je navyše.
-- Plán skladu – regály s policami a paletami, palety na zemi, hliník v stohoch, kde ktorý case leží.
-
-### Akcie a výpožičky
-
-- Výpožička: rezervácia → vydanie → vrátenie, kolízie termínov stráži databáza, zapožičacia listina.
-- Akcia: technika aj celé cases, posádka, viacdňový program, organizátor, doprava, fotky a dokumenty.
-- Pack list s pripomienkami (4 repráky → 4 káble NL4), balíky a šablóny akcií, náhrada zo skladu.
-- Interiér / exteriér, elektrina, predpoveď počasia pri akcii vonku.
-- Import z Capture (Equipment Report), opakované akcie podľa minulého ročníka.
-- Externista potvrdí termín cez odkaz, DJ hrania, hodnotenie od klienta a zisk z akcie.
-- Kalkulačky: pódium Nivtec, delay (topy ↔ suby, delay veža, cardioid, end-fire), LED steny, plán nakladania.
-
-### Podklady k akcii
-
-- **Input / output list** – kanály s mikrofónom, stageboxom, phantomom a farbou, výstupy s mixom; varovania,
-  CSV, návrh z PDF ridera a scéna pre Behringer X32 / M32.
-- **Racky 19"** – osadenie spredu aj zozadu ťahaním, váha, príkon, hĺbka, PDF a šablóny.
-- **Stage plán** – pódium v mierke s kanálmi z input listu, PDF A4 / A3.
-- **Synoptika** – blokové zapojenie so signálom, káblom a dĺžkou, súhrn káblov.
-- **HF plán** – intermodulácie 3. a 5. rádu, TV kanály, návrh frekvencií, spektrum, CSV a súbor pre Shure WWB.
-- **Site plán** – mapa so značkami a trasami káblov; káble sa doplnia do pack listu.
-- **Harmonogram** – get-in, soundcheck, vystúpenia a prestavby po dňoch, pri festivale po pódiách.
-- **Verzie a zdieľanie** – každý podklad má verzie a odkaz len na čítanie pre konkrétneho príjemcu
-  s platnosťou, záznamom zobrazení a zvýraznenými zmenami.
-- **Turné** – podklady sa skopírujú na ďalšie zastávky. **Dopyty na prenájom** – viac požičovní naraz, porovnanie odpovedí.
-
-### Servis, vozidlá a nákupy
-
-- Opravy a kontroly s prílohami a nákladmi, adresár servisov.
-- Vozidlá: STK, EK, diaľničná známka, poistky, tankovanie a nákladný priestor.
-- Nákupy s položkami, z ktorých vzniká technika; import faktúr z Thomannu, nákupy z bazárov.
-
-### Ponuky, zmluvy a faktúry
-
-- Cenové ponuky z techniky akcie s verziami a odkazom pre klienta na prijatie.
-- Zmluvy z údajov akcie s podpisom cez odkaz.
-- Zálohové a konečné faktúry s odpočtom zálohy, IBAN a variabilným symbolom; vystavenú faktúru nemožno meniť.
-
-### Firma a ľudia
-
-- Zamestnanci so zručnosťami a dostupnosťou, certifikácie, odmeny a výpis za mesiac.
-- Úlohy (zoznam aj kanban), návrhy, kalendár s exportom do .ics, upozornenia a história zmien.
-- Štatistiky, týždenný prehľad e-mailom, hlásenia chýb, kôš na 30 dní, záloha firmy do Excelu.
-- Roly a oprávnenia s výnimkami pre jednotlivých členov, registrácia len na pozvánku, dvojfaktorové prihlásenie.
-- Svetlý a tmavý režim, slovenčina a angličtina, demo firma s ukážkovými údajmi.
+The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
 ---
 
-## Bezpečnosť
+## Features
 
-Oddelenie firiem a všetky oprávnenia stráži databáza (Row Level Security v Supabase); aplikácia len skrýva
-ovládanie, ktoré by aj tak neprešlo. Admin má vždy všetko, aby sa firma nemohla zamknúť. Do aplikácie patrí len
-verejný publishable kľúč Supabase, nikdy service-role kľúč.
+### Equipment
 
-## Obmedzenia
+- Devices, cables, lights, audio, truss, staging and consumables – each kind has its own fields (cable length and
+  connector, DMX modes of a light, box dimensions, rack units and depth…).
+- Manufacturer from a brand list, model, serial and inventory number, MAC and IP, Thomann article number with a link;
+  photos can also be pasted with Ctrl+V.
+- Piece-by-piece records (#1, #2… or your own numbers) with a history for every piece; small items are only counted.
+- Colour stripe by category, service intervals and operating hours, minimum stock for consumables.
+- A whole set of cables at once by length with colours, who made the cables or whether they were bought ready-made.
+- History of purchases, service, loans and events, return on investment, sold equipment for your accountant.
+- Networks – Wi-Fi with a QR code, IP and MAC addresses of equipment, printed IP table.
+- Software and licences, Excel export and import, inventory poster.
 
-- Bez internetu nefunguje – dáta sa čítajú aj zapisujú priamo do databázy.
-- Plán nakladania, plán skladu, pódium Nivtec a kalkulačky Delay a LED sú vo fáze vývoja – výsledok treba skontrolovať.
-- Import techniky na akciu pozná zatiaľ len Equipment Report z Capture.
-- Počasie poskytuje Open-Meteo, km a mapu OpenStreetMap (Nominatim, OSRM); posiela sa len miesto a dátumy akcie.
-- Fotky a dokumenty sú v úložisku Supabase.
+### Cases and warehouse
+
+- Contents, weight, dimensions, location and item-by-item content checks (who and when).
+- Case templates, case labels and contents sheets (also by layout, with photos), printed all at once as a ZIP.
+- Case layout – drawers and compartments and what lies where; one layout for a whole set.
+- Stocktake by scanning QR codes – what is missing, what is out and what is extra.
+- Warehouse plan – racking with shelves and pallets, pallets on the floor, truss in stacks, where each case is.
+
+### Events and loans
+
+- Loan: reservation → hand-over → return, date clashes guarded by the database, delivery note.
+- Event: gear and whole cases, crew, multi-day programme, organiser, transport, photos and documents.
+- Pack list with reminders (4 speakers → 4 NL4 cables), event packages and templates, substitutes from the warehouse.
+- Indoor / outdoor, power, weather forecast for outdoor events.
+- Import from Capture (Equipment Report), recurring events based on last year's.
+- Freelancers confirm dates through a link, DJ gigs, client rating and event profit.
+- Calculators: Nivtec stage, delay (tops ↔ subs, delay tower, cardioid, end-fire), LED walls, loading plan.
+
+### Show documents
+
+- **Input / output list** – channels with microphone, stagebox, phantom and colour, outputs with mixes; warnings,
+  CSV, draft from a PDF rider and a scene file for Behringer X32 / M32.
+- **19" racks** – front and rear layout by drag and drop, weight, power draw, depth, PDF and templates.
+- **Stage plot** – stage to scale with channels from the input list, PDF A4 / A3.
+- **Signal flow** – block diagram with signal, cable and length, cable summary.
+- **RF plan** – 3rd and 5th order intermodulation, TV channels, suggested frequencies, spectrum, CSV and a file for
+  Shure WWB.
+- **Site plan** – map with markers and cable routes; cables are added to the pack list.
+- **Schedule** – get-in, soundcheck, performances and changeovers by day, by stage at festivals.
+- **Versions and sharing** – every document has versions and a read-only link for a particular recipient with an
+  expiry date, a view log and highlighted changes.
+- **Tours** – documents are copied to the next stops. **Rental requests** – several rental houses at once, answers
+  compared.
+
+### Service, vehicles and purchasing
+
+- Repairs and inspections with attachments and costs, directory of service companies.
+- Vehicles: roadworthiness and emission tests, motorway vignette, insurance, refuelling and cargo space.
+- Purchases with items that become equipment; import of Thomann invoices, second-hand purchases.
+
+### Quotes, contracts and invoices
+
+- Quotes built from the gear of an event, with versions and a link where the client can accept them.
+- Contracts from event data, signed through a link.
+- Advance and final invoices with the advance deducted, IBAN and payment reference; an issued invoice cannot be changed.
+
+### Company and people
+
+- Staff with skills and availability, certifications, rewards and a monthly statement.
+- Tasks (list and kanban), suggestions, calendar with .ics export, notifications and change history.
+- Statistics, weekly e-mail summary, bug reports, 30-day recycle bin, company backup to Excel.
+- Roles and permissions with per-member exceptions, sign-up by invitation only, two-factor sign-in.
+- Light and dark mode, English and Slovak, demo company with sample data.
 
 ---
 
-## Spustenie
+## Security
+
+Companies are separated and every permission is enforced by the database (Row Level Security in Supabase); the app
+only hides controls that would be refused anyway. An admin always has everything, so a company cannot lock itself out.
+Only the public Supabase publishable key belongs in the app, never the service-role key.
+
+## Limitations
+
+- It does not work without internet – data is read from and written to the database directly.
+- Printed documents (quotes, contracts, invoices, labels and sheets) and the column names in Excel files are mostly
+  Slovak for now.
+- The loading plan, warehouse plan, Nivtec stage and the Delay and LED calculators are still in development – check the
+  results.
+- Importing gear into an event so far understands only the Equipment Report from Capture.
+- Weather comes from Open-Meteo, distances and maps from OpenStreetMap (Nominatim, OSRM); only the place and dates of
+  the event are sent.
+- Photos and documents are kept in Supabase Storage.
+
+---
+
+## Getting started
 
 ```bash
 npm install
 npm run dev
 ```
 
-Aplikácia beží na `http://localhost:5173`. Bez databázy sa zobrazí iba kostra bez prihlásenia.
+The app runs on `http://localhost:5173`. Without a database only the shell without sign-in is shown.
 
 <details>
-<summary><b>Pripojenie Supabase</b></summary>
+<summary><b>Connecting Supabase</b></summary>
 
-1. Vytvor projekt na supabase.com.
-2. **Nová inštalácia:** v SQL Editore spusti `supabase/baseline.sql` – celá databáza naraz (stav po migrácii `0058`),
-   potom `supabase/update-all.sql`.
-   **Existujúca databáza:** `supabase/check-migrations.sql` ukáže, ktoré migrácie chýbajú. Najjednoduchšie je vložiť
-   celý `supabase/update-all.sql` (migrácie od `0086` po najnovšiu a opravné `0071`, `0072`) – dá sa spustiť aj opakovane.
-   Staršie migrácie `0020`–`0048` sú v `supabase/upgrade/`, `0049` a vyššie v `supabase/migrations/`.
-3. V Authentication → URL Configuration nastav Site URL a medzi Redirect URLs pridaj `<adresa>/auth/update-password`.
-4. Potvrdzovanie e-mailu (Authentication → Sign In / Providers → Email → Confirm email) nechaj **zapnuté** –
-   pozvánky do firmy sa viažu na potvrdenú adresu.
-5. V Authentication → Providers → Email nastav požiadavky na heslo (malé a veľké písmená, číslice a symboly).
-6. Skopíruj `.env.example` do `.env.local` a doplň Project URL a publishable kľúč.
+1. Create a project on supabase.com.
+2. **New installation:** run `supabase/baseline.sql` in the SQL Editor – the whole database at once (state after
+   migration `0058`), then `supabase/update-all.sql`.
+   **Existing database:** `supabase/check-migrations.sql` shows which migrations are missing. The easiest way is to
+   paste the whole `supabase/update-all.sql` (migrations from `0086` to the latest and the fixes `0071`, `0072`) – it
+   can be run repeatedly. Older migrations `0020`–`0048` are in `supabase/upgrade/`, `0049` and higher in
+   `supabase/migrations/`.
+3. In Authentication → URL Configuration set the Site URL and add `<address>/auth/update-password` to Redirect URLs.
+4. Keep e-mail confirmation (Authentication → Sign In / Providers → Email → Confirm email) **on** – company
+   invitations are tied to the confirmed address.
+5. In Authentication → Providers → Email set the password requirements (lower and upper case letters, digits and
+   symbols).
+6. Copy `.env.example` to `.env.local` and fill in the Project URL and the publishable key.
 
 </details>
 
 <details>
-<summary><b>Registrácia len na pozvánku</b></summary>
+<summary><b>Sign-up by invitation only</b></summary>
 
-Zapni v Supabase **Authentication → Hooks → Before User Created → Postgres function → `public.hook_require_invitation`**.
-Potom si účet vytvorí len e-mail, ktorý má pozvánku do niektorej firmy (admin ju pridá v Nastaveniach → Členovia).
-Bez hooku sa môže zaregistrovať ktokoľvek, len bez pozvánky neuvidí žiadnu firmu.
+In Supabase turn on **Authentication → Hooks → Before User Created → Postgres function →
+`public.hook_require_invitation`**. Then only an e-mail that has an invitation to some company can create an account
+(an admin adds it in Settings → Members). Without the hook anybody can register, they just see no company without an
+invitation.
 
 </details>
 
 <details>
-<summary><b>E-maily – hlásenia chýb a týždenný prehľad</b></summary>
+<summary><b>E-mails – bug reports and weekly summary</b></summary>
 
-1. Označ seba ako vývojára (v SQL Editore, raz):
-   `insert into public.app_developers (user_id) select id from auth.users where email = 'tvoj@email';`
-2. Na resend.com založ účet, over doménu odosielateľa a vytvor API kľúč.
-3. Nasaď funkcie cez Supabase CLI z koreňa repozitára:
+1. Mark yourself as the developer (in the SQL Editor, once):
+   `insert into public.app_developers (user_id) select id from auth.users where email = 'your@email';`
+2. Create an account on resend.com, verify the sender domain and create an API key.
+3. Deploy the functions with the Supabase CLI from the repository root:
    ```bash
    npx supabase login
-   npx supabase link --project-ref <ref-projektu>
+   npx supabase link --project-ref <project-ref>
    npx supabase functions deploy notify-bug-report
    npx supabase functions deploy notify-new-event
    npx supabase functions deploy weekly-digest --no-verify-jwt
-   npx supabase secrets set RESEND_API_KEY=re_... BUG_REPORT_FROM="RigTrack <chyby@tvoja-domena.sk>" APP_URL=https://<používateľ>.github.io/RigTrack
+   npx supabase secrets set RESEND_API_KEY=re_... BUG_REPORT_FROM="RigTrack <bugs@your-domain.com>" APP_URL=https://<user>.github.io/RigTrack
    ```
 
-Kým funkcie nie sú nasadené, hlásenia sa len uložia a ukážu v aplikácii. Týždenný prehľad používa rovnaké tajomstvo
-a adresu z Vault ako push upozornenia; bez nich ulož do Vault `weekly_digest_url` a `weekly_digest_secret` a ten istý
-reťazec nastav ako `WEEKLY_DIGEST_SECRET` v Edge Functions → Secrets.
+Until the functions are deployed, reports are only saved and shown in the app. The weekly summary uses the same secret
+and address from Vault as push notifications; without them save `weekly_digest_url` and `weekly_digest_secret` to
+Vault and set the same string as `WEEKLY_DIGEST_SECRET` in Edge Functions → Secrets.
 
 </details>
 
 <details>
-<summary><b>Push upozornenia na mobil</b></summary>
+<summary><b>Push notifications on mobile</b></summary>
 
-Najjednoduchšie cez sprievodcu v aplikácii: **Výber firmy → Vývojár → Push upozornenia – nastavenie**.
+The easiest way is the guide in the app: **Choose a company → Developer → Push notifications – setup**.
 
-1. Vygeneruj kľúče tlačidlom v sprievodcovi (vzniknú v prehliadači, nikam sa neukladajú).
-2. Ulož ich v Supabase → Edge Functions → Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
-   (mailto:…), `PUSH_WEBHOOK_SECRET` – len tam, nikdy nie do kódu ani `.env`.
-3. Nasaď funkciu `send-push` (kód z `supabase/functions/send-push/index.ts`) s vypnutým **Verify JWT**.
-4. V SQL Editore spusti SQL zo sprievodcu – uloží adresu funkcie a tajomstvo do Vault.
-5. Skontroluj tlačidlom v sprievodcovi. Každý si potom upozornenia zapne v **Nastavenia → Účet**
-   (na iPhone len z aplikácie pridanej na plochu, iOS 16.4+).
-
-</details>
-
-<details>
-<summary><b>Automatická záloha databázy</b></summary>
-
-Každú nedeľu v noci GitHub Action `Záloha databázy` stiahne celú databázu cez Supabase CLI, **zašifruje ju** (GPG, AES-256)
-a uloží ako artefakt behu na 30 dní. Do repozitára sa záloha nikdy neukladá.
-
-1. V GitHub → Settings → Secrets and variables → Actions pridaj `SUPABASE_DB_URL` (Session pooler connection string
-   zo Supabase → Connect) a `BACKUP_PASSPHRASE` (dlhé náhodné heslo, ulož si ho aj inde).
-2. Vyskúšaj: Actions → Záloha databázy → Run workflow.
-3. Obnova: `gpg --decrypt rigtrack-backup.tar.gz.gpg > rigtrack-backup.tar.gz && tar -xzf rigtrack-backup.tar.gz`.
+1. Generate the keys with the button in the guide (they are created in the browser and not stored anywhere).
+2. Save them in Supabase → Edge Functions → Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (mailto:…), `PUSH_WEBHOOK_SECRET` – only there, never in the code or `.env`.
+3. Deploy the `send-push` function (code from `supabase/functions/send-push/index.ts`) with **Verify JWT** turned off.
+4. Run the SQL from the guide in the SQL Editor – it saves the function address and the secret to Vault.
+5. Check with the button in the guide. Everyone then turns notifications on in **Settings → Account** (on iPhone only
+   from the app added to the home screen, iOS 16.4+).
 
 </details>
 
 <details>
-<summary><b>Nasadenie na GitHub Pages</b></summary>
+<summary><b>Automatic database backup</b></summary>
 
-Workflow `.github/workflows/pages.yml` pri každom pushe do `main` spustí testy, zbuilduje aplikáciu a nasadí ju.
+Every Sunday night the GitHub Action `Záloha databázy` (database backup) downloads the whole database with the
+Supabase CLI, **encrypts it** (GPG, AES-256) and stores it as a run artifact for 30 days. The backup is never stored
+in the repository.
+
+1. In GitHub → Settings → Secrets and variables → Actions add `SUPABASE_DB_URL` (Session pooler connection string from
+   Supabase → Connect) and `BACKUP_PASSPHRASE` (a long random password, keep a copy elsewhere too).
+2. Try it: Actions → Záloha databázy → Run workflow.
+3. Restore: `gpg --decrypt rigtrack-backup.tar.gz.gpg > rigtrack-backup.tar.gz && tar -xzf rigtrack-backup.tar.gz`.
+
+</details>
+
+<details>
+<summary><b>Deploying to GitHub Pages</b></summary>
+
+The workflow `.github/workflows/pages.yml` runs the tests, builds the app and deploys it on every push to `main`.
 
 1. **Settings → Pages → Source: GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables** – `VITE_SUPABASE_URL` a `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. V Supabase → Authentication → URL Configuration pridaj `https://<používateľ>.github.io/RigTrack/`
-   a `https://<používateľ>.github.io/RigTrack/auth/update-password`.
+2. **Settings → Secrets and variables → Actions → Variables** – `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. In Supabase → Authentication → URL Configuration add `https://<user>.github.io/RigTrack/` and
+   `https://<user>.github.io/RigTrack/auth/update-password`.
 
-Aplikácia beží v podpriečinku `/RigTrack/` (premenná `BASE_PATH` pri builde).
+The app runs in the `/RigTrack/` subfolder (the `BASE_PATH` variable at build time).
 
 </details>
 
 <details>
-<summary><b>Nasadenie na vlastný server</b></summary>
+<summary><b>Deploying to your own server</b></summary>
 
-Docker + Cloudflare Tunnel: netreba otvárať porty ani riešiť certifikát.
+Docker + Cloudflare Tunnel: no open ports and no certificates to manage.
 
-1. `npm run package` vytvorí priečinok `release/`.
-2. Skopíruj ho na server a spusti v ňom `docker compose up -d` – aplikácia beží na porte 8080.
-3. V Cloudflare tuneli pridaj Public Hostname (napr. `rigtrack.tvoja-domena.sk`) so službou `http://IP-servera:8080`.
+1. `npm run package` creates the `release/` folder.
+2. Copy it to the server and run `docker compose up -d` in it – the app runs on port 8080.
+3. In the Cloudflare tunnel add a Public Hostname (e.g. `rigtrack.your-domain.com`) with the service
+   `http://server-IP:8080`.
 
-Zostavenie priamo na serveri: naklonuj repozitár, skopíruj `.env.example` do `.env` a spusti `docker compose up -d --build`
-(s vlastným tunelom doplň `TUNNEL_TOKEN` a `--profile tunnel`).
+To build directly on the server: clone the repository, copy `.env.example` to `.env` and run
+`docker compose up -d --build` (with your own tunnel add `TUNNEL_TOKEN` and `--profile tunnel`).
 
 </details>
 
 ---
 
-## Pre vývojárov
+## For developers
 
-| Príkaz | Čo robí |
+| Command | What it does |
 |---|---|
-| `npm run dev` | vývojový server |
-| `npm run build` | kontrola typov a produkčný build |
-| `npm run preview` | náhľad produkčného buildu |
-| `npm run package` | balík `release/` na nasadenie |
+| `npm run dev` | development server |
+| `npm run build` | type check and production build |
+| `npm run preview` | preview of the production build |
+| `npm run package` | `release/` bundle for deployment |
 | `npm run lint` | ESLint |
-| `npm test` | testy (Vitest) vrátane testov databázy v PGlite |
-| `npm run db:update` | pregeneruje `supabase/update-all.sql` po pridaní migrácie |
+| `npm test` | tests (Vitest) including database tests in PGlite |
+| `npm run db:update` | regenerates `supabase/update-all.sql` after adding a migration |
 
-- `src/features/<modul>/` – `model.ts` (pravidlá a výpočty s testami), `api.ts` (dotazy) a obrazovky.
-- `src/lib/`, `src/components/` – navigácia, oprávnenia, preklady, formátovanie a prvky rozhrania.
-- `supabase/migrations/` – zmeny databázy, `supabase/tests/` – testy pravidiel prístupu (bežia v pamäti).
-- `e2e/` – testy v prehliadači (Playwright); `SHOTS=1 npx playwright test e2e/screenshots.e2e.ts` obnoví časť snímok.
-- Verzia sa berie z `package.json`; pri novej verzii pribudne záznam v [CHANGELOG.md](CHANGELOG.md) a riadok v „Najnovšie“.
+- `src/features/<module>/` – `model.ts` (rules and calculations with tests), `api.ts` (queries) and screens.
+- `src/lib/`, `src/components/` – navigation, permissions, translations (`src/lib/i18n-en.json`), formatting and UI
+  parts.
+- `supabase/migrations/` – database changes, `supabase/tests/` – access rule tests (run in memory).
+- `e2e/` – browser tests (Playwright); `SHOTS=1 npx playwright test e2e/screenshots.e2e.ts` retakes some screenshots.
+- The code is written in Slovak where it talks to people: texts are wrapped in `tx()` / `tf()` and translated through
+  the dictionary.
+- The version comes from `package.json`; a new version adds an entry to [CHANGELOG.md](CHANGELOG.md) and
+  [CHANGELOG.en.md](CHANGELOG.en.md) and a row to “Latest” in both READMEs.
 
 ---
 

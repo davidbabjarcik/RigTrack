@@ -22,6 +22,7 @@ import { AddToPrintButton } from '@/features/print/AddToPrintButton'
 import { clampQrMm, QR_MM_MAX, QR_MM_MIN, QR_SIZE_LABELS, QR_SIZES, useCompanyPrefs, type QrSize } from '@/features/print/api'
 import { cn } from '@/lib/utils'
 import { useUserPrefs } from '@/features/settings/userPrefs'
+import { tf } from '@/lib/i18n'
 
 /** Samotný QR kód ako PNG (bez textu, s malým bielym okrajom, aby sa dal naskenovať). */
 async function downloadQr(item: { url: string; name: string; number: string }) {
@@ -82,7 +83,7 @@ export function QrLabelsPage() {
     return found ? caseTitle(found) : undefined
   }
   const records: LabelRecord[] = isSpots
-    ? (plan.data?.spots ?? []).filter((spot) => !isStructure(spot.kind)).map((spot) => ({ id: spot.id, key: spot.id, name: spot.name, number: spot.levels > 1 ? `${spot.levels} poschodia` : '', kind: 'spot' as const }))
+    ? (plan.data?.spots ?? []).filter((spot) => !isStructure(spot.kind)).map((spot) => ({ id: spot.id, key: spot.id, name: spot.name, number: spot.levels > 1 ? tf('{0} poschodia', spot.levels) : '', kind: 'spot' as const }))
     : isCases
       ? (cases.data ?? []).map((item) => ({ id: item.id, key: item.id, name: caseTitle(item), number: item.inventoryNumber, kind: 'case' as const }))
       : // Technika po kusoch: každý kus (#1, #2…) má vlastný štítok s QR.
@@ -123,7 +124,7 @@ export function QrLabelsPage() {
               }}
             >
               <Download className="size-4" aria-hidden />
-              {items.length === 1 ? 'Stiahnuť QR (PNG)' : `Stiahnuť všetky QR (${items.length} PNG)`}
+              {items.length === 1 ? 'Stiahnuť QR (PNG)' : tf('Stiahnuť všetky QR ({0} PNG)', items.length)}
             </Button>
           )}
           {(isCases || type === 'equipment') && items.length > 0 && (
@@ -199,7 +200,7 @@ export function QrLabelsPage() {
         <ul className={cn('grid gap-3', !custom && look.grid)} style={custom ? { gridTemplateColumns: `repeat(auto-fill, ${mm + 8}mm)`, justifyContent: 'center' } : undefined}>
           {items.map((item) => (
             <li key={item.id} className={cn('flex break-inside-avoid flex-col items-center rounded-lg border border-neutral-400 text-center', custom ? 'p-[4mm]' : look.card)}>
-              <QrCode text={item.url} label={`QR kód: ${item.name}`} className={cn('w-full', !custom && look.qr)} style={custom ? { width: `${mm}mm`, maxWidth: `${mm}mm` } : undefined} />
+              <QrCode text={item.url} label={tf('QR kód: {0}', item.name)} className={cn('w-full', !custom && look.qr)} style={custom ? { width: `${mm}mm`, maxWidth: `${mm}mm` } : undefined} />
               {text.name && <p className={cn('mt-1 line-clamp-2 font-bold', !custom && look.name)} style={custom ? { fontSize: `${Math.max(2.6, mm * 0.085)}mm`, lineHeight: 1.15 } : undefined}>
                 {item.name}
               </p>}

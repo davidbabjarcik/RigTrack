@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AUDIO_TYPE_LABELS, KIND_LABELS, type AudioType, type Equipment, type EquipmentKind, type Lookup } from '@/features/equipment/model'
 import { getSupabase } from '@/lib/supabase/client'
 import type { CompanyEvent } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 // Pripomienky pri eventoch a výpožičkách: pravidlá „keď je tam X, pripomeň Y“.
 // Napr. pasívne repro alebo zosilňovač → kabeláž NL4 (na každý kus jeden kábel); svetlá → case s hákmi.
@@ -91,12 +92,12 @@ export function reminders(lines: Line[], rules: EventRule[], equipment: Equipmen
     const have = count(rule.need)
     if (rule.amount.mode === 'any') {
       if (have > 0) continue
-      result.push({ rule, missing: 1, text: rule.message || `${capitalize(where)} je ${describe(rule.when)} – netreba aj ${describe(rule.need)}?` })
+      result.push({ rule, missing: 1, text: rule.message || tf('{0} je {1} – netreba aj {2}?', capitalize(tx(where)), describe(rule.when), describe(rule.need)) })
       continue
     }
     const needed = Math.ceil(triggers * rule.amount.factor - 1e-9)
     if (have >= needed) continue
-    const detail = `${where} je ${triggers} × ${describe(rule.when)}, treba ${needed} × ${describe(rule.need)}, je ${have}`
+    const detail = tf('{0} je {1} × {2}, treba {3} × {4}, je {5}', tx(where), triggers, describe(rule.when), needed, describe(rule.need), have)
     result.push({ rule, missing: needed - have, text: rule.message ? `${rule.message} (${detail})` : `${capitalize(detail)}.` })
   }
   return result
@@ -113,11 +114,11 @@ export function eventReminders(event: Pick<CompanyEvent, 'equipment'>, rules: Ev
 export function describeMatcher(rule: Matcher, lookups: { equipment: Equipment[]; categories: Lookup[]; cases: { id: string; name: string }[] }) {
   switch (rule.type) {
     case 'equipment':
-      return lookups.equipment.find((item) => item.id === rule.value)?.name ?? 'zmazaná technika'
+      return lookups.equipment.find((item) => item.id === rule.value)?.name ?? tx('zmazaná technika')
     case 'category':
-      return `kategória ${lookups.categories.find((item) => item.id === rule.value)?.name ?? '(zmazaná)'}`
+      return tf('kategória {0}', lookups.categories.find((item) => item.id === rule.value)?.name ?? tx('(zmazaná)'))
     case 'case':
-      return `case ${lookups.cases.find((item) => item.id === rule.value)?.name ?? '(zmazaný)'}`
+      return `case ${lookups.cases.find((item) => item.id === rule.value)?.name ?? tx('(zmazaný)')}`
     case 'kind':
       return (KIND_LABELS[rule.value as EquipmentKind] ?? rule.value).toLowerCase()
     case 'audioType':

@@ -84,7 +84,7 @@ export function PartnerDetailPage() {
                   <span className="block truncate text-sm text-muted-foreground">
                     {[
                       event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`,
-                      kind === 'organizer' ? 'organizátor' : 'partner',
+                      kind === 'organizer' ? tx('organizátor') : 'partner',
                       event.venue,
                       history.seesIncome && revenue > 0 && money(revenue),
                     ]
@@ -94,7 +94,7 @@ export function PartnerDetailPage() {
                 </Link>
                 <EventStatusBadge status={event.status} endsOn={event.endsOn} />
                 {canEdit && event.startsOn >= today && (
-                  <Link to={`/events/${event.id}/quote`} className="inline-flex shrink-0 items-center gap-1 text-sm text-accent hover:underline" aria-label={`Ponuka: ${event.name}`}>
+                  <Link to={`/events/${event.id}/quote`} className="inline-flex shrink-0 items-center gap-1 text-sm text-accent hover:underline" aria-label={tf('Ponuka: {0}', event.name)}>
                     <Receipt className="size-4" aria-hidden />{tx('Ponuka')}</Link>
                 )}
               </li>
@@ -117,7 +117,7 @@ export function PartnerDetailPage() {
                         {formatDate(loan.startsOn)} – {formatDate(loan.endsOn)}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {[`${loan.items.reduce((sum, item) => sum + item.quantity, 0)} ks techniky`, pricing.priced && money(pricing.total)].filter(Boolean).join(' · ')}
+                        {[tf('{0} ks techniky', loan.items.reduce((sum, item) => sum + item.quantity, 0)), pricing.priced && money(pricing.total)].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                     <LoanStatusBadge loan={loan} today={today} />

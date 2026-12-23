@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { tf } from '@/lib/i18n'
 
 // Zodpovedá check constraint v 0014_loans.sql; case položky je z 0024_loan_cases.sql.
 export const LOAN_STATUSES = ['reserved', 'issued', 'returned', 'damaged'] as const
@@ -52,7 +53,7 @@ export type Loan = {
   items: LoanItem[]
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Zadajte dátum')
 const money = z.number('Zadajte číslo').min(0, 'Nemôže byť záporné').max(10_000_000).optional()
 
@@ -123,8 +124,8 @@ export function describeContent(
 /** Čo sa z položky vrátilo poškodené, slovom; prázdne, ak nič. */
 export function describeDamage(item: Pick<LoanItem, 'damaged' | 'quantity' | 'damagedUnits' | 'damagedQuantity'>) {
   if (!item.damaged) return ''
-  if (item.damagedUnits.length > 0) return `poškodené ${formatUnits(item.damagedUnits)}`
-  return item.quantity > 1 && item.damagedQuantity > 0 ? `poškodené ${item.damagedQuantity} ks` : 'poškodené'
+  if (item.damagedUnits.length > 0) return tf('poškodené {0}', formatUnits(item.damagedUnits))
+  return item.quantity > 1 && item.damagedQuantity > 0 ? tf('poškodené {0} ks', item.damagedQuantity) : 'poškodené'
 }
 
 /** Otvorená výpožička: technika je rezervovaná alebo vonku. */

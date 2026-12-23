@@ -221,7 +221,7 @@ export function QuotePage() {
                   <span className="font-medium">{money(item.total)}</span>
                   {canEdit ? (
                     <select
-                      aria-label={`Stav ponuky ${quoteNumber(item)}`}
+                      aria-label={tf('Stav ponuky {0}', quoteNumber(item))}
                       className="h-8 rounded-md border px-1.5 text-sm"
                       value={item.status}
                       onChange={(e) => status.mutate({ quoteId: item.id, value: e.target.value as QuoteStatus })}
@@ -279,7 +279,7 @@ export function QuotePage() {
         )}
         {(save.isError || status.isError || remove.isError) && <p className="text-sm text-red-700">{tx('Nepodarilo sa uložiť. Táto časť databázy ešte nemusí byť pripravená (migrácia 0093).')}</p>}
       </div>
-      <PaperSheet sheetRef={sheet} marginMm={14}>
+      <PaperSheet translate sheetRef={sheet} marginMm={14}>
 
       {shown ? <QuoteDocument doc={shown.doc} number={quoteNumber(shown)} /> : <QuoteDocument doc={live} />}
       </PaperSheet>

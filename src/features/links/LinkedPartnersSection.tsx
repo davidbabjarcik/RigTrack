@@ -29,7 +29,7 @@ export function LinkedPartnersSection({ companyId, own, canEdit }: { companyId: 
               <Building2 className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-medium break-words">{partner.name}</p>
-                <p className="text-muted-foreground">{[partner.ico && `IČO ${partner.ico}`, partner.address, `zdieľa ${partner.companyName}`].filter(Boolean).join(' · ')}</p>
+                <p className="text-muted-foreground">{[partner.ico && tf('IČO {0}', partner.ico), partner.address, tf('zdieľa {0}', partner.companyName)].filter(Boolean).join(' · ')}</p>
               </div>
               {canEdit &&
                 (have(partner) ? (

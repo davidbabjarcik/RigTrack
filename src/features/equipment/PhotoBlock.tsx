@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { usePastedImage } from '@/lib/usePastedImage'
 import { Button } from '@/components/ui/button'
 import { fetchPhotoUrl, PHOTO_URL_STALE_MS } from './photo'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 type Props = {
   /** Kľúč dotazu vlastníka fotky; odkaz na obrázok sa ukladá pod ním. */
@@ -40,7 +40,7 @@ export function PhotoBlock({ queryKey, name, photoPath, canEdit, onUpload, onRem
   return (
     <div className="mb-6">
       {photoPath && url.data && (
-        <img src={url.data} alt={`Fotka: ${name}`} className="mb-3 max-h-80 w-full rounded-xl border bg-surface object-contain" />
+        <img src={url.data} alt={tf('Fotka: {0}', name)} className="mb-3 max-h-80 w-full rounded-xl border bg-surface object-contain" />
       )}
       {photoPath && url.isError && (
         <p role="alert" className="mb-3 text-sm text-destructive">{tx('Fotku sa nepodarilo načítať.')}</p>

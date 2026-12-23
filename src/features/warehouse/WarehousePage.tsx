@@ -170,7 +170,7 @@ export function WarehousePage() {
       if (item.spotId === selected.id) return tf('✓ {0} už tu je.', item.name)
       const into = placeTarget(selected, item)
       place.mutate({ caseId: item.id, spotId: selected.id, ...into })
-      return `✓ ${item.name} → ${describeSpot(selected, into.level, into.bay)}${into.pallet ? `, paleta ${into.pallet}` : ''}`
+      return `✓ ${item.name} → ${describeSpot(selected, into.level, into.bay)}${into.pallet ? tf(', paleta {0}', into.pallet) : ''}`
     }
     setScanning(null)
     setSearch('')
@@ -191,10 +191,10 @@ export function WarehousePage() {
     const inCase = cases.data.find((candidate) => candidate.id === piece.caseId)
     if (inCase) {
       if (inCase.spotId) select(inCase.spotId)
-      return void setFound({ text: `${piece.name} je v case ${caseTitle(inCase)}: ${where(inCase)}`, to: `/equipment/${piece.id}` })
+      return void setFound({ text: tf('{0} je v case {1}: {2}', piece.name, caseTitle(inCase), where(inCase)), to: `/equipment/${piece.id}` })
     }
     const location = locations.find((candidate) => candidate.id === piece.locationId)?.name
-    setFound({ text: tf('{0} nie je v žiadnom case{1}.', piece.name, location ? ` – umiestnenie: ${location}` : ''), to: `/equipment/${piece.id}` })
+    setFound({ text: tf('{0} nie je v žiadnom case{1}.', piece.name, location ? tf(' – umiestnenie: {0}', location) : ''), to: `/equipment/${piece.id}` })
   }
 
   return (
@@ -447,7 +447,7 @@ export function WarehousePage() {
                         {[item.inventoryNumber, item.labelNumber && tf('č. {0}', item.labelNumber), item.oldNumbers && tf('staré: {0}', item.oldNumbers)].filter(Boolean).length > 0 && (
                           <span className="font-normal text-muted-foreground">
                             {' · '}
-                            {[item.inventoryNumber, item.labelNumber && `č. ${item.labelNumber}`, item.oldNumbers && `staré: ${item.oldNumbers}`].filter(Boolean).join(' · ')}
+                            {[item.inventoryNumber, item.labelNumber && tf('č. {0}', item.labelNumber), item.oldNumbers && tf('staré: {0}', item.oldNumbers)].filter(Boolean).join(' · ')}
                           </span>
                         )}
                       </span>
@@ -544,7 +544,7 @@ export function WarehousePage() {
                   <p className="text-sm text-muted-foreground">
                     {selected.kind === 'pallet'
                       ? `Paleta · ${palletName(selected, palletTypesOf(warehouse))}`
-                      : `${SPOT_KIND_LABELS[selected.kind]} · ${metres(selected.length)} × ${metres(selected.width)}`}
+                      : `${tx(SPOT_KIND_LABELS[selected.kind])} · ${metres(selected.length)} × ${metres(selected.width)}`}
                     {selected.levels > 1 && tf(' · poschodí: {0}', selected.levels)}
                     {selected.levelHeightCm && tf(' · poschodie {0} cm na výšku', selected.levelHeightCm)}
                   </p>
@@ -591,13 +591,13 @@ export function WarehousePage() {
                         const onPallet = cell?.bay === bayNo && cell.level === levelNo ? cell.pallet : null
                         return (
                           <div key={`${bayNo}-${levelNo}`}>
-                            <h3 className="mb-1 text-sm font-medium">{tx('Pole')}{' '}{bayNo}, {levelNo}{tx('. polica')}{onPallet ? `, paleta ${onPallet}` : ''}{' '}
+                            <h3 className="mb-1 text-sm font-medium">{tx('Pole')}{' '}{bayNo}, {levelNo}{tx('. polica')}{onPallet ? tf(', paleta {0}', onPallet) : ''}{' '}
                               <span className="font-normal text-muted-foreground">· {level.heightCm}{' '}{tx('cm na výšku ·')}{' '}{currentBay.widthCm}{' '}{tx('cm')}</span>
                             </h3>
                             <p className={cn('mb-1 text-xs', layout.notFit.length > 0 ? 'text-destructive' : 'text-muted-foreground')}>
                               {layout.notFit.length > 0 ? tf('nezmestí sa: {0}', layout.notFit.map((item) => item.name).join(', ')) : tf('voľné spredu {0} cm', layout.freeCm)}
-                              {level.pallets ? ` · ${level.pallets} palety` : ` · zmestia sa ${usage.palletFit} palety + ${usage.palletRest} cm`}
-                              {usage.unknown > 0 && ` · ${usage.unknown} bez rozmerov`}
+                              {level.pallets ? tf(' · {0} palety', level.pallets) : tf(' · zmestia sa {0} palety + {1} cm', usage.palletFit, usage.palletRest)}
+                              {usage.unknown > 0 && tf(' · {0} bez rozmerov', usage.unknown)}
                             </p>
                             <CellCases
                               boxes={layout.boxes}
@@ -625,7 +625,7 @@ export function WarehousePage() {
                     <div key={group.level ?? 'none'}>
                       {(selected.levels > 1 || group.level === null) && (
                         <h3 className="mb-1 text-sm font-medium text-muted-foreground">
-                          {group.level ? `${group.level}. poschodie` : selected.levels > 1 ? tx('Bez poschodia') : ''}
+                          {group.level ? tf('{0}. poschodie', group.level) : selected.levels > 1 ? tx('Bez poschodia') : ''}
                         </h3>
                       )}
                       {/* Koľko plochy poschodia zaberajú cases (z ich rozmerov) a čo sa nezmestí na výšku. */}
@@ -637,7 +637,7 @@ export function WarehousePage() {
                               <div className={cn('h-full rounded-full', usage.percent > 100 ? 'bg-destructive' : usage.percent > 85 ? 'bg-accent' : 'bg-emerald-500')} style={{ width: `${Math.min(100, usage.percent)}%` }} />
                             </div>
                             <p className="mt-0.5 text-xs text-muted-foreground">{tx('obsadené')}{' '}{usage.percent}{' '}{tx('% plochy · voľné asi')}{' '}{String(Math.round(usage.freeM2 * 10) / 10).replace('.', ',')} m²
-                              {usage.unknown > 0 && ` · ${usage.unknown} bez rozmerov`}
+                              {usage.unknown > 0 && tf(' · {0} bez rozmerov', usage.unknown)}
                             </p>
                             {usage.tooTall.length > 0 && <p className="text-xs text-destructive">{tx('Na výšku sa nezmestí:')}{' '}{usage.tooTall.map((item) => item.name).join(', ')}</p>}
                           </div>
@@ -692,7 +692,7 @@ export function WarehousePage() {
                         return (
                           <option key={item.id} value={item.id}>
                             {item.name}
-                            {from ? ` (teraz: ${from.name})` : ''}
+                            {from ? tf(' (teraz: {0})', from.name) : ''}
                           </option>
                         )
                       })}

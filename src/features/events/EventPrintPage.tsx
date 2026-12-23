@@ -16,6 +16,7 @@ import { formatDate, todayIso } from '@/lib/format'
 import { eventKeys, eventPhotoUrls, fetchEventDocuments } from './api'
 import { describeTimes, EVENT_STATUS_LABELS, POWER_LABELS, SETTING_LABELS } from './model'
 import { useEvents } from './useEvents'
+import { inSlovak } from '@/lib/i18n'
 
 // Tlačí sa z prehliadača (Tlačiť → Uložiť ako PDF), preto vždy čierna na bielom a mimo rozloženia aplikácie.
 const PRINT_CSS = `
@@ -115,7 +116,7 @@ export function EventPrintPage() {
     }),
   ]
   const when = event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`
-  const times = describeTimes(event)
+  const times = inSlovak(() => describeTimes(event))
   const files = (documents.data ?? []).filter((document) => !document.isPhoto)
   const photos = (documents.data ?? []).filter((document) => document.isPhoto)
   const hasOrganizer = [event.organizer, event.organizerPerson, event.organizerPhone, event.organizerEmail].some(Boolean)

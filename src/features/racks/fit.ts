@@ -1,6 +1,7 @@
 import type { Equipment, EquipmentAttributes } from '@/features/equipment/model'
 import { catalogMatch, rackCategory, withCatalog } from './library'
 import { ACCESSORY_LABELS, type Accessory, type RackDesign, type RackSlot, type SlotWidth } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 // Osadenie racku: polohy v mriežke, údaje zariadení (z techniky / katalógu / ručne), varovania a súhrn.
 // Šírka racku je rozdelená na 6 dielov: celá = 0–5, polovica = 3 diely, tretina = 2 diely.
@@ -104,16 +105,16 @@ export function rackWarnings(rack: Pick<RackDesign, 'units' | 'depthMm' | 'rails
       const pair = [a.key, b.key].sort().join('|')
       if (seen.has(pair) || !overlaps(a, b)) continue
       seen.add(pair)
-      warnings.push({ level: 'warn', text: `Prekrytie: ${nameOf(a)} a ${nameOf(b)} (${a.side === 'front' ? 'predok' : 'zadok'}, U ${Math.max(a.bottomU, b.bottomU)})`, keys: [a.key, b.key] })
+      warnings.push({ level: 'warn', text: tf('Prekrytie: {0} a {1} ({2}, U {3})', nameOf(a), nameOf(b), a.side === 'front' ? tx('predok') : tx('zadok'), Math.max(a.bottomU, b.bottomU)), keys: [a.key, b.key] })
     }
-    if (a.bottomU < 1 || topU(a) > rack.units) warnings.push({ level: 'warn', text: `${nameOf(a)} presahuje mimo rack (${rack.units} U)`, keys: [a.key] })
+    if (a.bottomU < 1 || topU(a) > rack.units) warnings.push({ level: 'warn', text: tf('{0} presahuje mimo rack ({1} U)', nameOf(a), rack.units), keys: [a.key] })
   }
 
   // Hĺbka: zariadenie hlbšie ako rack; predok a zadok v rovnakých U spolu hlbšie ako rack.
   if (rack.depthMm) {
     for (const slot of slots) {
       const depth = info.get(slot.key)!.depthMm
-      if (depth && depth > rack.depthMm) warnings.push({ level: 'warn', text: `${nameOf(slot)} je hlboké ${depth} mm, rack má ${rack.depthMm} mm`, keys: [slot.key] })
+      if (depth && depth > rack.depthMm) warnings.push({ level: 'warn', text: tf('{0} je hlboké {1} mm, rack má {2} mm', nameOf(slot), depth, rack.depthMm), keys: [slot.key] })
     }
     for (const front of slots.filter((slot) => slot.side === 'front')) {
       for (const rear of slots.filter((slot) => slot.side === 'rear')) {
@@ -122,36 +123,36 @@ export function rackWarnings(rack: Pick<RackDesign, 'units' | 'depthMm' | 'rails
         const [r0, r1] = partsOf(rear)
         if (f1 < r0 || r1 < f0) continue
         const sum = (info.get(front.key)!.depthMm ?? 0) + (info.get(rear.key)!.depthMm ?? 0)
-        if (sum > rack.depthMm) warnings.push({ level: 'warn', text: `Predok ${nameOf(front)} a zadok ${nameOf(rear)} spolu ${sum} mm – nezmestia sa do hĺbky ${rack.depthMm} mm`, keys: [front.key, rear.key] })
+        if (sum > rack.depthMm) warnings.push({ level: 'warn', text: tf('Predok {0} a zadok {1} spolu {2} mm – nezmestia sa do hĺbky {3} mm', nameOf(front), nameOf(rear), sum, rack.depthMm), keys: [front.key, rear.key] })
       }
     }
   }
 
   // Hmotnosť: nad nosnosť a ťažké kusy vysoko (ťažisko).
   const load = slots.reduce((sum, slot) => sum + (info.get(slot.key)!.weightKg ?? 0), 0)
-  if (rack.maxLoadKg && load > rack.maxLoadKg) warnings.push({ level: 'warn', text: `Obsah váži ${round(load)} kg, nosnosť racku je ${rack.maxLoadKg} kg`, keys: [] })
+  if (rack.maxLoadKg && load > rack.maxLoadKg) warnings.push({ level: 'warn', text: tf('Obsah váži {0} kg, nosnosť racku je {1} kg', round(load), rack.maxLoadKg), keys: [] })
   const half = rack.units / 2
   const heavyHigh = slots.filter((slot) => (info.get(slot.key)!.weightKg ?? 0) >= HEAVY_KG && slot.bottomU > half)
   if (heavyHigh.length > 0) {
     const lowFree = Array.from({ length: Math.floor(half) }, (_, index) => index + 1).some((u) => !slots.some((slot) => slot.side === 'front' && slot.bottomU <= u && topU(slot) >= u))
-    if (lowFree) warnings.push({ level: 'warn', text: `Ťažké kusy vysoko (${heavyHigh.map(nameOf).join(', ')}) – dole je voľné miesto, ťažisko bude hore`, keys: heavyHigh.map((slot) => slot.key) })
+    if (lowFree) warnings.push({ level: 'warn', text: tf('Ťažké kusy vysoko ({0}) – dole je voľné miesto, ťažisko bude hore', heavyHigh.map(nameOf).join(', ')), keys: heavyHigh.map((slot) => slot.key) })
   }
   // Ťažké / hlboké zariadenie, ktoré potrebuje zadné uchytenie.
   for (const slot of slots) {
     const data = info.get(slot.key)!
-    if (data.rearSupport && rack.rails === 'front') warnings.push({ level: 'warn', text: `${nameOf(slot)} potrebuje zadné uchytenie, rack má len predné lišty`, keys: [slot.key] })
-    else if (!data.rearSupport && (data.weightKg ?? 0) >= 15) warnings.push({ level: 'warn', text: `${nameOf(slot)} váži ${data.weightKg} kg – skontrolujte zadné uchytenie`, keys: [slot.key] })
+    if (data.rearSupport && rack.rails === 'front') warnings.push({ level: 'warn', text: tf('{0} potrebuje zadné uchytenie, rack má len predné lišty', nameOf(slot)), keys: [slot.key] })
+    else if (!data.rearSupport && (data.weightKg ?? 0) >= 15) warnings.push({ level: 'warn', text: tf('{0} váži {1} kg – skontrolujte zadné uchytenie', nameOf(slot), data.weightKg), keys: [slot.key] })
   }
 
   // Príkon vs. PDU.
   const power = slots.reduce((sum, slot) => sum + (info.get(slot.key)!.powerW ?? 0), 0)
   const pdus = slots.filter((slot) => slot.accessory === 'pdu').length
-  if (power > 0 && pdus === 0) warnings.push({ level: 'info', text: `Príkon ${power} W a v racku nie je PDU`, keys: [] })
-  if (pdus > 0 && power > pdus * PDU_W) warnings.push({ level: 'warn', text: `Príkon ${power} W je nad ${pdus * PDU_W} W (${pdus}× PDU 16 A)`, keys: [] })
+  if (power > 0 && pdus === 0) warnings.push({ level: 'info', text: tf('Príkon {0} W a v racku nie je PDU', power), keys: [] })
+  if (pdus > 0 && power > pdus * PDU_W) warnings.push({ level: 'warn', text: tf('Príkon {0} W je nad {1} W ({2}× PDU 16 A)', power, pdus * PDU_W, pdus), keys: [] })
 
   // Prázdne U spredu bez záslepky (len info).
   const empty = Array.from({ length: rack.units }, (_, index) => index + 1).filter((u) => !slots.some((slot) => slot.side === 'front' && slot.bottomU <= u && topU(slot) >= u))
-  if (empty.length > 0 && slots.length > 0) warnings.push({ level: 'info', text: `Spredu ${empty.length} U bez záslepky (U ${compactRanges(empty)})`, keys: [] })
+  if (empty.length > 0 && slots.length > 0) warnings.push({ level: 'info', text: tf('Spredu {0} U bez záslepky (U {1})', empty.length, compactRanges(empty)), keys: [] })
   return warnings
 }
 

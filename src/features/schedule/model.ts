@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/format'
+import { tf } from '@/lib/i18n'
 
 // Harmonogram akcie: položky po dňoch (a pri festivale po pódiách) s časom od – do.
 
@@ -55,13 +56,13 @@ export function scheduleWarnings(items: ScheduleItem[], minChangeover = 15) {
         for (let j = i + 1; j < timed.length; j++) {
           const a = span(timed[i])
           const b = span(timed[j])
-          if (a.start < b.end && b.start < a.end) warnings.push({ ids: [timed[i].id, timed[j].id], text: `${formatDate(day)}${stage ? ` · ${stage}` : ''}: „${timed[i].title}“ a „${timed[j].title}“ sa prekrývajú` })
+          if (a.start < b.end && b.start < a.end) warnings.push({ ids: [timed[i].id, timed[j].id], text: tf('{0}{1}: „{2}“ a „{3}“ sa prekrývajú', formatDate(day), stage ? ` · ${stage}` : '', timed[i].title, timed[j].title) })
         }
       }
       const acts = timed.filter((item) => item.kind === 'act')
       for (let i = 1; i < acts.length; i++) {
         const gap = span(acts[i]).start - span(acts[i - 1]).end
-        if (gap >= 0 && gap < minChangeover) warnings.push({ ids: [acts[i - 1].id, acts[i].id], text: `${formatDate(day)}${stage ? ` · ${stage}` : ''}: medzi „${acts[i - 1].title}“ a „${acts[i].title}“ je len ${gap} min na prestavbu` })
+        if (gap >= 0 && gap < minChangeover) warnings.push({ ids: [acts[i - 1].id, acts[i].id], text: tf('{0}{1}: medzi „{2}“ a „{3}“ je len {4} min na prestavbu', formatDate(day), stage ? ` · ${stage}` : '', acts[i - 1].title, acts[i].title, gap) })
       }
     }
   }

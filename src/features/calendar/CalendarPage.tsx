@@ -34,7 +34,7 @@ import {
   type AgendaSources,
   type EntryKind,
 } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, dateLocale } from '@/lib/i18n'
 
 const ICONS: Record<EntryKind, LucideIcon> = {
   event: Ticket,
@@ -58,7 +58,7 @@ const WINDOWS = [
 
 function weekday(isoDate: string) {
   const [year, month, day] = isoDate.split('-').map(Number)
-  return new Date(year, month - 1, day).toLocaleDateString('sk-SK', { weekday: 'long' })
+  return new Date(year, month - 1, day).toLocaleDateString(dateLocale(), { weekday: 'long' })
 }
 
 function EntryRow({ entry, showDate }: { entry: AgendaEntry; showDate?: boolean }) {

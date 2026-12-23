@@ -46,7 +46,7 @@ export function MonthlyReport({ companyId }: { companyId: string }) {
   const rows = monthlyRows(monthSessions, logs.data ?? [], rates.data ?? [], now).sort((a, b) => memberName(members.data, a.memberId).localeCompare(memberName(members.data, b.memberId), 'sk'))
   const nameOf = (id: string) => memberName(members.data, id) || tx('Bývalý člen')
   const written = (row: MonthRow) => (payments.data ?? []).some((payment) => payment.memberId === row.memberId && payment.note === rewardNote(month, row))
-  const label = `${MONTH_NAMES[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`
+  const label = `${tx(MONTH_NAMES[Number(month.slice(5)) - 1])} ${month.slice(0, 4)}`
 
   async function exportExcel() {
     const { default: writeXlsxFile } = await import('write-excel-file/browser')

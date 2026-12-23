@@ -12,6 +12,7 @@ import { DISTRO_INFO, distroDescription, distroLabels, type DistroLabel, type Di
 import { zoneLoads } from './powerPlan'
 import { usePowerPlan } from './powerPlanApi'
 import { useEvents } from './useEvents'
+import { inSlovak } from '@/lib/i18n'
 
 const PRINT_CSS = `
 @page { size: A4; margin: 10mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; } }
@@ -46,7 +47,7 @@ function Label({ label, zone, event, options }: { label: DistroLabel; zone: stri
     <article className="break-inside-avoid rounded-lg border-2 border-dashed border-neutral-400 p-3" aria-label={`Štítok ${label.title}`}>
       <header className="flex flex-wrap items-baseline gap-x-3 border-b border-black pb-1">
         <h2 className="text-xl font-extrabold">{label.title}</h2>
-        <span className="text-xs text-neutral-700">{distroDescription(label.kind, options)}</span>
+        <span className="text-xs text-neutral-700">{inSlovak(() => distroDescription(label.kind, options))}</span>
         <span className="ml-auto text-[10px] text-neutral-600">
           {zone} · {event}
         </span>
@@ -111,7 +112,7 @@ export function PowerLabelsPage() {
   if (!event || plan.isError || equipment.isError) return <ErrorBlock message="Rozpisky sa nepodarilo načítať." />
 
   const when = event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`
-  const zones = plan.data.zones.filter((zone) => zone.distro).map((zone) => ({ zone, options: { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }, result: distroLabels(zoneLoads(zone, equipment.data).loads, zone.distro!, zone.distroName ?? '', { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }) }))
+  const zones = inSlovak(() => plan.data.zones.filter((zone) => zone.distro).map((zone) => ({ zone, options: { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }, result: distroLabels(zoneLoads(zone, equipment.data).loads, zone.distro!, zone.distroName ?? '', { feedAmps: zone.distroFeed, outlets: zone.distroOutlets }) })))
 
   return (
     <div className="min-h-dvh bg-muted p-2 text-black sm:p-6 print:bg-white print:p-0">

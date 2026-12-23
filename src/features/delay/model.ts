@@ -1,3 +1,5 @@
+import { tf } from '@/lib/i18n'
+
 // Delay kalkulačka pre suby a zvuk: rýchlosť zvuku podľa teploty, zarovnanie, cardioid, end-fire, rad a arc.
 
 /** Rýchlosť zvuku vo vzduchu v m/s pri teplote v °C. */
@@ -61,7 +63,7 @@ export function quarterWave(frequencyHz: number, tempC: number) {
  * Dopredu sa sčítajú, dozadu (na pódium) sa vyrušia.
  */
 export function cardioid(spacingM: number, tempC: number, frontCount = 2, backCount = 1, layout: CardioidLayout = 'behind', pitchM = 1): SubDelay[] {
-  const backLabel = (index: number) => (backCount === 1 ? 'Otočený' : `Otočený ${index + 1}`)
+  const backLabel = (index: number) => (backCount === 1 ? 'Otočený' : tf('Otočený {0}', index + 1))
   const ms = delayMs(spacingM, tempC)
   if (layout !== 'behind') {
     // Jeden rad (alebo stack): otočené suby rovnomerne medzi prednými, napr. P O P pri 2 : 1.
@@ -72,10 +74,10 @@ export function cardioid(spacingM: number, tempC: number, frontCount = 2, backCo
     return Array.from({ length: total }, (_, index) => {
       const x = (index - (total - 1) / 2) * pitchM
       if (backAt.has(index) && back < backCount) return { label: backLabel(back++), x, y: 0, ms, inverted: true, facingBack: true }
-      return { label: `Predný ${++front}`, x, y: 0, ms: 0 }
+      return { label: tf('Predný {0}', ++front), x, y: 0, ms: 0 }
     })
   }
-  const front = Array.from({ length: frontCount }, (_, index) => ({ label: `Predný ${index + 1}`, x: (index - (frontCount - 1) / 2) * pitchM, y: spacingM, ms: 0 }))
+  const front = Array.from({ length: frontCount }, (_, index) => ({ label: tf('Predný {0}', index + 1), x: (index - (frontCount - 1) / 2) * pitchM, y: spacingM, ms: 0 }))
   const back = Array.from({ length: backCount }, (_, index) => ({
     label: backLabel(index),
     x: (index - (backCount - 1) / 2) * pitchM,
@@ -103,7 +105,7 @@ export const CARDIOID_LAYOUT_LABELS: Record<CardioidLayout, string> = {
 export function endFire(rows: number, spacingM: number, tempC: number): SubDelay[] {
   return Array.from({ length: rows }, (_, index) => {
     const fromBack = rows - 1 - index
-    return { label: index === 0 ? 'Rad 1 (predný)' : index === rows - 1 ? `Rad ${index + 1} (zadný)` : `Rad ${index + 1}`, x: 0, y: fromBack * spacingM, ms: delayMs(fromBack * spacingM, tempC) }
+    return { label: index === 0 ? 'Rad 1 (predný)' : index === rows - 1 ? tf('Rad {0} (zadný)', index + 1) : tf('Rad {0}', index + 1), x: 0, y: fromBack * spacingM, ms: delayMs(fromBack * spacingM, tempC) }
   })
 }
 

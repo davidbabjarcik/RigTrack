@@ -198,7 +198,7 @@ export function EventDetailPage() {
             <div>
               <dt className="text-sm text-muted-foreground">{tx('Elektrina')}</dt>
               <dd className={event.power ? 'font-medium' : 'font-medium text-amber-700 dark:text-amber-300'}>
-                {event.power ? `${event.powerCount && event.powerCount > 1 ? `${event.powerCount} × ` : ''}${POWER_LABELS[event.power]}` : tx('Prípojka ešte nie je zistená')}
+                {event.power ? `${event.powerCount && event.powerCount > 1 ? `${event.powerCount} × ` : ''}${tx(POWER_LABELS[event.power])}` : tx('Prípojka ešte nie je zistená')}
               </dd>
               {event.powerNote && <dd className="text-sm text-muted-foreground">{event.powerNote}</dd>}
             </div>

@@ -2,6 +2,7 @@ import { caseTitle, type Case } from '@/features/cases/model'
 import type { Equipment } from '@/features/equipment/model'
 import type { EventEquipment } from '@/features/events/model'
 import type { PackCheck, PackPhase } from './api'
+import { tf } from '@/lib/i18n'
 
 /** Riadok pack listu: celý case (s počtom kusov techniky v ňom) alebo technika mimo case. */
 export type PackRow = {
@@ -48,7 +49,7 @@ export function packRows(lines: EventEquipment[], equipment: Equipment[], cases:
       key: `c:${caseId}`,
       caseId,
       name: box ? caseTitle(box) : 'Case',
-      detail: `${pieces} ks techniky${box?.inventoryNumber ? ` · ${box.inventoryNumber}` : ''}`,
+      detail: tf('{0} ks techniky{1}', pieces, box?.inventoryNumber ? ` · ${box.inventoryNumber}` : ''),
       quantity: 1,
       ...(contents.length > 0 ? { contents } : {}),
     }

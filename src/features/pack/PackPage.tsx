@@ -149,7 +149,7 @@ export function PackPage() {
         <p role="status" className="mb-3 flex items-start gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
           <CloudOff className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>
-            {snapshot && `Bez spojenia – pack list z ${new Date(snapshot.savedAt).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}. `}
+            {snapshot && tf('Bez spojenia – pack list z {0}. ', new Date(snapshot.savedAt).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))}
             {queue.length > 0 && tf('Čaká na odoslanie: {0}. Odošle sa samo, keď bude signál.', queue.length)}
           </span>
         </p>
@@ -157,12 +157,12 @@ export function PackPage() {
 
       {canTick && rows.length > 0 && (
         <Button variant="outline" className="mb-3 w-full" onClick={() => setScanning(true)}>
-          <ScanLine className="size-4" aria-hidden />{tx('Skenovať QR štítky (')}{PHASE_LABELS[phase].toLowerCase()})
+          <ScanLine className="size-4" aria-hidden />{tx('Skenovať QR štítky (')}{tx(PHASE_LABELS[phase]).toLowerCase()})
         </Button>
       )}
       {scanning && (
         <LiveScanner
-          title={`Pack list – ${PHASE_LABELS[phase].toLowerCase()}`}
+          title={`Pack list – ${tx(PHASE_LABELS[phase]).toLowerCase()}`}
           onClose={() => setScanning(false)}
           onResult={(text) => {
             const target = parseQr(text)
@@ -172,7 +172,7 @@ export function PackPage() {
             // Kus v case, ktorý je v pack liste ako celý case: stačí naskenovať case.
             if (!row && piece?.caseId && rows.some((candidate) => candidate.caseId === piece.caseId)) {
               const box = cases.data?.find((item) => item.id === piece.caseId)
-              return `ℹ ${piece.name}${target.unit ? ` #${target.unit}` : ''} je v case ${box ? caseTitle(box) : ''} – naskenujte QR case.`
+              return tf('ℹ {0}{1} je v case {2} – naskenujte QR case.', piece.name, target.unit ? ` #${target.unit}` : '', box ? caseTitle(box) : '')
             }
             // QR jedného kusu (#7): zapíše sa kus; keď sú všetky kusy položky, položka sa odškrtne.
             if (row && target.unit && row.equipmentId) {
@@ -189,7 +189,7 @@ export function PackPage() {
             }
             if (!row) {
               const name = target.kind === 'case' ? cases.data?.find((item) => item.id === target.id)?.name : equipment.data?.find((item) => item.id === target.id)?.name
-              return `✗ ${name ?? 'Toto'} nie je v pack liste eventu.`
+              return tf('✗ {0} nie je v pack liste eventu.', name ?? 'Toto')
             }
             if (checkOf(row, all, phase)) return tf('✓ {0} už je odškrtnuté.', row.name)
             tick(row, true)
@@ -254,8 +254,8 @@ export function PackPage() {
                       {[
                         row.caseId && 'case',
                         row.detail,
-                        row.equipmentId && !check && unitsOf(row.equipmentId, phase).size > 0 && `naskenované ${unitsOf(row.equipmentId, phase).size}/${row.quantity} ks`,
-                        check && `${check.checkedByName || 'neznámy'} ${new Date(check.checkedAt).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}`]
+                        row.equipmentId && !check && unitsOf(row.equipmentId, phase).size > 0 && tf('naskenované {0}/{1} ks', unitsOf(row.equipmentId, phase).size, row.quantity),
+                        check && `${check.checkedByName || tx('neznámy')} ${new Date(check.checkedAt).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })}`]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
@@ -263,10 +263,10 @@ export function PackPage() {
                     {row.contents && (
                       <span className="mt-0.5 block text-sm">
                         {row.contents.some((item) => !item.accessory) && (
-                          <span className="block">{row.contents.filter((item) => !item.accessory).map((item) => `${item.name} ${item.quantity} ks`).join(' · ')}</span>
+                          <span className="block">{row.contents.filter((item) => !item.accessory).map((item) => tf('{0} {1} ks', item.name, item.quantity)).join(' · ')}</span>
                         )}
                         {row.contents.some((item) => item.accessory) && (
-                          <span className="block text-muted-foreground">{tx('príslušenstvo:')}{' '}{row.contents.filter((item) => item.accessory).map((item) => `${item.name} ${item.quantity} ks`).join(' · ')}
+                          <span className="block text-muted-foreground">{tx('príslušenstvo:')}{' '}{row.contents.filter((item) => item.accessory).map((item) => tf('{0} {1} ks', item.name, item.quantity)).join(' · ')}
                           </span>
                         )}
                       </span>

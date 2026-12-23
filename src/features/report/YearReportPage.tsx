@@ -140,7 +140,7 @@ export function YearReportPage() {
         <section>
           <h2 className="mb-2 text-sm font-medium text-muted-foreground">{tx('Technika, servis a škody')}</h2>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {report.equipment && <Tile label={tx('Kúpenej techniky')} value={`${report.equipment.bought} položiek`} />}
+            {report.equipment && <Tile label={tx('Kúpenej techniky')} value={tf('{0} položiek', report.equipment.bought)} />}
             {report.service && <Tile label={tx('Servisov')} value={`${report.service.count}${money ? ` · ${formatMoney(report.service.cost, 'EUR')}` : ''}`} />}
             {report.incidents && <Tile label={tx('Škody / úrazy')} value={`${report.incidents.damages} / ${report.incidents.injuries}`} />}
             {report.tasks && <Tile label={tx('Hotových úloh')} value={report.tasks.done} />}

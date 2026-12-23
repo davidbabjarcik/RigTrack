@@ -81,7 +81,7 @@ export function MaintenanceSettings({ companyId }: { companyId: string }) {
 
   const scopeText = (rule: MaintenanceRuleInput) => {
     const parts = [
-      ...rule.kinds.map((kind) => KIND_LABELS[kind as keyof typeof KIND_LABELS] ?? kind),
+      ...rule.kinds.map((kind) => tx(KIND_LABELS[kind as keyof typeof KIND_LABELS]) ?? kind),
       ...rule.categoryIds.map((id) => categories.find((item) => item.id === id)?.name ?? tx('kategória')),
       ...rule.equipmentIds.map(nameOf),
     ]

@@ -1,5 +1,5 @@
 import type { Ranked } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#2dd4bf', '#f472b6', '#a3e635', '#94a3b8']
 
@@ -30,7 +30,7 @@ export function DonutChart({ title, rows, format, empty }: { title: string; rows
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-          <svg viewBox="0 0 100 100" className="w-36 shrink-0" role="img" aria-label={`${title}, spolu ${format(total)}`}>
+          <svg viewBox="0 0 100 100" className="w-36 shrink-0" role="img" aria-label={tf('{0}, spolu {1}', title, format(total))}>
             {rows.map((row, index) => (
               <path key={row.id} d={slicePath(starts[index], starts[index] + shares[index])} fill={COLORS[index % COLORS.length]} stroke="var(--surface, #ffffff)" strokeWidth={0.8}>
                 <title>

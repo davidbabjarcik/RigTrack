@@ -121,7 +121,7 @@ export function EventAttendanceSection({ companyId, event, canEdit }: Props) {
                   {formatDate(isoToLocal(meeting.meetAt).date)} o {timeOf(meeting.meetAt)} · {tx(PLACE_KIND_LABELS[meeting.placeKind])}
                 </span>
                 <span className="block text-muted-foreground">
-                  {[meeting.address, meeting.lat === null && meeting.address && 'bez polohy na mape', `polomer ${formatDistance(meeting.radiusM)}`, meeting.note].filter(Boolean).join(' · ')}
+                  {[meeting.address, meeting.lat === null && meeting.address && tx('bez polohy na mape'), tf('polomer {0}', formatDistance(meeting.radiusM)), meeting.note].filter(Boolean).join(' · ')}
                 </span>
               </span>
               {canEdit && (
@@ -182,9 +182,9 @@ export function EventAttendanceSection({ companyId, event, canEdit }: Props) {
                     </span>
                     <span className="block text-muted-foreground">
                       {[
-                        item.verified ? `overené polohou${item.distanceM !== null ? ` (${formatDistance(item.distanceM)})` : ''}` : 'bez overenia polohou',
-                        item.pausedAt && `${PAUSE_LABELS[item.pauseKind ?? 'break']} od ${timeOf(item.pausedAt)}`,
-                        item.editedByName && `opravil(a) ${item.editedByName}`,
+                        item.verified ? tf('overené polohou{0}', item.distanceM !== null ? ` (${formatDistance(item.distanceM)})` : '') : tx('bez overenia polohou'),
+                        item.pausedAt && tf('{0} od {1}', tx(PAUSE_LABELS[item.pauseKind ?? 'break']), timeOf(item.pausedAt)),
+                        item.editedByName && tf('opravil(a) {0}', item.editedByName),
                       ]
                         .filter(Boolean)
                         .join(' · ')}

@@ -157,12 +157,12 @@ export function EquipmentListPage() {
       ownerName(item.ownerStaffId) && tf('patrí: {0}', ownerName(item.ownerStaffId)),
       item.inventoryNumber && tf('inv. č. {0}', item.inventoryNumber),
       // Pri rozbalených častiach vždy aj 1 ks (napr. XLR 25 m · 1 ks).
-      (sub || item.quantity !== 1) && `${item.quantity} ks`,
+      (sub || item.quantity !== 1) && tf('{0} ks', item.quantity),
       // Rozdelená technika: ktoré kusy a v ktorom case sú.
       item.trackUnits && item.unitIds.length > 0 && item.unitIds.length <= 12 && item.unitIds.map((unit) => `#${unit}`).join(', '),
-      (!sub || byLength) && item.caseId && caseLabel(item.caseId) && `v ${caseLabel(item.caseId)}`,
+      (!sub || byLength) && item.caseId && caseLabel(item.caseId) && tf('v {0}', caseLabel(item.caseId)),
       byLength && makersText(item.attributes),
-      !item.caseId && item.attributes.inCover && (item.attributes.coverNote ? `obal: ${item.attributes.coverNote}` : 'v obale'),
+      !item.caseId && item.attributes.inCover && (item.attributes.coverNote ? tf('obal: {0}', item.attributes.coverNote) : tx('v obale')),
     ].filter(Boolean)
     const service = serviceState(item, today).state
     const servicing = inService.get(item.id) ?? 0
@@ -176,7 +176,7 @@ export function EquipmentListPage() {
             <span className="line-clamp-2 font-medium break-words sm:block sm:truncate">{sub && !byLength ? (item.caseId ? caseLabel(item.caseId) || tx('V case') : tx('Mimo case')) : item.name}</span>
             {details.length > 0 && <span className="block truncate text-sm text-muted-foreground">{details.join(' · ')}</span>}
             {servicing > 0 && item.status !== 'in_service' && (
-              <span className="block text-sm text-sky-700 dark:text-sky-400">{tx('V servise')}{' '}{unitsOut.has(item.id) ? `kus ${formatUnits(unitsOut.get(item.id)!)}` : `${servicing} z ${item.quantity} ks`}
+              <span className="block text-sm text-sky-700 dark:text-sky-400">{tx('V servise')}{' '}{unitsOut.has(item.id) ? tf('kus {0}', formatUnits(unitsOut.get(item.id)!)) : tf('{0} z {1} ks', servicing, item.quantity)}
               </span>
             )}
             {needsRestock(item) && <span className="block text-sm text-destructive">{tx('Treba dokúpiť')}</span>}
@@ -226,8 +226,8 @@ export function EquipmentListPage() {
       [main.manufacturer, main.model].filter(Boolean).join(' '),
       ...(cables ? [main.attributes.connector, lengths.length > 0 && `${lengths.map((value) => String(value).replace('.', ',')).join(', ')} m`] : describeAttributes(main, { makers: false })),
       categoryName(main.categoryId),
-      `${total} ks`,
-      free > 0 && `${free} mimo case`,
+      tf('{0} ks', total),
+      free > 0 && tf('{0} mimo case', free),
       inCases.length > 0 && `${inCases.reduce((sum, item) => sum + item.quantity, 0)} v ${inCases.length === 1 ? caseLabel(inCases[0].caseId!) || 'case' : `${inCases.length} cases`}`,
     ].filter(Boolean)
     const late = group.items.some((item) => ['overdue', 'unknown'].includes(hoursState(item, today, checkDays).state))

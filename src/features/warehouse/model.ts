@@ -1,3 +1,5 @@
+import { tf, tx } from '@/lib/i18n'
+
 // Plán skladu: pôdorys s miestami (regál, paleta, zóna) a cases, ktoré na nich ležia.
 // Zodpovedá 0032_warehouse.sql. Súradnice v cm, x zľava doprava, y zhora nadol.
 
@@ -39,7 +41,7 @@ export const DEFAULT_PALLET_TYPES: PalletType[] = [
   { id: 'eur-plastic', name: 'EUR plastová', length: 120, width: 80, material: 'plastic' },
 ]
 /** Typy paliet firmy; kým ich nikto nenastavil, predvolené EUR drevená a plastová. */
-export const palletTypesOf = (warehouse: Pick<Warehouse, 'palletTypes'> | null | undefined) => warehouse?.palletTypes ?? DEFAULT_PALLET_TYPES
+export const palletTypesOf = (warehouse: Pick<Warehouse, 'palletTypes'> | null | undefined) => warehouse?.palletTypes ?? DEFAULT_PALLET_TYPES.map((type) => ({ ...type, name: tx(type.name) }))
 
 /** Farba palety: drevená hnedá, plastová čierna. */
 export const PALLET_COLORS: Record<PalletMaterial, { fill: string; line: string }> = {
@@ -161,7 +163,7 @@ export const PALLET_MATERIAL_LABELS: Record<PalletMaterial, string> = { wood: 'd
 export function palletName(spot: Pick<Spot, 'length' | 'width' | 'material'>, types: PalletType[]) {
   const [long, short] = [Math.max(spot.length, spot.width), Math.min(spot.length, spot.width)]
   const known = types.find((type) => Math.max(type.length, type.width) === long && Math.min(type.length, type.width) === short && (!spot.material || type.material === spot.material))
-  return known ? `${known.name} · ${long} × ${short} cm` : `${spot.material ? `${PALLET_MATERIAL_LABELS[spot.material]} ` : ''}${long} × ${short} cm`
+  return known ? `${known.name} · ${long} × ${short} cm` : `${spot.material ? `${tx(PALLET_MATERIAL_LABELS[spot.material])} ` : ''}${long} × ${short} cm`
 }
 
 /** Case tak, ako ho potrebuje plán (rozmery v cm na výpočet, koľko sa kam zmestí). */
@@ -222,8 +224,8 @@ export function byLevel<T extends PlacedCase>(spot: Pick<Spot, 'levels'>, cases:
 
 /** „Regál A, 2. poschodie“, pri regáli s viacerými poliami „Regál A, pole 2, 3. polica“. */
 export function describeSpot(spot: Pick<Spot, 'name' | 'levels' | 'bays'>, level: number | null, bay?: number | null) {
-  if ((spot.bays?.length ?? 0) > 1) return [spot.name, `pole ${bay ?? 1}`, level && `${level}. polica`].filter(Boolean).join(', ')
-  return spot.levels > 1 && level ? `${spot.name}, ${level}. poschodie` : spot.name
+  if ((spot.bays?.length ?? 0) > 1) return [spot.name, tf('pole {0}', bay ?? 1), level && tf('{0}. polica', level)].filter(Boolean).join(', ')
+  return spot.levels > 1 && level ? `${spot.name}, ${tf('{0}. poschodie', level)}` : spot.name
 }
 
 /** Polia regála; starý regál bez polí = jedno pole cez celú dĺžku s rovnakými policami. */
@@ -288,7 +290,7 @@ export const metres = (cm: number) => `${String(Math.round(cm / 10) / 10).replac
 /** Meno pre nové miesto, ktoré na pláne ešte nie je: „Miesto 3“. */
 export function nextSpotName(spots: Pick<Spot, 'name'>[]) {
   for (let number = spots.length + 1; ; number++) {
-    const name = `Miesto ${number}`
+    const name = tf('Miesto {0}', number)
     if (!spots.some((spot) => spot.name === name)) return name
   }
 }

@@ -3,7 +3,7 @@ import { Lock, Printer, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { equipmentKeys, fetchEquipmentList } from './api'
 import { presetsForSpeaker, type Equipment } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 /** V detaile: presety digitálneho zosilňovača, alebo pri reproboxe v ktorých zosilňovačoch má preset. */
 export function AmpPresetsInfo({ companyId, equipment }: { companyId: string; equipment: Equipment }) {
@@ -21,7 +21,7 @@ export function AmpPresetsInfo({ companyId, equipment }: { companyId: string; eq
     <section className="mb-6 rounded-xl border bg-surface p-4" aria-label={tx('Presety')}>
       <h2 className="mb-2 flex items-center gap-2 font-medium">
         <SlidersHorizontal className="size-5 text-accent" aria-hidden />
-        {own.length > 0 ? `Presety (${own.length}${equipment.attributes.ampPresetSlots ? ` z ${equipment.attributes.ampPresetSlots}` : ''})` : tx('Presety v zosilňovačoch')}
+        {own.length > 0 ? tf('Presety ({0})', equipment.attributes.ampPresetSlots ? tf('{0} z {1}', own.length, equipment.attributes.ampPresetSlots) : own.length) : tx('Presety v zosilňovačoch')}
         {own.length > 0 && (
           <Link to={`/equipment/${equipment.id}/presets`} className="ml-auto inline-flex items-center gap-1 text-sm font-normal text-accent hover:underline">
             <Printer className="size-4" aria-hidden />{tx('Tlačiť / stiahnuť')}</Link>

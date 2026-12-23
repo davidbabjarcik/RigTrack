@@ -91,7 +91,7 @@ function AccountBadge({ status, invitation }: { status: AccountStatus | undefine
       : invitation
         ? ['bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200', tx('má účet, pozvánku ešte neprijal')]
         : status.lastSignInAt
-          ? ['bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200', `naposledy ${formatDateTime(status.lastSignInAt)}`]
+          ? ['bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200', tf('naposledy {0}', formatDateTime(status.lastSignInAt))]
           : ['bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200', tx('má účet')]
   return <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-medium', tone)}>{text}</span>
 }
@@ -156,7 +156,7 @@ function Members({ company, userId }: { company: Membership; userId: string }) {
             {isAdmin ? (
               <>
                 <SelectField
-                  label={`Rola: ${member.email}`}
+                  label={tf('Rola: {0}', member.email)}
                   hideLabel
                   className="w-40"
                   value={member.role}
@@ -515,7 +515,7 @@ export function SettingsPage() {
           <Section title={tx('Dochádzka')}>
             <AttendanceSettings companyId={company.companyId} />
           </Section>
-          <Section title={`Moje zariadenia (${company.companyName})`}>
+          <Section title={tf('Moje zariadenia ({0})', company.companyName)}>
             <MyDevicesSettings companyId={company.companyId} userId={user.id} />
           </Section>
           <Section title={tx('E-mailové upozornenia')}>

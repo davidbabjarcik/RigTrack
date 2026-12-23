@@ -27,7 +27,7 @@ export function OrderFlagsEditor({ companyId, order, canEdit }: { companyId: str
 
   if (!editing) {
     const facts = [
-      order.orderedBy && `Objednal: ${memberName(members.data, order.orderedBy) || tx('bývalý člen')}`,
+      order.orderedBy && tf('Objednal: {0}', memberName(members.data, order.orderedBy) || tx('bývalý člen')),
       order.forUs === false ? tf('Nie pre nás{0}', order.forWhom ? `: ${order.forWhom}` : '') : tx('Pre nás'),
       order.addToStock === false && tx('Nepridané do techniky'),
       order.hasInvoice === false ? tx('Bez faktúry') : tx('S faktúrou / bločkom'),

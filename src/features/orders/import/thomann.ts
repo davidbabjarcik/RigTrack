@@ -3,6 +3,8 @@
 // Za ním môže byť riadková zľava („3,00 % -2,39 EUR“) a jeden či viac riadkov popisu.
 // Zľava býva aj spoločná pre celú faktúru („3,00 % Discount: -13,64 EUR“).
 
+import { tf } from '@/lib/i18n'
+
 export type ParsedItem = {
   articleNumber: string
   name: string
@@ -99,7 +101,7 @@ export function parseThomannInvoice(rawLines: string[]): ParsedInvoice {
     const afterLineDiscount = item.quantity * item.listPrice - item.lineDiscount
     return {
       articleNumber: item.articleNumber,
-      name: shortName(item.description.join(' ')) || `Tovar ${item.articleNumber}`,
+      name: shortName(item.description.join(' ')) || tf('Tovar {0}', item.articleNumber),
       quantity: item.quantity,
       unitPrice: round2((afterLineDiscount * (1 - percent / 100)) / item.quantity),
       listPrice: item.listPrice,

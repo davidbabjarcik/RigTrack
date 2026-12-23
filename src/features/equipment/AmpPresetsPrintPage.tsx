@@ -10,6 +10,7 @@ import { useCompany } from '@/features/companies/company-context'
 import { formatDate, todayIso } from '@/lib/format'
 import { equipmentKeys, fetchEquipmentList } from './api'
 import type { Equipment } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 const PRINT_CSS = `
 @page { size: A4; margin: 12mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; } }
@@ -68,33 +69,33 @@ export function AmpPresetsPrintPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link to={ids.length === 1 ? `/equipment/${ids[0]}` : '/equipment'} className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-black">
           <ArrowLeft className="size-4" aria-hidden />
-          Späť
+          {tx('Späť')}
         </Link>
         <div className="flex gap-2">
           <Button variant="outline" className="border-neutral-300 bg-white text-black hover:bg-neutral-100" disabled={amps.length === 0} onClick={download}>
             <Download className="size-4" aria-hidden />
-            Stiahnuť (Excel)
+            {tx('Stiahnuť (Excel)')}
           </Button>
-          <PrintButton sheet={sheet} fileName="presety-zosilnovacov" marginMm={12} disabled={amps.length === 0} label="Tlačiť" />
+          <PrintButton sheet={sheet} fileName="presety-zosilnovacov" marginMm={12} disabled={amps.length === 0} label={tx('Tlačiť')} />
         </div>
       </div>
-      <PaperSheet sheetRef={sheet} marginMm={12}>
+      <PaperSheet translate sheetRef={sheet} marginMm={12}>
       {amps.length === 0 ? (
-        <p>Pri tejto technike nie sú zapísané presety.</p>
+        <p>{tx('Pri tejto technike nie sú zapísané presety.')}</p>
       ) : (
         amps.map((amp) => (
           <section key={amp.id} className="amp mb-8">
-            <h1 className="text-xl font-bold">Presety – {amp.name}</h1>
+            <h1 className="text-xl font-bold">{tf('Presety – {0}', amp.name)}</h1>
             <p className="mb-3 text-sm text-neutral-600">
-              {[company.companyName, [amp.manufacturer, amp.model].filter(Boolean).join(' '), amp.attributes.ampDeviceId && `ID ${amp.attributes.ampDeviceId}`, `vytlačené ${formatDate(todayIso())}`].filter(Boolean).join(' · ')}
+              {[company.companyName, [amp.manufacturer, amp.model].filter(Boolean).join(' '), amp.attributes.ampDeviceId && `ID ${amp.attributes.ampDeviceId}`, tf('vytlačené {0}', formatDate(todayIso()))].filter(Boolean).join(' · ')}
             </p>
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b-2 border-black text-left">
                   <th className="w-16 py-1.5 pr-2">Preset</th>
-                  <th className="py-1.5 pr-2">Názov</th>
-                  <th className="py-1.5 pr-2">Reprobox</th>
-                  <th className="py-1.5 pr-2">Poznámka</th>
+                  <th className="py-1.5 pr-2">{tx('Názov')}</th>
+                  <th className="py-1.5 pr-2">{tx('Reprobox')}</th>
+                  <th className="py-1.5 pr-2">{tx('Poznámka')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,8 +103,8 @@ export function AmpPresetsPrintPage() {
                   <tr key={row.slot} className="border-b border-neutral-300">
                     <td className="py-1.5 pr-2 font-semibold tabular-nums">{row.slot}</td>
                     <td className="py-1.5 pr-2">
-                      {row.name || <span className="text-neutral-400">voľný</span>}
-                      {row.locked && <span className="ml-2 text-xs text-neutral-500">(výrobný)</span>}
+                      {row.name || <span className="text-neutral-400">{tx('voľný')}</span>}
+                      {row.locked && <span className="ml-2 text-xs text-neutral-500">{tx('(výrobný)')}</span>}
                     </td>
                     <td className="py-1.5 pr-2">{row.speaker}</td>
                     <td className="py-1.5 pr-2 text-neutral-600">{row.note}</td>

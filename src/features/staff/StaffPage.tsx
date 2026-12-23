@@ -25,7 +25,7 @@ function todayStatus(person: Person, periods: Unavailability[], events: CompanyE
   const away = unavailableOn(periods, person.staffId, today)
   if (away) return { tone: 'away', text: tf('Nemôže do {0}{1}', formatDate(away.endsOn), away.note ? ` · ${away.note}` : '') }
   const event = upcomingEvents(events, person.memberId, today).find((item) => item.startsOn <= today)
-  if (event) return { tone: 'busy', text: `Dnes na evente ${event.name}` }
+  if (event) return { tone: 'busy', text: tf('Dnes na evente {0}', event.name) }
   return { tone: 'free', text: tx('Dnes voľný') }
 }
 
@@ -96,7 +96,7 @@ export function StaffPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{person.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">
-                    {[person.position || (person.isMember ? 'člen firmy' : 'brigádnik'), !person.active && 'neaktívny'].filter(Boolean).join(' · ')}
+                    {[person.position || (person.isMember ? tx('člen firmy') : tx('brigádnik')), !person.active && tx('neaktívny')].filter(Boolean).join(' · ')}
                   </span>
                   <span className={cn('block truncate text-xs', TONES[status.tone])}>{status.text}</span>
                   {person.skills && <SkillChips value={person.skills} className="mt-1.5 max-h-12 overflow-hidden" />}

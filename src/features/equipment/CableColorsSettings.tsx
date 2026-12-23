@@ -226,7 +226,7 @@ function ColorRow({ color, onSave, onRemove, busy }: { color: CableColor; onSave
     <li className="flex items-center gap-2">
       <input
         type="color"
-        aria-label={`Farba pre ${length}`}
+        aria-label={tf('Farba pre {0}', length)}
         className="size-9 shrink-0 cursor-pointer rounded border bg-transparent"
         value={draft.color}
         onChange={(event) => setDraft({ ...draft, color: event.target.value })}

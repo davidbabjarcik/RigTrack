@@ -192,9 +192,9 @@ export function EquipmentGroupPage() {
               {[
                 [main.manufacturer, main.model].filter(Boolean).join(' '),
                 ...(cables ? [main.attributes.connector] : describeAttributes(main)),
-                `${total} ks`,
-                free > 0 && `${free} mimo case`,
-                caseCount > 0 && `${total - free} v ${caseCount === 1 ? 'jednom case' : `${caseCount} cases`}`,
+                tf('{0} ks', total),
+                free > 0 && tf('{0} mimo case', free),
+                caseCount > 0 && tf('{0} v {1}', total - free, caseCount === 1 ? tx('jednom case') : `${caseCount} cases`),
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -290,9 +290,9 @@ export function EquipmentGroupPage() {
                   <span className="block truncate font-medium">{cables ? part.name : part.caseId ? caseName(part.caseId) || tx('V case') : tx('Mimo case')}</span>
                   <span className="block truncate text-sm text-muted-foreground">
                     {[
-                      `${part.quantity} ks`,
+                      tf('{0} ks', part.quantity),
                       part.trackUnits && part.unitIds.length > 0 && part.unitIds.map((value) => `#${value}`).join(', '),
-                      cables && part.caseId && `v ${caseName(part.caseId)}`,
+                      cables && part.caseId && tf('v {0}', caseName(part.caseId)),
                       cables && makersText(part.attributes),
                     ]
                       .filter(Boolean)

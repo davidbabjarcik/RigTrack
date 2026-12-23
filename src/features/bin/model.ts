@@ -1,3 +1,5 @@
+import { tf, tx } from '@/lib/i18n'
+
 // Kôš (0036_recycle_bin.sql): zmazané záznamy, ktoré sa dajú 30 dní obnoviť.
 
 export const BIN_KINDS = ['equipment', 'consumable', 'case', 'photo', 'event_document', 'attachment'] as const
@@ -33,7 +35,7 @@ export function daysLeft(deletedAt: string, now: Date) {
 /** „zostáva 12 dní“ */
 export function daysLeftLabel(days: number) {
   if (days === 0) return 'zmaže sa pri najbližšom čistení'
-  return `zostáva ${days} ${days === 1 ? 'deň' : days < 5 ? 'dni' : 'dní'}`
+  return tf('zostáva {0} {1}', days, days === 1 ? tx('deň') : days < 5 ? tx('dni') : tx('dní'))
 }
 
 /** Súbory zo Storage rozdelené po bucketoch; pri fotkách aj ich náhľad vedľa. */

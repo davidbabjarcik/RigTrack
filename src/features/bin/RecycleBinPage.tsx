@@ -121,7 +121,7 @@ export function RecycleBinPage() {
               <div className="min-w-0 flex-1 basis-56">
                 <p className="truncate font-medium">{item.label || tx('(bez názvu)')}</p>
                 <p className="truncate text-sm text-muted-foreground">
-                  {[BIN_KIND_LABELS[item.kind], item.detail].filter(Boolean).join(' · ')}
+                  {[tx(BIN_KIND_LABELS[item.kind]), item.detail].filter(Boolean).join(' · ')}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">{tx('zmazal')}{' '}{item.deletedByName || tx('neznámy')} · {formatDateTime(item.deletedAt)} · {daysLeftLabel(daysLeft(item.deletedAt, now))}
                 </p>

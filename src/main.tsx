@@ -10,7 +10,7 @@ import { installStaleChunkReload } from './lib/staleChunks'
 import { installStorageGuard } from './lib/consent'
 import { ConsentBanner } from './components/consent/ConsentBanner'
 import { i18nReady, useLangKey } from './lib/i18n'
-import { PRINT_PATH, startDomTranslation } from './lib/domTranslate'
+import { PUBLIC_PATH, startDomTranslation } from './lib/domTranslate'
 import { UpdatePrompt } from './components/feedback/UpdatePrompt'
 import './lib/theme'
 import './styles/index.css'
@@ -29,7 +29,7 @@ function Screens() {
   useEffect(() => {
     if (key !== 'en') return
     const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-    return startDomTranslation(document.body, () => PRINT_PATH.test(window.location.pathname.slice(base.length)))
+    return startDomTranslation(document.body, () => PUBLIC_PATH.test(window.location.pathname.slice(base.length)))
   }, [key])
   return (
     <>

@@ -11,7 +11,7 @@ import type { CompanyEvent } from '@/features/events/model'
 import { cn } from '@/lib/utils'
 import { addressesFromEquipment, dmxConflicts, dmxFromEquipment, EMPTY_DMX, fillAddresses, lastAddress, nextDmxAddress, type DmxFields, type DmxLine } from './dmx'
 import { deleteDmxLine, dmxKeys, saveDmxLine, savePatchTemplate, useDmxPatch, usePatchTemplates, writeDmxPatch } from './dmxApi'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 function DmxForm({ initial, lights, onSave, onCancel, onDelete, saving }: {
   initial: DmxFields
@@ -161,7 +161,7 @@ export function DmxPatchSection({ companyId, event, canEdit }: { companyId: stri
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{line.name || '—'}</span>
-                    <span className="block truncate text-muted-foreground">{[line.mode && `mód ${line.mode}`, `${line.channels} ch`, line.note].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-muted-foreground">{[line.mode && tf('mód {0}', line.mode), `${line.channels} ch`, line.note].filter(Boolean).join(' · ')}</span>
                   </span>
                 </button>
                 <LineChannels line={line} items={items} />

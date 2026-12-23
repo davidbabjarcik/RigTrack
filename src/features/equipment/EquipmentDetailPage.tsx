@@ -115,7 +115,7 @@ export function EquipmentDetailPage() {
   // Zosilňovače, ktoré box poháňajú (z databáze techniky – napr. L-Acoustics len vlastné).
   const amps = compatibleAmps(findCatalogEntry(catalog.data ?? [], equipment.kind, equipment.manufacturer, equipment.model))
   const rows: [string, ReactNode][] = [
-    ['Druh', [KIND_LABELS[equipment.kind], ...describeAttributes(equipment)].join(' · ')],
+    ['Druh', [tx(KIND_LABELS[equipment.kind]), ...describeAttributes(equipment)].join(' · ')],
     [
       tx('Predaná'),
       equipment.status === 'sold'
@@ -193,11 +193,11 @@ export function EquipmentDetailPage() {
     ],
     [
       'V servise',
-      inService > 0 ? [unitsOut.length > 0 && `kus ${formatUnits(unitsOut)}`, `${inService} z ${equipment.quantity} ks`].filter(Boolean).join(' · ') : undefined,
+      inService > 0 ? [unitsOut.length > 0 && tf('kus {0}', formatUnits(unitsOut)), tf('{0} z {1} ks', inService, equipment.quantity)].filter(Boolean).join(' · ') : undefined,
     ],
-    ['Evidencia', focusUnit !== null ? undefined : equipment.quantity > 1 ? (equipment.trackUnits ? `po kusoch (${describeUnitIds(unitIdsOf(equipment))})` : tx('len počet kusov')) : undefined],
+    ['Evidencia', focusUnit !== null ? undefined : equipment.quantity > 1 ? (equipment.trackUnits ? tf('po kusoch ({0})', describeUnitIds(unitIdsOf(equipment))) : tx('len počet kusov')) : undefined],
     [tx('Cena prenájmu'), equipment.rentalPrice !== null ? tf('{0} za kus a deň', formatMoney(equipment.rentalPrice, 'EUR')) : undefined],
-    [tx('Upozorniť pri počte'), equipment.minQuantity !== null ? `${equipment.minQuantity} ks a menej` : undefined],
+    [tx('Upozorniť pri počte'), equipment.minQuantity !== null ? tf('{0} ks a menej', equipment.minQuantity) : undefined],
     [tx('Výrobca'), equipment.manufacturer],
     ['Model', equipment.model],
     [tf('Zosilňovače (len {0})', equipment.manufacturer), amps.length > 0 ? ampsText(amps, t) : undefined],
@@ -216,7 +216,7 @@ export function EquipmentDetailPage() {
     [
       equipment.attributes.lightSource === 'halogen' ? tx('Žiarovka menená') : tx('Výbojka menená'),
       equipment.attributes.lampChangedOn &&
-        [formatDate(equipment.attributes.lampChangedOn), hoursSinceLamp(equipment) !== null && `odvtedy ${hoursSinceLamp(equipment)} h`].filter(Boolean).join(' · '),
+        [formatDate(equipment.attributes.lampChangedOn), hoursSinceLamp(equipment) !== null && tf('odvtedy {0} h', hoursSinceLamp(equipment))].filter(Boolean).join(' · '),
     ],
     [tx('Kúpené'), equipment.purchasedOn && formatDate(equipment.purchasedOn)],
     [
@@ -237,7 +237,7 @@ export function EquipmentDetailPage() {
     [
       tx('Nákupná cena'),
       value !== null &&
-        `${formatMoney(equipment.attributes.purchasePrice!, 'EUR')} za kus${equipment.quantity > 1 ? ` · spolu ${formatMoney(value, 'EUR')}` : ''}`,
+        tf('{0} za kus{1}', formatMoney(equipment.attributes.purchasePrice!, 'EUR'), equipment.quantity > 1 ? tf(' · spolu {0}', formatMoney(value, 'EUR')) : ''),
     ],
     // Návratnosť: odhad zárobku podľa cenníka oproti nákupnej cene (len pre toho, kto vidí ceny).
     [tx('Návratnosť'), value !== null && value > 0 && <PaybackLine key="payback" companyId={company.companyId} equipment={equipment} />],

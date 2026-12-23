@@ -47,7 +47,7 @@ export function EventLinksSection({ companyId, eventId, canEdit }: { companyId: 
   return (
     <CollapsibleSection
       id="event.links"
-      title={`Rider, lightplot a odkazy (${links.data?.length ?? 0})`}
+      title={tf('Rider, lightplot a odkazy ({0})', links.data?.length ?? 0)}
       actions={
         canEdit &&
         !adding && (

@@ -294,7 +294,7 @@ export function FirmwarePage() {
       {(behind.length > 0 || detected.length > 0) && (
         <div role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           {detected.length > 0 && <p>{tf('Nová verzia na potvrdenie: {0}', detected.map((model) => `${[model.manufacturer, model.model].filter(Boolean).join(' ')} ${model.detectedVersion}`).join(', '))}</p>}
-          {behind.length > 0 && <p>{tf('Treba aktualizovať: {0}', behind.map((overview) => `${[overview.model.manufacturer, overview.model.model].filter(Boolean).join(' ')} (${overview.behind} ks)`).join(', '))}</p>}
+          {behind.length > 0 && <p>{tf('Treba aktualizovať: {0}', behind.map((overview) => tf('{0} ({1} ks)', [overview.model.manufacturer, overview.model.model].filter(Boolean).join(' '), overview.behind)).join(', '))}</p>}
         </div>
       )}
 

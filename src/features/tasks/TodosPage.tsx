@@ -118,7 +118,7 @@ export function TodosPage() {
       <input
         type="checkbox"
         className="mt-1 size-5 shrink-0 accent-(--accent)"
-        aria-label={`Hotovo: ${task.title}`}
+        aria-label={tf('Hotovo: {0}', task.title)}
         checked={task.status === 'done'}
         disabled={!canEdit || toggle.isPending}
         onChange={(e) => toggle.mutate({ id: task.id, done: e.target.checked })}
@@ -129,7 +129,7 @@ export function TodosPage() {
           {task.priority !== 'none' && (
             <span className="mr-1 inline-flex items-center gap-1 font-medium" style={{ color: priorityColor(task.priority, prefs.priorityColors) }}>
               <span className="size-2 rounded-full" style={{ background: priorityColor(task.priority, prefs.priorityColors) }} aria-hidden />
-              {TASK_PRIORITY_LABELS[task.priority].toLowerCase()}
+              {tx(TASK_PRIORITY_LABELS[task.priority]).toLowerCase()}
               {' · '}
             </span>
           )}
@@ -188,7 +188,7 @@ export function TodosPage() {
           <div className="flex gap-2" role="group" aria-label={tx('Čie úlohy')}>
             {(
               [
-                ['mine', 'Moje'],
+                ['mine', tx('Moje')],
                 ['all', tx('Všetky')],
               ] as const
             ).map(([value, label]) => (

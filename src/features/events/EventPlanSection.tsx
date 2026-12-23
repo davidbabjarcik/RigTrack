@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import type { CompanyEvent } from './model'
 import { DAY_KIND_LABELS, DAY_KINDS, eventDates, onDay, type DayKind, type EventDay } from './plan'
 import { deleteDay, fetchCrewDays, planKeys, saveDay, setCrewDays, useEventDays } from './planApi'
-import { tx, tf } from '@/lib/i18n'
+import { tx, tf, dateLocale } from '@/lib/i18n'
 
 const KIND_TONES: Record<DayKind, string> = {
   build: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
@@ -17,7 +17,7 @@ const KIND_TONES: Record<DayKind, string> = {
   rest: 'bg-muted text-muted-foreground',
 }
 
-const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' })
 
 /** Jeden deň programu: druh, časy, poznámka a kto ide. */
 function DayRow({
@@ -148,7 +148,7 @@ export function EventPlanSection({ companyId, event, canEdit }: { companyId: str
   return (
     <CollapsibleSection
       id="event.plan"
-      title={dates.length > 1 ? tf('Program po dňoch ({0} {1})', dates.length, dates.length < 5 ? 'dni' : tx('dní')) : 'Program'}
+      title={dates.length > 1 ? tf('Program po dňoch ({0} {1})', dates.length, dates.length < 5 ? tx('dni') : tx('dní')) : 'Program'}
       actions={
         canEdit && (
           <Button variant={editing ? 'default' : 'outline'} size="sm" onClick={() => setEditing(!editing)}>

@@ -16,7 +16,7 @@ import { MonthlyReport } from './MonthlyReport'
 import { attendanceEnabled, formatDistance, formatMinutes, isoToLocal, PAUSE_LABELS, timeOf, workedMinutes } from './model'
 import { WorkCard } from './WorkCard'
 import { correctSession, deleteSession, fetchSessions, WORK_PLACE_LABELS, workKeys, type WorkSession } from './workApi'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const PERIODS = [
   { days: 7, label: '7 dní' },
@@ -125,11 +125,11 @@ export function AttendancePage() {
                         </span>
                         <span className="block text-muted-foreground">
                           {[
-                            item.verified ? `overené polohou${item.distanceM !== null ? ` (${formatDistance(item.distanceM)})` : ''}` : 'bez overenia polohou',
-                            item.breakMinutes > 0 && `prestávky ${item.breakMinutes} min`,
-                            item.waitMinutes > 0 && `čakanie ${item.waitMinutes} min`,
-                            item.pausedAt && `${PAUSE_LABELS[item.pauseKind ?? 'break']} od ${timeOf(item.pausedAt)}`,
-                            item.editedByName && `opravil(a) ${item.editedByName}`,
+                            item.verified ? tf('overené polohou{0}', item.distanceM !== null ? ` (${formatDistance(item.distanceM)})` : '') : tx('bez overenia polohou'),
+                            item.breakMinutes > 0 && tf('prestávky {0} min', item.breakMinutes),
+                            item.waitMinutes > 0 && tf('čakanie {0} min', item.waitMinutes),
+                            item.pausedAt && tf('{0} od {1}', tx(PAUSE_LABELS[item.pauseKind ?? 'break']), timeOf(item.pausedAt)),
+                            item.editedByName && tf('opravil(a) {0}', item.editedByName),
                           ]
                             .filter(Boolean)
                             .join(' · ')}

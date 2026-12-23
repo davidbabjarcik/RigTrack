@@ -78,7 +78,7 @@ export function LoanPicker({ title = tx('Pridať techniku'), equipment, cases, c
         {(
           [
             { id: 'cases', label: `Cases (${cases.length})` },
-            { id: 'devices', label: `Zariadenia (${equipment.length})` },
+            { id: 'devices', label: tf('Zariadenia ({0})', equipment.length) },
           ] as const
         ).map((option) => (
           <button

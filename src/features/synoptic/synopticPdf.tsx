@@ -4,6 +4,7 @@ import { buildPdf, canvasJpeg, pageSizePt } from '@/features/cases/sheetPdf'
 import { formatDate } from '@/lib/format'
 import { bounds, cableSummary, type SynLink, type SynNode } from './model'
 import { SynopticSvg } from './SynopticSvg'
+import { inSlovak } from '@/lib/i18n'
 
 // PDF synoptiky: A4 alebo A3 na šírku – kresba zapojenia prispôsobená ploche a vpravo súhrn káblov (počet, metre).
 // Hlavička: logo, názov a kontakt firmy z Nastavení, akcia, termín, verzia.
@@ -28,7 +29,7 @@ export type SynopticPdfContext = {
 }
 
 async function svgImage(data: SynopticPdfContext, width: number, height: number) {
-  const markup = renderToStaticMarkup(<SynopticSvg nodes={data.nodes} links={data.links} names={data.names} />)
+  const markup = inSlovak(() => renderToStaticMarkup(<SynopticSvg nodes={data.nodes} links={data.links} names={data.names} />))
     .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="Arial, Helvetica, sans-serif" color="#000000" `)
   const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
   try {
@@ -76,7 +77,7 @@ export async function synopticPage(data: SynopticPdfContext): Promise<HTMLCanvas
   ctx.stroke()
   const top = M + 320
 
-  const summary = cableSummary(data.links)
+  const summary = inSlovak(() => cableSummary(data.links))
   const sideW = summary.length > 0 || data.note ? 760 : 0
   const areaW = W - 2 * M - (sideW ? sideW + 80 : 0)
   const areaH = H - top - M

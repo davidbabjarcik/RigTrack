@@ -1,6 +1,7 @@
 // Zvonček: moje upozornenia zo všetkých firiem (rovnaké, aké chodia ako push), prečítané a zmazanie (0090).
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
+import { tf, tx } from '@/lib/i18n'
 
 export type InboxItem = { id: string; companyId: string | null; title: string; body: string; url: string; createdAt: string; readAt: string | null }
 
@@ -54,10 +55,10 @@ export async function deleteNotifications(ids: string[]) {
 /** „pred 5 min“, „pred 3 h“, „včera“, inak dátum. */
 export function timeAgo(iso: string, now = Date.now()) {
   const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000))
-  if (minutes < 1) return 'teraz'
-  if (minutes < 60) return `pred ${minutes} min`
+  if (minutes < 1) return tx('teraz')
+  if (minutes < 60) return tf('pred {0} min', minutes)
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `pred ${hours} h`
-  if (hours < 48) return 'včera'
+  if (hours < 24) return tf('pred {0} h', hours)
+  if (hours < 48) return tx('včera')
   return new Date(iso).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' })
 }

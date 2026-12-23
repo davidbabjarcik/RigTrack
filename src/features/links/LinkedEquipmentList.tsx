@@ -16,7 +16,7 @@ export function LinkedEquipmentList({ items }: { items: LinkedEquipment[] }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{item.name}</span>
               <span className="block truncate text-sm text-muted-foreground">
-                {[[item.manufacturer, item.model].filter(Boolean).join(' '), ...describeAttributes(item), item.category || KIND_LABELS[item.kind]].filter(Boolean).join(' · ')}
+                {[[item.manufacturer, item.model].filter(Boolean).join(' '), ...describeAttributes(item), item.category || tx(KIND_LABELS[item.kind])].filter(Boolean).join(' · ')}
               </span>
             </span>
             <span className="shrink-0 text-right text-sm">

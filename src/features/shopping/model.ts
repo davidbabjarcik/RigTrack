@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PRIORITIES, priorityRank, type Priority } from '@/lib/priority'
+import { tf } from '@/lib/i18n'
 
 // Zodpovedá check constraints v 0016_tasks_shopping.sql.
 export const SHOPPING_LISTS = ['buy', 'want'] as const
@@ -38,7 +39,7 @@ export type ShoppingItem = {
   photoPath: string
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 export const shoppingSchema = z.object({
   list: z.enum(SHOPPING_LISTS),

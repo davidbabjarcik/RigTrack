@@ -14,7 +14,7 @@ import { PartnerForm } from './PartnerForm'
 import { clientSummary, eventsLabel } from './history'
 import { useClientHistory } from './useClientHistory'
 import { LinkedPartnersSection } from '@/features/links/LinkedPartnersSection'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -97,7 +97,7 @@ export function PartnersPage() {
                     <Link
                       to={`/partners/${partner.id}`}
                       className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm text-accent hover:bg-muted"
-                      title={summaries.get(partner.id)!.last ? `naposledy ${formatDate(summaries.get(partner.id)!.last!.startsOn)}` : undefined}
+                      title={summaries.get(partner.id)!.last ? tf('naposledy {0}', formatDate(summaries.get(partner.id)!.last!.startsOn)) : undefined}
                     >
                       <History className="size-4" aria-hidden />
                       {summaries.get(partner.id)!.count > 0 ? eventsLabel(summaries.get(partner.id)!.count) : tx('História')}

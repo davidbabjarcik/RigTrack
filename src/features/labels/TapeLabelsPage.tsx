@@ -16,6 +16,7 @@ import { useEquipmentLookups } from '@/features/equipment/useEquipmentLookups'
 import { useCases } from '@/features/cases/useCases'
 import { caseTitle } from '@/features/cases/model'
 import { cn } from '@/lib/utils'
+import { tx } from '@/lib/i18n'
 
 const SETTINGS_KEY = 'rigtrack.tape'
 
@@ -93,7 +94,7 @@ export function TapeLabelsPage() {
     void Promise.all(
       labels.map(async (label) => {
         const canvas = await drawTapeLabel(label, settings.tape)
-        return { key: label.key, caption: label.caption ?? label.title, name: `${label.caption ?? label.title}-${LABEL_KIND_LABELS[label.kind]}`, url: canvas.toDataURL('image/png'), widthMm: (canvas.width / mmToPx(25.4)) * 25.4, canvas }
+        return { key: label.key, caption: label.caption ?? label.title, name: `${label.caption ?? label.title}-${tx(LABEL_KIND_LABELS[label.kind])}`, url: canvas.toDataURL('image/png'), widthMm: (canvas.width / mmToPx(25.4)) * 25.4, canvas }
       }),
     ).then((result) => !cancelled && setImages(result))
     return () => {

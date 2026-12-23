@@ -1,4 +1,5 @@
 import { products, toKhz, TV_FIRST, TV_LAST, tvRange, type RfChannel, type RfSettings } from './rf'
+import { tx } from '@/lib/i18n'
 
 /**
  * Spektrum v rozsahu kanálov: TV kanály (vylúčené šrafované), nosné frekvencie (čiary s menom) a intermodulačné
@@ -13,7 +14,7 @@ export function Spectrum({ channels, settings, excludedTv, className }: { channe
   const imd = products(carriers, false).filter((product) => product.khz >= lo && product.khz <= hi)
   const tv = Array.from({ length: TV_LAST - TV_FIRST + 1 }, (_, index) => TV_FIRST + index).filter((channel) => tvRange(channel).hi > lo && tvRange(channel).lo < hi)
   return (
-    <svg viewBox={`0 0 ${width} 120`} className={className} role="img" aria-label="Spektrum">
+    <svg viewBox={`0 0 ${width} 120`} className={className} role="img" aria-label={tx('Spektrum')}>
       <defs>
         <pattern id="rf-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" strokeWidth="1.5" opacity="0.45" />

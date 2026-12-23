@@ -2,6 +2,7 @@
 // na ktorej fáze, koľko ampér a koľko percent okruhu aj fázy to je. Rozdelí sa automaticky – od najväčšieho
 // odberu na fázu, ktorá je zatiaľ najmenej zaťažená, okruh sa plní najviac do 80 % (trvalá záťaž).
 import { CONTINUOUS_LOAD, type Load } from './powerPlan'
+import { tf } from '@/lib/i18n'
 
 export const DISTRO_KINDS = ['socapex', 'harting', 'antonik', 'outlets', 'cee16', 'cee32', 'cee63'] as const
 export type DistroKind = (typeof DISTRO_KINDS)[number]
@@ -25,7 +26,7 @@ export type DistroOptions = { feedAmps?: number; outlets?: number }
 /** Popis rozvodu na štítok (pri antoníku s prívodom a počtom zásuviek). */
 export function distroDescription(kind: DistroKind, options: DistroOptions = {}) {
   if (kind !== 'antonik') return DISTRO_INFO[kind].label
-  return `Antoník – prívod CEE ${options.feedAmps ?? 16} A → ${options.outlets ?? 6}× 230 V 16 A`
+  return tf('Antoník – prívod CEE {0} A → {1}× 230 V 16 A', options.feedAmps ?? 16, options.outlets ?? 6)
 }
 
 const VOLTS = 230
@@ -103,7 +104,7 @@ export function distroLabels(loads: Load[], kind: DistroKind, name: string, opti
       const loadA = onPhase.reduce((sum, circuit) => sum + circuit.loadA, 0)
       return { phase, capacityA, loadA: round1(loadA), percent: capacityA ? Math.round((loadA / capacityA) * 100) : 0 }
     })
-    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'antonik' ? `Antoník ${label + 1}` : kind === 'outlets' ? `Rozbočka ${label + 1}` : `${info.short} A – ${label + 1}`
+    const unit = kind === 'socapex' ? `SOX ${label + 1}` : kind === 'harting' ? `Harting ${label + 1}` : kind === 'antonik' ? tf('Antoník {0}', label + 1) : kind === 'outlets' ? tf('Rozbočka {0}', label + 1) : `${info.short} A – ${label + 1}`
     const totalW = own.reduce((sum, circuit) => sum + circuit.loads.reduce((part, load) => part + load.watts, 0), 0)
     const maxPhase = phases.reduce((top, phase) => (phase.percent > top.percent ? phase : top), phases[0])
     labels.push({ number: label + 1, title: name.trim() ? `${name.trim()} · ${unit}` : unit, kind, circuits: labelCircuits, phases, totalW: Math.round(totalW), maxPhase })

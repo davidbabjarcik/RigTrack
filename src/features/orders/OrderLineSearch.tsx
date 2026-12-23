@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Field } from '@/components/ui/field'
 import { formatDate, formatMoney } from '@/lib/format'
 import { orderKeys, searchOrderLines } from './api'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 /** Hľadanie v položkách všetkých objednávok: kedy a za koľko sa daný tovar kupoval. */
 export function OrderLineSearch({ companyId }: { companyId: string }) {
@@ -43,7 +43,7 @@ export function OrderLineSearch({ companyId }: { companyId: string }) {
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{line.name}</span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {[formatDate(line.orderedAt), line.supplier, line.articleNumber && `kód ${line.articleNumber}`]
+                        {[formatDate(line.orderedAt), line.supplier, line.articleNumber && tf('kód {0}', line.articleNumber)]
                           .filter(Boolean)
                           .join(' · ')}
                       </span>

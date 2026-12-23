@@ -35,7 +35,7 @@ function NotificationList({ title, items }: { title: string; items: Notification
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">
                   {item.title}
-                  {item.count && item.count > 1 && ` (${item.pieces ? `${item.pieces} ks` : `${item.count}×`})`}
+                  {item.count && item.count > 1 && ` (${item.pieces ? tf('{0} ks', item.pieces) : `${item.count}×`})`}
                 </span>
                 <span className="block truncate text-sm text-muted-foreground">{item.detail}</span>
               </span>

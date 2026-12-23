@@ -12,7 +12,7 @@ import {
   type CatalogReviewItem,
 } from './catalog'
 import { describeAttributes, KIND_LABELS, type EquipmentKind } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const input = 'h-9 w-full rounded-lg border bg-background px-2 text-sm'
 
@@ -68,7 +68,7 @@ function ReviewRow({ item }: { item: CatalogReviewItem }) {
         </label>
       </div>
       <p className="mt-2 text-sm">
-        <span className="text-muted-foreground">{tx('Názov vo firme:')}</span> {item.name || '—'} · {item.companies === 1 ? tx('1 firma') : `${item.companies} firmy`} · {new Date(item.submittedAt).toLocaleDateString('sk-SK')}
+        <span className="text-muted-foreground">{tx('Názov vo firme:')}</span> {item.name || '—'} · {item.companies === 1 ? tx('1 firma') : tf('{0} firmy', item.companies)} · {new Date(item.submittedAt).toLocaleDateString('sk-SK')}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{details || tx('Bez technických údajov – schválením pribudne len značka a model.')}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -21,6 +21,7 @@ import { cableColorKeys, fetchCableColors } from '@/features/equipment/cableColo
 import { fetchPhotoBlob } from '@/features/equipment/photo'
 import { useUserPrefs } from '@/features/settings/userPrefs'
 import { createZip } from '@/lib/zip'
+import { tf } from '@/lib/i18n'
 
 type Group = 'labels' | 'a4' | 'a5'
 type Page = { canvas: HTMLCanvasElement; landscape: boolean; title: string; group: Group }
@@ -104,7 +105,7 @@ export function PrintBatchPage() {
         const photo = photoPath ? await fetchPhotoBlob(photoPath).catch(() => null) : null
         const canvas = document.createElement('canvas')
         await drawCaseLabelFor(canvas, current, { ...common, withQr }, photo)
-        labels.push({ canvas, title: `Štítok ${caseTitle(current)}` })
+        labels.push({ canvas, title: tf('Štítok {0}', caseTitle(current)) })
       }
       const a4: Page[] = []
       const a5: { canvas: HTMLCanvasElement; landscape: boolean; title: string }[] = []
@@ -116,7 +117,7 @@ export function PrintBatchPage() {
         const own = { ...sheet, paper: paper as 'A4' | 'A5', landscape: orientation === 'landscape' }
         const rendered = await renderContentSheets(current, { ...common, colors: colors.data ?? [], sheet: own })
         for (const canvas of rendered) {
-          const page = { canvas, landscape: own.landscape, title: `Obsah ${caseTitle(current)}` }
+          const page = { canvas, landscape: own.landscape, title: tf('Obsah {0}', caseTitle(current)) }
           if (own.paper === 'A5') a5.push(page)
           else a4.push({ ...page, group: 'a4' })
         }
@@ -202,7 +203,7 @@ export function PrintBatchPage() {
       </Link>
       <PageHeader
         title="Tlačiť všetko naraz"
-        description={`${labelIds.length} štítkov cases · ${contentIds.length} hárkov s obsahom – všetko na A4 (A5 po dvoch na jednu A4), so značkami na rezanie`}
+        description={tf('{0} štítkov cases · {1} hárkov s obsahom – všetko na A4 (A5 po dvoch na jednu A4), so značkami na rezanie', labelIds.length, contentIds.length)}
         action={
           <div className="flex flex-wrap gap-2">
             {contentIds.length > 0 && <AddToPrintButton companyId={companyId} kind="case" targetIds={contentIds} label="content" format={formatOf(options.paper, options.landscape)} />}
@@ -257,7 +258,7 @@ export function PrintBatchPage() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {previews.map((url, index) => (
               <li key={index} className="flex flex-col gap-1">
-                <img src={url} alt={`Strana ${index + 1}: ${pages[index].title}`} className="w-full rounded-lg border bg-white" />
+                <img src={url} alt={tf('Strana {0}: {1}', index + 1, pages[index].title)} className="w-full rounded-lg border bg-white" />
                 <span className="truncate text-xs text-muted-foreground">
                   {index + 1}. {pages[index].title}
                 </span>

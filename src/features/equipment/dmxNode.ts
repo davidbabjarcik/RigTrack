@@ -1,3 +1,5 @@
+import { tx } from '@/lib/i18n'
+
 // Art-Net / sACN node (prevodník sieť → DMX): aktívne protokoly a ktorú universe posiela každý výstup.
 // Jeden port môže mať pre Art-Net inú universe ako pre sACN (napr. Art-Net 0, sACN 9).
 
@@ -48,7 +50,7 @@ export function describePorts(ports: NodePort[]) {
       ranges.push(`${end > index ? `${used[index].port}–${used[end].port}` : used[index].port} → U${used[index][protocol]}`)
       index = end
     }
-    if (ranges.length > 0) parts.push(`${NODE_PROTOCOL_LABELS[protocol]} ${ranges.join(', ')}`)
+    if (ranges.length > 0) parts.push(`${tx(NODE_PROTOCOL_LABELS[protocol])} ${ranges.join(', ')}`)
   }
   return parts.join(' · ')
 }

@@ -1,4 +1,5 @@
 import type { Placement, PortRun, Processor, WallForWiring } from './processor'
+import { tf, tx } from '@/lib/i18n'
 
 /** Kde začína v obraze (x, y) každý port: stĺpec, od ktorého ide, krát šírka panela. */
 export function portStarts(walls: WallForWiring[], runs: PortRun[], placements: Placement[]) {
@@ -19,26 +20,26 @@ export function portStarts(walls: WallForWiring[], runs: PortRun[], placements: 
 /** Návod na nastavenie procesora v NovaLCT (Screen Configuration) po krokoch. */
 export function novastarGuide(walls: WallForWiring[], runs: PortRun[], placements: Placement[], processor: Processor) {
   const lines = [
-    `Nastavenie LED procesora – ${processor.name}`,
-    `Vstupy: ${processor.inputW}×${processor.inputH}, výstupov (CH): ${processor.outputs}, ~${processor.pixelsPerOutput.toLocaleString('sk-SK')} px na výstup`,
+    tf('Nastavenie LED procesora – {0}', processor.name),
+    tf('Vstupy: {0}×{1}, výstupov (CH): {2}, ~{3} px na výstup', processor.inputW, processor.inputH, processor.outputs, processor.pixelsPerOutput.toLocaleString('sk-SK')),
     '',
-    '1) NovaLCT → Screen Configuration → Sending Card: nastavte rozlíšenie vstupu podľa zdroja (napr. 1920×1080 @ 60 Hz).',
-    '2) Receiving Card: načítajte konfiguračný súbor (.rcfgx) panelov od výrobcu a pošlite ho do všetkých kariet (Send to Receiving Card → Save).',
-    '3) Screen Connection: pre každý výstup nastavte počet panelov a ich poradie (had – stĺpec zhora nadol, ďalší zdola nahor) a štartovaciu polohu X / Y v obraze:',
+    tx('1) NovaLCT → Screen Configuration → Sending Card: nastavte rozlíšenie vstupu podľa zdroja (napr. 1920×1080 @ 60 Hz).'),
+    tx('2) Receiving Card: načítajte konfiguračný súbor (.rcfgx) panelov od výrobcu a pošlite ho do všetkých kariet (Send to Receiving Card → Save).'),
+    tx('3) Screen Connection: pre každý výstup nastavte počet panelov a ich poradie (had – stĺpec zhora nadol, ďalší zdola nahor) a štartovaciu polohu X / Y v obraze:'),
     '',
   ]
   for (const wall of walls) {
-    lines.push(`Stena „${wall.name}“: ${wall.columns} × ${wall.rows} panelov, panel ${wall.panelPxW}×${wall.panelPxH} px, spolu ${wall.columns * wall.panelPxW}×${wall.rows * wall.panelPxH} px`)
+    lines.push(tf('Stena „{0}“: {1} × {2} panelov, panel {3}×{4} px, spolu {5}×{6} px', wall.name, wall.columns, wall.rows, wall.panelPxW, wall.panelPxH, wall.columns * wall.panelPxW, wall.rows * wall.panelPxH))
   }
   lines.push('')
   for (const port of portStarts(walls, runs, placements)) {
-    const columns = port.fromColumn === port.toColumn ? `stĺpec ${port.fromColumn}` : `stĺpce ${port.fromColumn}–${port.toColumn}`
+    const columns = port.fromColumn === port.toColumn ? tf('stĺpec {0}', port.fromColumn) : tf('stĺpce {0}–{1}', port.fromColumn, port.toColumn)
     lines.push(
-      `Výstup ${port.port} (procesor ${Math.ceil(port.port / processor.outputs)}, port ${((port.port - 1) % processor.outputs) + 1}): ${port.wall}, ${columns}, ${port.panels} panelov, ` +
-        (port.tiled ? 'stena je väčšia ako vstup – rozdeľte ju na viac vstupov' : `vstup ${port.input}, štart X ${port.x}, Y ${port.y}`),
+      tf('Výstup {0} (procesor {1}, port {2}): {3}, {4}, {5} panelov, ', port.port, Math.ceil(port.port / processor.outputs), ((port.port - 1) % processor.outputs) + 1, port.wall, columns, port.panels) +
+        (port.tiled ? tx('stena je väčšia ako vstup – rozdeľte ju na viac vstupov') : tf('vstup {0}, štart X {1}, Y {2}', port.input, port.x, port.y)),
     )
   }
-  lines.push('', '4) Uložte konfiguráciu do procesora (Save to HW) a skontrolujte pixel mapou z RigTracku.')
+  lines.push('', tx('4) Uložte konfiguráciu do procesora (Save to HW) a skontrolujte pixel mapou z RigTracku.'))
   return lines.join('\r\n')
 }
 
@@ -48,20 +49,20 @@ export function arenaGuide(walls: WallForWiring[], placements: Placement[], proc
   const lines = [
     'Resolume Arena – Advanced Output',
     '',
-    `Kompozícia: ${processor.inputW}×${processor.inputH} px${inputs > 1 ? ` (${inputs} výstupy z Areny = ${inputs} vstupy procesora)` : ''}`,
-    'Output → Advanced Output → pre každý výstup (Screen) nastavte Device na grafickú kartu / výstup do procesora a rozlíšenie ako vstup procesora.',
-    'Pre každú stenu pridajte Slice: Input Selection = časť kompozície, Output Transformation = rovnaké súradnice na výstupe (1:1).',
+    tf('Kompozícia: {0}×{1} px{2}', processor.inputW, processor.inputH, inputs > 1 ? tf(' ({0} výstupy z Areny = {1} vstupy procesora)', inputs, inputs) : ''),
+    tx('Output → Advanced Output → pre každý výstup (Screen) nastavte Device na grafickú kartu / výstup do procesora a rozlíšenie ako vstup procesora.'),
+    tx('Pre každú stenu pridajte Slice: Input Selection = časť kompozície, Output Transformation = rovnaké súradnice na výstupe (1:1).'),
     '',
   ]
   for (const place of placements) {
     const wall = walls.find((item) => item.name === place.wall)!
     if (place.tilesX * place.tilesY > 1) {
-      lines.push(`Slice „${place.wall}“: stena ${place.w}×${place.h} px je väčšia ako vstup – rozdeľte ju na ${place.tilesX}×${place.tilesY} častí (výstupy ${place.canvas + 1}–${place.canvas + place.tilesX * place.tilesY}).`)
+      lines.push(tf('Slice „{0}“: stena {1}×{2} px je väčšia ako vstup – rozdeľte ju na {3}×{4} častí (výstupy {5}–{6}).', place.wall, place.w, place.h, place.tilesX, place.tilesY, place.canvas + 1, place.canvas + place.tilesX * place.tilesY))
     } else {
-      lines.push(`Slice „${place.wall}“: Screen ${place.canvas + 1}, X ${place.x}, Y ${place.y}, šírka ${place.w}, výška ${place.h} (${wall.columns}×${wall.rows} panelov)`)
+      lines.push(tf('Slice „{0}“: Screen {1}, X {2}, Y {3}, šírka {4}, výška {5} ({6}×{7} panelov)', place.wall, place.canvas + 1, place.x, place.y, place.w, place.h, wall.columns, wall.rows))
     }
   }
-  lines.push('', 'Tip: pixel mapu z RigTracku vložte do Areny ako klip a skontrolujte, či každá stena ukazuje svoj obdĺžnik.')
+  lines.push('', tx('Tip: pixel mapu z RigTracku vložte do Areny ako klip a skontrolujte, či každá stena ukazuje svoj obdĺžnik.'))
   return lines.join('\r\n')
 }
 

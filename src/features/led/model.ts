@@ -1,3 +1,5 @@
+import { tf } from '@/lib/i18n'
+
 /** LED stena: panely, rozmer, rozlíšenie, váha, prúd a hliník s rigging materiálom. */
 
 export type Panel = {
@@ -235,7 +237,7 @@ export function calculateLed(input: LedInput): LedResult {
       kgPerPoint,
       overload,
     }
-    if (overload) warnings.push(`Na jeden bod ide ${String(kgPerPoint).replace('.', ',')} kg – viac ako nosnosť motora. Pridajte body (menší rozostup).`)
+    if (overload) warnings.push(tf('Na jeden bod ide {0} kg – viac ako nosnosť motora. Pridajte body (menší rozostup).', String(kgPerPoint).replace('.', ',')))
     if (input.mount === 'goalpost' && heightM + input.clearanceM > 6) warnings.push('Brána vyššia ako 6 m – overte nosnosť trussu a stabilitu (outriggery, záťaž).')
     if (input.mount === 'goalpost') warnings.push('Nosnosť hornej časti brány overte v tabuľke výrobcu trussu pre danú dĺžku.')
   }

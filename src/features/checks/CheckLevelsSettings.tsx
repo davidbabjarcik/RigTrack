@@ -26,7 +26,7 @@ export function CheckLevelsSettings({ companyId }: { companyId: string }) {
         {(['low', 'normal', 'high'] as const).map((level) => (
           <Field
             key={level}
-            label={tf('{0} – každých (dní)', CHECK_LEVEL_LABELS[level])}
+            label={tf('{0} – každých (dní)', tx(CHECK_LEVEL_LABELS[level]))}
             type="number"
             inputMode="numeric"
             min={1}

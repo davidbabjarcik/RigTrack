@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { tf } from '@/lib/i18n'
 
 export { formatUnits } from '@/features/loans/model'
 
@@ -40,7 +41,7 @@ export type ServiceRecord = {
   technicianId: string | null
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 export const serviceSchema = z.object({
   equipmentId: z.string().min(1, 'Vyberte techniku'),

@@ -1,6 +1,7 @@
 import type { Equipment } from '@/features/equipment/model'
 import { CHANNEL_COLORS, EMPTY_LINE, PATCH_SOURCE_LABELS, STAND_LABELS, type ChannelColor, type PatchFields, type PatchLine, type Stand } from './model'
 import type { OutputLine } from './outputs'
+import { tf } from '@/lib/i18n'
 
 // Input / output list: varovania pred odoslaním, technika do pack listu, CSV a návrh z PDF ridera.
 
@@ -18,21 +19,21 @@ export function ioWarnings(lines: PatchLine[], outputs: OutputLine[], equipment:
     byInput.set(key, [...(byInput.get(key) ?? []), line])
   }
   for (const [key, same] of byInput) {
-    if (same.length > 1) warnings.push({ text: `Vstup ${key.replace('|', '-')} je použitý viackrát (kanály ${same.map((line) => line.channel).join(', ')})`, channels: same.map((line) => line.channel) })
+    if (same.length > 1) warnings.push({ text: tf('Vstup {0} je použitý viackrát (kanály {1})', key.replace('|', '-'), same.map((line) => line.channel).join(', ')), channels: same.map((line) => line.channel) })
   }
   const itemOf = (id: string | null) => (id ? equipment.find((item) => item.id === id) : undefined)
   const noPhantom = lines.filter((line) => !line.phantom && itemOf(line.equipmentId)?.attributes.micType === 'condenser')
-  if (noPhantom.length > 0) warnings.push({ text: `Kondenzátorový mikrofón bez phantomu 48 V (kanály ${noPhantom.map((line) => line.channel).join(', ')})`, channels: noPhantom.map((line) => line.channel) })
+  if (noPhantom.length > 0) warnings.push({ text: tf('Kondenzátorový mikrofón bez phantomu 48 V (kanály {0})', noPhantom.map((line) => line.channel).join(', ')), channels: noPhantom.map((line) => line.channel) })
   const highest = Math.max(0, ...lines.map((line) => line.channel))
   if (mixerChannels && highest > mixerChannels) {
     const over = lines.filter((line) => line.channel > mixerChannels)
-    warnings.push({ text: `Pult na akcii má ${mixerChannels} vstupných kanálov, input list ide po kanál ${highest}`, channels: over.map((line) => line.channel) })
+    warnings.push({ text: tf('Pult na akcii má {0} vstupných kanálov, input list ide po kanál {1}', mixerChannels, highest), channels: over.map((line) => line.channel) })
   }
   for (const [id, count] of usedEquipment(lines, outputs)) {
     const item = itemOf(id)
     if (!item) continue
     const have = item.trackUnits && item.unitIds.length > 0 ? item.unitIds.length : item.quantity
-    if (count > have) warnings.push({ text: `${item.name}: v liste ${count}×, vo firme len ${have} ks`, channels: lines.filter((line) => line.equipmentId === id).map((line) => line.channel) })
+    if (count > have) warnings.push({ text: tf('{0}: v liste {1}×, vo firme len {2} ks', item.name, count, have), channels: lines.filter((line) => line.equipmentId === id).map((line) => line.channel) })
   }
   return warnings
 }

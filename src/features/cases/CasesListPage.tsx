@@ -48,9 +48,9 @@ function unpackedLabel(count: number) {
 }
 
 function pieces(count: number) {
-  if (count === 1) return '1 kus'
-  if (count >= 2 && count <= 4) return `${count} kusy`
-  return `${count} kusov`
+  if (count === 1) return tx('1 kus')
+  if (count >= 2 && count <= 4) return tf('{0} kusy', count)
+  return tf('{0} kusov', count)
 }
 
 export function CasesListPage() {
@@ -119,8 +119,8 @@ export function CasesListPage() {
   const row = (item: Case, title: string, inGroup: boolean) => {
     const details = inGroup
       ? [(contents.get(item.id) ?? []).join(', ') || (equipment.data && tx('prázdny')), item.inventoryNumber]
-      : [item.kind && item.kind !== 'case' && kindLabel(item), item.inventoryNumber, locations.find((l) => l.id === item.locationId)?.name, equipment.data && pieces(counts.get(item.id) ?? 0)]
-    const check = item.lastCheck ? `Kontrola ${formatDateTime(item.lastCheck.checkedAt)} · ${item.lastCheck.checkedByName || tx('neznámy')}` : tx('Zatiaľ nekontrolované')
+      : [item.kind && item.kind !== 'case' && tx(kindLabel(item)), item.inventoryNumber, locations.find((l) => l.id === item.locationId)?.name, equipment.data && pieces(counts.get(item.id) ?? 0)]
+    const check = item.lastCheck ? tf('Kontrola {0} · {1}', formatDateTime(item.lastCheck.checkedAt), item.lastCheck.checkedByName || tx('neznámy')) : tx('Zatiaľ nekontrolované')
     const priority = item.checkPriority ?? 'normal'
     const late = needsCheck(item, now, checkDays)
     return (
@@ -132,7 +132,7 @@ export function CasesListPage() {
             {equipment.data && !counts.get(item.id) && <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">{tx('prázdny')}</span>}
             {priority !== 'normal' && (
               <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', priority === 'high' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground')}>
-                {priority === 'none' ? tx('bez kontroly') : `${CHECK_PRIORITY_LABELS[priority].toLowerCase()} kontrola`}
+                {priority === 'none' ? tx('bez kontroly') : tf('{0} kontrola', tx(CHECK_PRIORITY_LABELS[priority]).toLowerCase())}
               </span>
             )}
           </span>
@@ -325,11 +325,11 @@ export function CasesListPage() {
                     <span className="flex items-center gap-2">
                       <span className="truncate font-medium">{group.name}</span>
                       <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
-                        {group.items.length}× {kindWord(first.kind)}
+                        {group.items.length}× {tx(kindWord(first.kind))}
                       </span>
                     </span>
                     <span className="block truncate text-sm text-muted-foreground">
-                      {[first.kind && first.kind !== 'case' && kindLabel(first), equipment.data && pieces(total), group.items.map((item) => `#${caseNumber(item) || '?'}`).join(' ')].filter(Boolean).join(' · ')}
+                      {[first.kind && first.kind !== 'case' && tx(kindLabel(first)), equipment.data && pieces(total), group.items.map((item) => `#${caseNumber(item) || '?'}`).join(' ')].filter(Boolean).join(' · ')}
                     </span>
                     {late > 0 && <span className="block text-sm text-accent">{tx('Na kontrolu:')}{' '}{late}</span>}
                   </span>
@@ -348,7 +348,7 @@ export function CasesListPage() {
                   <ul className="divide-y border-t bg-muted/30">
                     {group.items.map((item) => (
                       <li key={item.id} className="pl-6">
-                        {row(item, `${CASE_KIND_LABELS[item.kind ?? 'case']} ${caseNumber(item) ? `#${caseNumber(item)}` : item.name}`, true)}
+                        {row(item, `${tx(CASE_KIND_LABELS[item.kind ?? 'case'])} ${caseNumber(item) ? `#${caseNumber(item)}` : item.name}`, true)}
                       </li>
                     ))}
                   </ul>

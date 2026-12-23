@@ -264,7 +264,7 @@ function WallEditor({ input, effective, name, set, stockPanels, panelEquipmentId
             </p>
             <Rows
               rows={[
-                ['Panely', `${result.columns} × ${result.rows} = ${result.panels} ks`],
+                ['Panely', tf('{0} × {1} = {2} ks', result.columns, result.rows, result.panels)],
                 [tx('Rozlíšenie'), `${result.resolution.w} × ${result.resolution.h} px (${result.aspect})`],
                 ['Pixelov spolu', fmt(result.resolution.total, 0)],
                 ['Porty procesora', `${result.ports}`],
@@ -278,7 +278,7 @@ function WallEditor({ input, effective, name, set, stockPanels, panelEquipmentId
                 [tx('Príkon max / priemer'), `${fmt(result.power.maxW / 1000, 1)} kW / ${fmt(result.power.avgW / 1000, 1)} kW`],
                 [tx('Prúd 1-fázovo (230 V)'), `${fmt(result.power.ampsSingle, 1)} A`],
                 [tx('Prúd na fázu (3-fázovo)'), `${fmt(result.power.ampsPerPhase, 1)} A`],
-                ['Okruhy 16 A', `${result.power.circuits} (najviac ${result.power.panelsPerCircuit} panelov na okruh)`],
+                ['Okruhy 16 A', tf('{0} (najviac {1} panelov na okruh)', result.power.circuits, result.power.panelsPerCircuit)],
               ]}
             />
           </Card>
@@ -288,12 +288,12 @@ function WallEditor({ input, effective, name, set, stockPanels, panelEquipmentId
                 rows={[
                   ...result.truss.runs.map((run): [string, ReactNode] => [run.label, `${fmt(run.totalM)} m: ${describePieces(run.pieces)}`]),
                   [tx('Hliník spolu'), `${fmt(result.truss.totalM)} m · ${fmt(result.truss.weightKg, 1)} kg`],
-                  [tx('Rohové kocky'), result.truss.cornerCubes > 0 && `${result.truss.cornerCubes} ks`],
-                  ['Podstavy (base plate)', result.truss.basePlates > 0 && `${result.truss.basePlates} ks`],
+                  [tx('Rohové kocky'), result.truss.cornerCubes > 0 && tf('{0} ks', result.truss.cornerCubes)],
+                  ['Podstavy (base plate)', result.truss.basePlates > 0 && tf('{0} ks', result.truss.basePlates)],
                   ['Spoje', `${result.truss.joints}`],
-                  [tx('Kónusy (kocky na spoje)'), `${result.truss.cones} ks`],
-                  [tx('Čapy / skrutky'), `${result.truss.pins} ks`],
-                  [tx('Závlačky / matice'), `${result.truss.clips} ks`],
+                  [tx('Kónusy (kocky na spoje)'), tf('{0} ks', result.truss.cones)],
+                  [tx('Čapy / skrutky'), tf('{0} ks', result.truss.pins)],
+                  [tx('Závlačky / matice'), tf('{0} ks', result.truss.clips)],
                 ]}
               />
             </Card>
@@ -302,11 +302,11 @@ function WallEditor({ input, effective, name, set, stockPanels, panelEquipmentId
             <Card title={tx('Rigging')}>
               <Rows
                 rows={[
-                  [tx('Závesné lišty'), `${result.rigging.bars} ks · ${fmt(result.rigging.barsKg, 1)} kg`],
+                  [tx('Závesné lišty'), tf('{0} ks · {1} kg', result.rigging.bars, fmt(result.rigging.barsKg, 1))],
                   [tx('Závesné body / motory'), input.mount === 'flown' && `${result.rigging.points}`],
-                  [tx('Úväzy'), `${result.rigging.slings} ks`],
-                  [tx('Topy (2 nekonečné oká)'), result.rigging.steels > 0 && `${result.rigging.steels} ks`],
-                  ['Shackle', `${result.rigging.shackles} ks`],
+                  [tx('Úväzy'), tf('{0} ks', result.rigging.slings)],
+                  [tx('Topy (2 nekonečné oká)'), result.rigging.steels > 0 && tf('{0} ks', result.rigging.steels)],
+                  ['Shackle', tf('{0} ks', result.rigging.shackles)],
                   [tx('Visí spolu'), `${fmt(result.rigging.totalKg, 1)} kg`],
                   [
                     input.mount === 'goalpost' ? tx('Na jednu vežu') : 'Na jeden bod',
@@ -321,8 +321,8 @@ function WallEditor({ input, effective, name, set, stockPanels, panelEquipmentId
             <Card title={tx('Ground stack')}>
               <Rows
                 rows={[
-                  [tx('Spodné nosníky (na stĺpec)'), `${result.stack.baseBars} ks`],
-                  [tx('Zadné podpery'), `${result.stack.braces} ks`],
+                  [tx('Spodné nosníky (na stĺpec)'), tf('{0} ks', result.stack.baseBars)],
+                  [tx('Zadné podpery'), tf('{0} ks', result.stack.braces)],
                 ]}
               />
             </Card>
@@ -435,7 +435,7 @@ export function LedCalculatorPage() {
         const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
         link.href = url
-        link.download = `pixel-mapa-vstup-${input + 1}.png`
+        link.download = tf('pixel-mapa-vstup-{0}.png', input + 1)
         document.body.append(link)
         link.click()
         link.remove()
@@ -471,7 +471,7 @@ export function LedCalculatorPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setState({ ...state, walls: [...state.walls, { ...wall, id: newId(), name: `Stena ${state.walls.length + 1}` }], active: state.walls.length })}
+            onClick={() => setState({ ...state, walls: [...state.walls, { ...wall, id: newId(), name: tf('Stena {0}', state.walls.length + 1) }], active: state.walls.length })}
           >
             <Plus className="size-4" aria-hidden />{tx('Ďalšia stena')}</Button>
         )}
@@ -505,7 +505,7 @@ export function LedCalculatorPage() {
         stockTruss={stockTruss}
       />
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold">{state.walls.length > 1 ? `Spolu za ${state.walls.length} steny` : tx('Materiál a zapojenie')}</h2>
+      <h2 className="mt-8 mb-3 text-lg font-semibold">{state.walls.length > 1 ? tf('Spolu za {0} steny', state.walls.length) : tx('Materiál a zapojenie')}</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={tx('Panely – máme / treba')}>
           {state.walls.length > 1 && (
@@ -604,7 +604,7 @@ export function LedCalculatorPage() {
                   </span>,
                 ],
                 [
-                  `Vstupov ${processor.inputW}×${processor.inputH}`,
+                  tf('Vstupov {0}×{1}', processor.inputW, processor.inputH),
                   <span key="inputs" className={plan.inputsShort ? 'text-destructive' : undefined}>
                     {plan.canvases}{' '}{tx('(procesor má')}{' '}{processor.inputs})
                   </span>,

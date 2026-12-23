@@ -10,7 +10,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useCompany } from '@/features/companies/company-context'
 import { saveStaff, setStaffPhoto, staffKeys } from './api'
 import { useStaff } from './useStaff'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 /**
  * Úvodný dotazník po prvom prihlásení do firmy: telefón, e-mail, fotka, pozícia, narodeniny.
@@ -59,7 +59,7 @@ export function WelcomePage() {
 
   return (
     <>
-      <PageHeader title={`Vitajte vo firme ${company.companyName}`} description={tx('Doplňte pár údajov o sebe. Uvidia ich kolegovia v Zamestnancoch.')} />
+      <PageHeader title={tf('Vitajte vo firme {0}', company.companyName)} description={tx('Doplňte pár údajov o sebe. Uvidia ich kolegovia v Zamestnancoch.')} />
       <form onSubmit={submit} className="flex max-w-xl flex-col gap-4 rounded-xl border bg-surface p-4">
         <div className="flex items-center gap-4">
           <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted">

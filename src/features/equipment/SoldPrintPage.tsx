@@ -10,6 +10,7 @@ import { useCompany } from '@/features/companies/company-context'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { equipmentKeys, fetchEquipmentList } from './api'
 import { soldCsv, soldForYear, soldYears } from './value'
+import { tf, tx } from '@/lib/i18n'
 
 const PRINT_CSS = `
 @page { size: A4 landscape; margin: 12mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; } }
@@ -49,41 +50,41 @@ export function SoldPrintPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link to="/stats" className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-black">
           <ArrowLeft className="size-4" aria-hidden />
-          Späť
+          {tx('Späť')}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-sm">
-            Rok
+            {tx('Rok')}
             <select className="h-9 rounded-lg border border-neutral-300 bg-white px-2" value={year} onChange={(changed) => setChosen(changed.target.value)}>
               {(years.length > 0 ? years : [year]).filter(Boolean).map((value) => (
                 <option key={value} value={value}>{value}</option>
               ))}
-              <option value="">Všetky roky</option>
+              <option value="">{tx('Všetky roky')}</option>
             </select>
           </label>
           <Button variant="outline" className="border-neutral-300 bg-white text-black hover:bg-neutral-100" disabled={summary.count === 0} onClick={download}>
             <Download className="size-4" aria-hidden />
-            Stiahnuť (Excel)
+            {tx('Stiahnuť (Excel)')}
           </Button>
-          <PrintButton sheet={sheet} fileName={fileName} marginMm={12} landscape disabled={summary.count === 0} label="Tlačiť" />
+          <PrintButton sheet={sheet} fileName={fileName} marginMm={12} landscape disabled={summary.count === 0} label={tx('Tlačiť')} />
         </div>
       </div>
-      <PaperSheet sheetRef={sheet} marginMm={12} landscape>
-        <h1 className="text-xl font-bold">Predaná technika{year ? ` ${year}` : ''}</h1>
-        <p className="mb-3 text-sm text-neutral-600">{[company.companyName, `vytlačené ${formatDate(todayIso())}`].join(' · ')}</p>
+      <PaperSheet translate sheetRef={sheet} marginMm={12} landscape>
+        <h1 className="text-xl font-bold">{tx('Predaná technika')}{year ? ` ${year}` : ''}</h1>
+        <p className="mb-3 text-sm text-neutral-600">{[company.companyName, tf('vytlačené {0}', formatDate(todayIso()))].join(' · ')}</p>
         {summary.count === 0 ? (
-          <p>Za toto obdobie sa nič nepredalo.</p>
+          <p>{tx('Za toto obdobie sa nič nepredalo.')}</p>
         ) : (
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b-2 border-black text-left">
-                <th className="py-1.5 pr-2">Dátum</th>
-                <th className="py-1.5 pr-2">Technika</th>
-                <th className="py-1.5 pr-2">Výr. č. / inv. č.</th>
-                <th className="py-1.5 pr-2">Kupujúci</th>
-                <th className="py-1.5 pr-2 text-right">Kúpené</th>
-                <th className="py-1.5 pr-2 text-right">Predané</th>
-                <th className="py-1.5 text-right">Rozdiel</th>
+                <th className="py-1.5 pr-2">{tx('Dátum')}</th>
+                <th className="py-1.5 pr-2">{tx('Technika')}</th>
+                <th className="py-1.5 pr-2">{tx('Výr. č. / inv. č.')}</th>
+                <th className="py-1.5 pr-2">{tx('Kupujúci')}</th>
+                <th className="py-1.5 pr-2 text-right">{tx('Kúpené')}</th>
+                <th className="py-1.5 pr-2 text-right">{tx('Predané')}</th>
+                <th className="py-1.5 text-right">{tx('Rozdiel')}</th>
               </tr>
             </thead>
             <tbody>
@@ -101,7 +102,7 @@ export function SoldPrintPage() {
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-black font-semibold">
-                <td className="py-1.5 pr-2" colSpan={4}>Spolu ({summary.count} ks{summary.unpriced > 0 ? `, ${summary.unpriced} bez sumy` : ''})</td>
+                <td className="py-1.5 pr-2" colSpan={4}>{tf('Spolu ({0} ks{1})', summary.count, summary.unpriced > 0 ? tf(', {0} bez sumy', summary.unpriced) : '')}</td>
                 <td className="py-1.5 pr-2 text-right tabular-nums">{money(summary.bought)}</td>
                 <td className="py-1.5 pr-2 text-right tabular-nums">{money(summary.sold)}</td>
                 <td className="py-1.5 text-right tabular-nums">{money(summary.gain)}</td>

@@ -146,10 +146,10 @@ export function EventIncomeSection({ companyId, eventId }: { companyId: string; 
                     </span>
                     <span className="block truncate text-sm text-muted-foreground">
                       {[
-                        METHOD_LABELS[payment.method] + (payment.invoicedBy ? ` – ${payment.invoicedBy}` : ''),
+                        tx(METHOD_LABELS[payment.method]) + (payment.invoicedBy ? ` – ${payment.invoicedBy}` : ''),
                         formatDate(payment.receivedOn),
                         payment.note,
-                        payment.createdByName && `zapísal ${payment.createdByName}`,
+                        payment.createdByName && tf('zapísal {0}', payment.createdByName),
                       ]
                         .filter(Boolean)
                         .join(' · ')}

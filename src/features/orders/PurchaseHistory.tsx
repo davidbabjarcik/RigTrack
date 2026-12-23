@@ -6,7 +6,7 @@ import { ExternalLink } from 'lucide-react'
 import { fetchPurchases, orderKeys } from './api'
 import { supplierProductUrl } from './model'
 import { describeUnitIds } from '@/features/equipment/model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 /** Nákupy daného kusu techniky; najnovší je prvý. Bez nákupov sa sekcia nezobrazí. */
 export function PurchaseHistory({ companyId, equipmentId }: { companyId: string; equipmentId: string }) {
@@ -48,9 +48,9 @@ export function PurchaseHistory({ companyId, equipmentId }: { companyId: string;
                 </span>
                 <span className="block truncate text-sm text-muted-foreground">
                   {purchase.source === 'marketplace'
-                    ? [`bazár ${purchase.supplier}`, purchase.seller].filter(Boolean).join(' · ')
+                    ? [tf('bazár {0}', purchase.supplier), purchase.seller].filter(Boolean).join(' · ')
                     : purchase.supplier}
-                  {purchase.unitNumbers.length > 0 && ` · kusy ${describeUnitIds(purchase.unitNumbers)}`}
+                  {purchase.unitNumbers.length > 0 && tf(' · kusy {0}', describeUnitIds(purchase.unitNumbers))}
                   {!purchase.hasInvoice && <span className="text-accent">{' '}{tx('· bez faktúry')}</span>}
                 </span>
               </span>

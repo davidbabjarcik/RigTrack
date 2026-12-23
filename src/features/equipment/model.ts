@@ -5,6 +5,7 @@ import { DEFAULT_CHECK_DAYS, levelDays, type CheckLevel, type CheckLevelDays } f
 import type { CategoryColor } from './categoryColors'
 import { COLOR_PARTS, colorMixName, type ColorPart, type ColorWheel, colorsFromChannels, type Gobo } from './dmxChannels'
 import { normalizePort } from './dmxNode'
+import { tf, tx } from '@/lib/i18n'
 
 export const EQUIPMENT_STATUSES = ['available', 'loaned', 'in_service', 'damaged', 'archived', 'retired', 'sold'] as const
 export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number]
@@ -94,7 +95,7 @@ export function capsuleLabel(capsule: { manufacturer: string; name: string }) {
 }
 
 /** Vysielač ako text do zoznamu / detailu: „2× ručný MTH410“. */
-export const transmitterLabel = (tx: WirelessTransmitter) => `${tx.count > 1 ? `${tx.count}× ` : ''}${tx.kind === 'handheld' ? 'ručný' : 'bodypack'}${tx.model ? ` ${tx.model}` : ''}`
+export const transmitterLabel = (item: WirelessTransmitter) => `${item.count > 1 ? `${item.count}× ` : ''}${item.kind === 'handheld' ? tx('ručný') : 'bodypack'}${item.model ? ` ${item.model}` : ''}`
 
 /**
  * Návrh názvu a modelu bezdrôtového systému z vyplnených polí, napr. „Wisycom MRK960 – 2× MTH410 + DPA d:facto 4018V“
@@ -102,12 +103,12 @@ export const transmitterLabel = (tx: WirelessTransmitter) => `${tx.count > 1 ? `
  */
 export function wirelessSuggestion(input: { manufacturer: string; receiver: string; transmitters: WirelessTransmitter[]; capsules: string[] }) {
   const receiver = input.receiver.trim()
-  const models = [receiver, ...input.transmitters.map((tx) => tx.model.trim())].filter(Boolean)
+  const models = [receiver, ...input.transmitters.map((item) => item.model.trim())].filter(Boolean)
   const model = [...new Set(models)].join(' + ')
   const capsule = input.capsules.join(' / ')
   const parts = input.transmitters
-    .filter((tx) => tx.model.trim())
-    .map((tx) => `${tx.count > 1 ? `${tx.count}× ` : ''}${tx.model.trim()}${tx.kind === 'handheld' && capsule ? ` + ${capsule}` : ''}`)
+    .filter((item) => item.model.trim())
+    .map((item) => `${item.count > 1 ? `${item.count}× ` : ''}${item.model.trim()}${item.kind === 'handheld' && capsule ? ` + ${capsule}` : ''}`)
   const head = [input.manufacturer.trim(), receiver].filter(Boolean).join(' ')
   const name = [head, parts.join(', ')].filter(Boolean).join(' – ')
   return { name: name.slice(0, 120), model: model.slice(0, 120) }
@@ -530,7 +531,7 @@ export type Equipment = {
   captureNote?: string
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const optionalNumber = (max: number) => z.number('Zadajte číslo').positive('Musí byť viac ako 0').max(max).optional()
 
 /** Pre register(): prázdne pole = nevyplnené, inak číslo. */
@@ -1028,7 +1029,7 @@ export function attributesFor(
   if (wireless && values.capsuleIds?.length) attributes.capsuleIds = values.capsuleIds
   if (audio && values.audioType === 'wireless') {
     if (values.wirelessRx?.trim()) attributes.wirelessRx = values.wirelessRx.trim()
-    const transmitters = (values.wirelessTxs ?? []).map((tx) => ({ kind: tx.kind, model: tx.model.trim(), count: tx.count }))
+    const transmitters = (values.wirelessTxs ?? []).map((item) => ({ kind: item.kind, model: item.model.trim(), count: item.count }))
     if (transmitters.length > 0) attributes.wirelessTxs = transmitters
   }
   if (values.kind === 'dj' && values.djType) attributes.djType = values.djType
@@ -1189,52 +1190,52 @@ export function formatNumber(value: number) {
 /** „LED procesor 4-CH · Novastar · 2× HDMI, 1× DVI · 1920×1080 · len USB“ */
 export function describeProcessor(spec: LedProcessorSpec) {
   const inputs = spec.inputTypes
-    ? (Object.entries(spec.inputTypes) as [ProcessorInput, number][]).map(([type, count]) => `${count}× ${PROCESSOR_INPUT_LABELS[type]}`).join(', ')
-    : `${spec.inputs}× vstup`
-  return [`LED procesor ${spec.outputs}-CH`, spec.chip, inputs, `${spec.inputW}×${spec.inputH}`, spec.control && PROCESSOR_CONTROL_LABELS[spec.control]].filter(Boolean).join(' · ')
+    ? (Object.entries(spec.inputTypes) as [ProcessorInput, number][]).map(([type, count]) => `${count}× ${tx(PROCESSOR_INPUT_LABELS[type])}`).join(', ')
+    : tf('{0}× vstup', spec.inputs)
+  return [tf('LED procesor {0}-CH', spec.outputs), spec.chip, inputs, `${spec.inputW}×${spec.inputH}`, spec.control && tx(PROCESSOR_CONTROL_LABELS[spec.control])].filter(Boolean).join(' · ')
 }
 
 /** Krátky popis údajov druhu do zoznamu a detailu, napr. „XLR · 5 m“ alebo „200 W · LED“. */
 /** `makers: false` – bez „vyrobil …“ (napr. v zozname techniky; vidno to v detaile a pri dĺžkach kábla). */
-export const makersText = (a: EquipmentAttributes) => (a.boughtReady ? 'kúpené hotové' : a.makers?.length ? `vyrobil ${a.makers.map((maker) => `${maker.name} ${maker.count}×`).join(', ')}` : '')
+export const makersText = (a: EquipmentAttributes) => (a.boughtReady ? tx('kúpené hotové') : a.makers?.length ? tf('vyrobil {0}', a.makers.map((maker) => `${maker.name} ${maker.count}×`).join(', ')) : '')
 
 export function describeAttributes(item: Pick<Equipment, 'attributes'>, options: { makers?: boolean } = {}) {
   const a = item.attributes
   return [
-    a.audioType && AUDIO_TYPE_LABELS[a.audioType],
-    a.lightType && LIGHT_TYPE_LABELS[a.lightType],
-    a.softwareVersion && `verzia ${a.softwareVersion}`,
-    a.trussType && TRUSS_TYPE_LABELS[a.trussType],
-    a.trussShape && TRUSS_SHAPE_LABELS[a.trussShape],
-    a.stageType && STAGE_TYPE_LABELS[a.stageType],
+    a.audioType && tx(AUDIO_TYPE_LABELS[a.audioType]),
+    a.lightType && tx(LIGHT_TYPE_LABELS[a.lightType]),
+    a.softwareVersion && tf('verzia {0}', a.softwareVersion),
+    a.trussType && tx(TRUSS_TYPE_LABELS[a.trussType]),
+    a.trussShape && tx(TRUSS_SHAPE_LABELS[a.trussShape]),
+    a.stageType && tx(STAGE_TYPE_LABELS[a.stageType]),
     a.stageBrand,
     a.stageSize,
-    a.djType && DJ_TYPE_LABELS[a.djType],
-    a.videoType && VIDEO_TYPE_LABELS[a.videoType],
-    a.cameraSensor && CAMERA_SENSOR_LABELS[a.cameraSensor],
+    a.djType && tx(DJ_TYPE_LABELS[a.djType]),
+    a.videoType && tx(VIDEO_TYPE_LABELS[a.videoType]),
+    a.cameraSensor && tx(CAMERA_SENSOR_LABELS[a.cameraSensor]),
     a.hdmiOut && 'HDMI out',
-    a.itType && IT_TYPE_LABELS[a.itType],
-    a.applianceType && APPLIANCE_TYPE_LABELS[a.applianceType],
+    a.itType && tx(IT_TYPE_LABELS[a.itType]),
+    a.applianceType && tx(APPLIANCE_TYPE_LABELS[a.applianceType]),
     a.color,
     a.madeYear !== undefined && `${a.madeYear}${a.madeIn ? ` · ${a.madeIn}` : ''}`,
-    a.madeYear === undefined && a.madeIn && `vyrobené: ${a.madeIn}`,
+    a.madeYear === undefined && a.madeIn && tf('vyrobené: {0}', a.madeIn),
     ampPower(a),
-    a.ampKind && (a.ampKind === 'digital' ? `digitálny${a.ampPresetSlots ? ` · presety ${(a.ampPresets ?? []).length}/${a.ampPresetSlots}` : ''}` : 'analógový'),
+    a.ampKind && (a.ampKind === 'digital' ? tf('digitálny{0}', a.ampPresetSlots ? tf(' · presety {0}/{1}', (a.ampPresets ?? []).length, a.ampPresetSlots) : '') : tx('analógový')),
     a.ampKind === 'digital' && a.ampDeviceId && `ID ${a.ampDeviceId}`,
     options.makers !== false && makersText(a),
-    a.condition && CONDITION_LABELS[a.condition].toLowerCase(),
+    a.condition && tx(CONDITION_LABELS[a.condition]).toLowerCase(),
     a.cableType === 'di' && 'DI box',
-    a.cableType === 'adapter' && 'Redukcia',
+    a.cableType === 'adapter' && tx('Redukcia'),
     a.rfRange,
-    a.wirelessRx && `prijímač ${a.wirelessRx}`,
-    wirelessTransmitters(a).length > 0 && `vysielače ${wirelessTransmitters(a).map(transmitterLabel).join(', ')}`,
-    a.mixerKind && (a.mixerKind === 'digital' ? 'digitálny' : 'analógový'),
+    a.wirelessRx && tf('prijímač {0}', a.wirelessRx),
+    wirelessTransmitters(a).length > 0 && tf('vysielače {0}', wirelessTransmitters(a).map(transmitterLabel).join(', ')),
+    a.mixerKind && (a.mixerKind === 'digital' ? tx('digitálny') : tx('analógový')),
     a.mixerChannels !== undefined && `${a.mixerChannels} ch`,
-    a.mixerCard && `karta ${a.mixerCard}`,
-    a.micKind && (a.micKind === 'wireless' ? 'bezdrôtový' : 'káblový'),
-    a.micType && (a.micType === 'condenser' ? 'kondenzátorový' : 'dynamický'),
-    a.powered && (a.powered === 'active' ? 'aktívny' : 'pasívny'),
-    a.subDesign && SUB_DESIGN_LABELS[a.subDesign === 'snail' ? 'horn' : a.subDesign].toLowerCase(),
+    a.mixerCard && tf('karta {0}', a.mixerCard),
+    a.micKind && (a.micKind === 'wireless' ? tx('bezdrôtový') : tx('káblový')),
+    a.micType && (a.micType === 'condenser' ? tx('kondenzátorový') : tx('dynamický')),
+    a.powered && (a.powered === 'active' ? tx('aktívny') : tx('pasívny')),
+    a.subDesign && tx(SUB_DESIGN_LABELS[a.subDesign === 'snail' ? 'horn' : a.subDesign]).toLowerCase(),
     a.woofer,
     a.rmsW !== undefined && `${formatNumber(a.rmsW)} W RMS`,
     a.maxSplDb !== undefined && `${formatNumber(a.maxSplDb)} dB SPL`,
@@ -1244,18 +1245,18 @@ export function describeAttributes(item: Pick<Equipment, 'attributes'>, options:
     a.connector,
     a.cableVariant,
     a.lengthM !== undefined && `${formatNumber(a.lengthM)} m`,
-    a.lightSource && LIGHT_SOURCE_LABELS[a.lightSource],
+    a.lightSource && tx(LIGHT_SOURCE_LABELS[a.lightSource]),
     a.boxWidthCm !== undefined && a.boxDepthCm !== undefined && `${formatNumber(a.boxWidthCm)}×${formatNumber(a.boxDepthCm)}${a.boxHeightCm !== undefined ? `×${formatNumber(a.boxHeightCm)}` : ''} cm`,
     a.dmxModes?.length && `DMX ${a.dmxModes.map((mode) => mode.channels).join('/')} ch`,
     a.colorParts?.length && colorMixName(a.colorParts),
-    a.colorWheel && `farebné koliesko${(a.colorWheel.slots ?? a.colorWheel.colors.length) ? ` ${a.colorWheel.slots ?? a.colorWheel.colors.length} farieb` : ''}`,
-    a.externalDimmer && 'externý dimmer (230 V)',
+    a.colorWheel && tf('farebné koliesko{0}', (a.colorWheel.slots ?? a.colorWheel.colors.length) ? tf(' {0} farieb', a.colorWheel.slots ?? a.colorWheel.colors.length) : ''),
+    a.externalDimmer && tx('externý dimmer (230 V)'),
     a.dipSwitches && `DIP ${a.dipSwitches}`,
     a.nodeProtocols?.length && a.nodeProtocols.map((value) => (value === 'artnet' ? 'Art-Net' : 'sACN')).join(' + '),
     a.nodePorts?.length && `${a.nodePorts.length} ${a.nodePorts.length === 1 ? 'port' : a.nodePorts.length < 5 ? 'porty' : 'portov'}`,
     a.ledPanel && `LED${a.ledPanel.pitchMm ? ` P${formatNumber(a.ledPanel.pitchMm)}` : ''} ${a.ledPanel.widthMm}×${a.ledPanel.heightMm} mm, ${a.ledPanel.pxW}×${a.ledPanel.pxH} px`,
     a.display &&
-      [DISPLAY_TYPE_LABELS[a.display.type], a.display.diagonalIn && `${formatNumber(a.display.diagonalIn)}″`, a.display.resW && `${a.display.resW}×${a.display.resH}`, a.display.lumens && `${a.display.lumens} lm`]
+      [tx(DISPLAY_TYPE_LABELS[a.display.type]), a.display.diagonalIn && `${formatNumber(a.display.diagonalIn)}″`, a.display.resW && `${a.display.resW}×${a.display.resH}`, a.display.lumens && `${a.display.lumens} lm`]
         .filter(Boolean)
         .join(' '),
     a.ledProcessor && describeProcessor(a.ledProcessor),
@@ -1415,7 +1416,7 @@ export type UnitInfo = {
 /** „L1 · adr. 001 · 16ch“ – predvolené DMX zapojenie kusu do jedného riadku. */
 export function describeUnitDmx(info: UnitInfo | undefined) {
   if (!info) return ''
-  return [info.dmxLine && `linka ${info.dmxLine}`, info.dmxAddress && `adr. ${String(info.dmxAddress).padStart(3, '0')}`, info.dmxMode && `mód ${info.dmxMode}`].filter(Boolean).join(' · ')
+  return [info.dmxLine && tf('linka {0}', info.dmxLine), info.dmxAddress && `adr. ${String(info.dmxAddress).padStart(3, '0')}`, info.dmxMode && tf('mód {0}', info.dmxMode)].filter(Boolean).join(' · ')
 }
 
 /** Výkon zosilňovača do jedného riadku: „2 Ω 1 800 W · 4 Ω 2 000 W · 8 Ω 1 250 W · bridge 4 Ω 3 600 W“. */
@@ -1548,7 +1549,7 @@ export function filterEquipment(items: Equipment[], filter: EquipmentFilter, tod
         item.macAddress,
         item.ipAddress,
         item.attributes.connector,
-        item.attributes.audioType && AUDIO_TYPE_LABELS[item.attributes.audioType],
+        item.attributes.audioType && tx(AUDIO_TYPE_LABELS[item.attributes.audioType]),
         item.cloneOf,
       ].join(' '),
     )

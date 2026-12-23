@@ -1,5 +1,6 @@
 import type { PatchLine } from './model'
 import type { OutputLine } from './outputs'
+import { tf } from '@/lib/i18n'
 
 // Zostava X32 / M32: model pultu a stageboxy na AES50 A/B. Z input listu (stagebox + vstup) vypočíta routing
 // vstupov (/config/routing/IN, 4 bloky po 8) a zdroj každého kanála; z output listu (mix + zásuvka) zdroje
@@ -132,7 +133,7 @@ export function inputRouting(lines: (Pick<PatchLine, 'channel'> & Partial<Pick<P
     if (!used.has(key)) used.set(key, { port, block, firstChannel: line.channel })
     physical.set(line.channel, { key, offset: (n - 1) % 8 })
   }
-  if (tooHigh.length > 0) warnings.push(`Vstup mimo rozsahu pultu alebo stageboxu (kanály ${tooHigh.join(', ')})`)
+  if (tooHigh.length > 0) warnings.push(tf('Vstup mimo rozsahu pultu alebo stageboxu (kanály {0})', tooHigh.join(', ')))
 
   const blocks: (string | null)[] = [null, null, null, null]
   const slotOf = new Map<string, number>()
@@ -224,13 +225,13 @@ export function outputRouting(outputs: (Pick<OutputLine, 'name' | 'mix'> & Parti
       if (source === null) return void unknownMix.push(output.name)
       if (n > portOutputs(jack.port, setup)) return void outOfRange.push(output.name)
       const key = `${jack.port}:${n}`
-      if (taken.has(key)) return void result.warnings.push(`Zásuvku ${key} majú dva výstupy (${output.name})`)
+      if (taken.has(key)) return void result.warnings.push(tf('Zásuvku {0} majú dva výstupy ({1})', key, output.name))
       taken.add(key)
       jacks.push({ port: jack.port, n, source, name: output.name })
     })
   }
-  if (unknownMix.length > 0) result.warnings.push(`Mix sa nedá priradiť (napíšte napr. „Mix 3“, „Main“, „Matrix 1“): ${[...new Set(unknownMix)].join(', ')}`)
-  if (outOfRange.length > 0) result.warnings.push(`Zásuvka mimo rozsahu pultu alebo stageboxu: ${[...new Set(outOfRange)].join(', ')}`)
+  if (unknownMix.length > 0) result.warnings.push(tf('Mix sa nedá priradiť (napíšte napr. „Mix 3“, „Main“, „Matrix 1“): {0}', [...new Set(unknownMix)].join(', ')))
+  if (outOfRange.length > 0) result.warnings.push(tf('Zásuvka mimo rozsahu pultu alebo stageboxu: {0}', [...new Set(outOfRange)].join(', ')))
 
   // Lokálne XLR výstupy n = výstup pultu n (blok po 4 nastaví na OUT).
   const localUsed = new Set<number>()
@@ -248,7 +249,7 @@ export function outputRouting(outputs: (Pick<OutputLine, 'name' | 'mix'> & Parti
     for (const block of blocks) {
       const pool = freePools.shift()
       if (!pool) {
-        result.warnings.push(`Na výstupy stageboxu ${port} už nie je voľný blok výstupov pultu`)
+        result.warnings.push(tf('Na výstupy stageboxu {0} už nie je voľný blok výstupov pultu', port))
         continue
       }
       ;(port === 'A' ? result.aes50a : result.aes50b).set(block, pool.token)

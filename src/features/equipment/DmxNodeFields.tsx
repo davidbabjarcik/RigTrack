@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { MAX_UNIVERSE, NODE_PROTOCOL_LABELS, NODE_PROTOCOLS, normalizePort, resizePorts, sameUniverse, sequentialUniverses, type NodePort, type NodeProtocol } from './dmxNode'
 import type { EquipmentFormValues } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 /**
  * Art-Net / sACN node: aktuálne zapnuté protokoly, počet výstupov a ktorú universe posiela každý port –
@@ -71,7 +71,7 @@ export function DmxNodeFields() {
                 {active.map((protocol) => (
                   <input
                     key={protocol}
-                    aria-label={`${NODE_PROTOCOL_LABELS[protocol]} universe na porte ${item.port}`}
+                    aria-label={tf('{0} universe na porte {1}', tx(NODE_PROTOCOL_LABELS[protocol]), item.port)}
                     type="number"
                     min={0}
                     max={MAX_UNIVERSE}

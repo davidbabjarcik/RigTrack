@@ -35,7 +35,7 @@ export function SharedEventsSection({ companyId, canEdit }: { companyId: string;
             </p>
             {event.days.length > 0 && (
               <p className="text-muted-foreground">
-                {event.days.map((day) => `${formatDate(day.day)} ${DAY_KINDS[day.kind] ?? day.kind}${day.starts_at ? ` od ${day.starts_at.slice(0, 5)}` : ''}`).join(' · ')}
+                {event.days.map((day) => `${formatDate(day.day)} ${DAY_KINDS[day.kind] ?? day.kind}${day.starts_at ? tf(' od {0}', day.starts_at.slice(0, 5)) : ''}`).join(' · ')}
               </p>
             )}
             <p>

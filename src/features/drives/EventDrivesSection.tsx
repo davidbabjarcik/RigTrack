@@ -13,10 +13,10 @@ import { fetchPlace, planKeys } from '@/features/events/planApi'
 import { useVehicles } from '@/features/vehicles/useVehicles'
 import { addDrive, driveKeys, removeDrive, useEventDrives } from './api'
 import { DIRECTION_LABELS, DIRECTIONS, suggestedKm, type Direction, type Drive } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, dateLocale } from '@/lib/i18n'
 
 const EXTERNAL = 'external'
-const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' })
 
 type Props = { companyId: string; event: CompanyEvent; canEdit: boolean }
 
@@ -31,8 +31,8 @@ export function EventDrivesSection({ companyId, event, canEdit }: Props) {
   const place = useQuery({ queryKey: planKeys.place(companyId, event.id), queryFn: () => fetchPlace(companyId, event.id), retry: false })
   const dates = eventDates(event.startsOn, event.endsOn)
   const crew = event.crew.some((person) => person.memberId === userId && person.response !== 'no')
-  const from = profile.data?.warehouseAddress ? 'Sklad' : 'Firma'
-  const to = event.venue || place.data?.address || 'akcia'
+  const from = profile.data?.warehouseAddress ? tx('Sklad') : tx('Firma')
+  const to = event.venue || place.data?.address || tx('akcia')
   const empty = { date: dates[0] ?? event.startsOn, vehicleId: '', who: canEdit ? '' : (userId ?? ''), name: '', direction: 'both' as Direction, km: '' }
   const [form, setForm] = useState<typeof empty | null>(null)
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: driveKeys.ofEvent(companyId, event.id) }), queryClient.invalidateQueries({ queryKey: driveKeys.all(companyId) })])
@@ -73,7 +73,7 @@ export function EventDrivesSection({ companyId, event, canEdit }: Props) {
                 <span className="font-medium">{driverOf(drive)}</span>
                 <span className="text-muted-foreground">
                   {' · '}
-                  {[plateOf(drive.vehicleId), DIRECTION_LABELS[drive.direction], drive.route].filter(Boolean).join(' · ')}
+                  {[plateOf(drive.vehicleId), tx(DIRECTION_LABELS[drive.direction]), drive.route].filter(Boolean).join(' · ')}
                 </span>
               </span>
               {drive.km !== null && <span className="tabular-nums">{formatNumber(drive.km)}{' '}{tx('km')}</span>}

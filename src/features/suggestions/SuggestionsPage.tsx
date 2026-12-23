@@ -72,7 +72,7 @@ function SuggestionCard({ companyId, suggestion, userId, canManage, isAdmin }: C
         </div>
         {canManage ? (
           <SelectField
-            label={`Stav: ${suggestion.title}`}
+            label={tf('Stav: {0}', suggestion.title)}
             hideLabel
             className="w-36 shrink-0"
             value={suggestion.status}

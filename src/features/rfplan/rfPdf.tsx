@@ -4,6 +4,7 @@ import { buildPdf, canvasJpeg, pageSizePt } from '@/features/cases/sheetPdf'
 import { formatDate } from '@/lib/format'
 import { analyze, formatMhz, RF_KIND_LABELS, toKhz, tvChannelOf, type RfChannel, type RfSettings } from './rf'
 import { Spectrum } from './Spectrum'
+import { inSlovak } from '@/lib/i18n'
 
 // PDF HF plánu: A4 na šírku – hlavička firmy z Nastavení, spektrum, tabuľka kanálov (frekvencia, TV kanál, pásmo, stav),
 // nastavenia kontroly a vylúčené TV kanály.
@@ -43,7 +44,7 @@ async function spectrumImage(data: RfPdfContext, width: number) {
 }
 
 export async function rfPages(data: RfPdfContext): Promise<HTMLCanvasElement[]> {
-  const issues = analyze(data.channels, data.settings, data.excludedTv)
+  const issues = inSlovak(() => analyze(data.channels, data.settings, data.excludedTv))
   const sorted = [...data.channels].sort((a, b) => (a.freq_mhz ?? 1e9) - (b.freq_mhz ?? 1e9))
   const pages: HTMLCanvasElement[] = []
   const rowH = 52

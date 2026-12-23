@@ -14,6 +14,7 @@ import { fetchWarehouse, warehouseKeys } from '@/features/warehouse/api'
 import { useEvents } from '@/features/events/useEvents'
 import { MissingLabels } from './MissingLabels'
 import { addToPrintQueue, FORMAT_LABELS, formatParams, markPrinted, printKeys, type PrintFormat, removeFromPrintQueue, useCompanyPrefs, usePrintedLabels, usePrintQueue, type PrintItem } from './api'
+import { tf, tx } from '@/lib/i18n'
 
 /**
  * Tlačová fronta: štítky pridané cez „Do tlače“ alebo @toprint. QR idú na A4 alebo na Brother (podľa nastavenia firmy),
@@ -59,15 +60,15 @@ export function PrintQueuePage() {
 
   const items = queue.data
   const nameOf = (item: PrintItem) => {
-    if (item.kind === 'network') return `${item.label === 'mac' ? 'MAC adresy' : 'IP tabuľka'}${item.targetId === companyId ? '' : ' – vybraná sieť'}`
-    if (item.kind === 'event') return `${item.label === 'dmx' ? 'DMX patch' : 'Patch list'} – ${eventsList.data?.find((event) => event.id === item.targetId)?.name ?? 'event (zmazaný)'}`
-    if (item.kind === 'poster') return `Plagát inventára – ${KIND_LABELS[item.label.slice(7) as EquipmentKind] ?? item.label.slice(7)}`
-    if (item.kind === 'spot') return spots.data?.spots.find((candidate) => candidate.id === item.targetId)?.name ?? 'Miesto (zmazané)'
+    if (item.kind === 'network') return `${item.label === 'mac' ? tx('MAC adresy') : tx('IP tabuľka')}${item.targetId === companyId ? '' : tx(' – vybraná sieť')}`
+    if (item.kind === 'event') return `${item.label === 'dmx' ? 'DMX patch' : 'Patch list'} – ${eventsList.data?.find((event) => event.id === item.targetId)?.name ?? tx('event (zmazaný)')}`
+    if (item.kind === 'poster') return tf('Plagát inventára – {0}', tx(KIND_LABELS[item.label.slice(7) as EquipmentKind]) ?? item.label.slice(7))
+    if (item.kind === 'spot') return spots.data?.spots.find((candidate) => candidate.id === item.targetId)?.name ?? tx('Miesto (zmazané)')
     if (item.kind === 'case') {
       const box = cases.data?.find((candidate) => candidate.id === item.targetId)
-      return box ? caseTitle(box) : 'Case (zmazaný)'
+      return box ? caseTitle(box) : tx('Case (zmazaný)')
     }
-    return equipment.data?.find((candidate) => candidate.id === item.targetId)?.name ?? 'Technika (zmazaná)'
+    return equipment.data?.find((candidate) => candidate.id === item.targetId)?.name ?? tx('Technika (zmazaná)')
   }
   const qrEquipment = items.filter((item) => item.label === 'qr' && item.kind === 'equipment')
   const qrCases = items.filter((item) => item.label === 'qr' && item.kind === 'case')
@@ -137,7 +138,7 @@ export function PrintQueuePage() {
                   Otvoriť a tlačiť
                 </Link>
               )}
-              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={`Odobrať z tlače: ${nameOf(item)}`} disabled={remove.isPending} onClick={() => remove.mutate([item.id])}>
+              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('Odobrať z tlače: {0}', nameOf(item))} disabled={remove.isPending} onClick={() => remove.mutate([item.id])}>
                 <X className="size-4" aria-hidden />
               </Button>
             </li>
@@ -156,10 +157,10 @@ export function PrintQueuePage() {
     <>
       <PageHeader
         title="Tlač"
-        description={`Štítky na tlač – QR ${a4 ? 'na A4' : 'na pásku'}, adresy a módy na pásku, štítky a obsah cases (nastavíte v Nastavenia → Zoznamy → Tlač). Po vytlačení alebo stiahnutí PDF položka z fronty zmizne sama.`}
+        description={tf('Štítky na tlač – QR {0}, adresy a módy na pásku, štítky a obsah cases (nastavíte v Nastavenia → Zoznamy → Tlač). Po vytlačení alebo stiahnutí PDF položka z fronty zmizne sama.', a4 ? tx('na A4') : tx('na pásku'))}
         action={
           items.length > 0 && (
-            <Button variant="outline" disabled={done.isPending} onClick={() => window.confirm('Všetko je vytlačené? Fronta sa vyprázdni.') && done.mutate(items)}>
+            <Button variant="outline" disabled={done.isPending} onClick={() => window.confirm(tx('Všetko je vytlačené? Fronta sa vyprázdni.')) && done.mutate(items)}>
               <Trash2 className="size-4" aria-hidden />
               Vytlačené – vyprázdniť
             </Button>
@@ -225,7 +226,7 @@ export function PrintQueuePage() {
             ...missingCases.map((item) => ({ kind: 'case' as const, id: item.id, name: caseTitle(item), detail: '', to: `/cases/${item.id}` })),
             ...missingEquipment.map((item) => {
               const box = item.caseId ? cases.data?.find((candidate) => candidate.id === item.caseId) : undefined
-              return { kind: 'equipment' as const, id: item.id, name: item.name, detail: box ? `v ${caseTitle(box)}` : '', to: `/equipment/${item.id}` }
+              return { kind: 'equipment' as const, id: item.id, name: item.name, detail: box ? tf('v {0}', caseTitle(box)) : '', to: `/equipment/${item.id}` }
             }),
           ]}
         />

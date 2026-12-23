@@ -262,7 +262,7 @@ function TopView({ layout, byId, selected, moving, onClick }: ViewProps & { movi
           const top = stack ? byId.get(stack.pieces.at(-1)!) : undefined
           const color = stack ? pieceColor(top) : undefined
           return (
-            <g key={`${col}-${row}`} role="button" tabIndex={0} aria-label={tf('Stĺpec {0}, rad {1}{2}', col + 1, row + 1, stack ? `: ${stack.pieces.length} ks` : tx(', prázdne'))} className="cursor-pointer outline-none" onClick={() => onClick({ col, row })} onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && onClick({ col, row })}>
+            <g key={`${col}-${row}`} role="button" tabIndex={0} aria-label={tf('Stĺpec {0}, rad {1}{2}', col + 1, row + 1, stack ? tf(': {0} ks', stack.pieces.length) : tx(', prázdne'))} className="cursor-pointer outline-none" onClick={() => onClick({ col, row })} onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && onClick({ col, row })}>
               <rect x={col * size} y={row * size} width={size} height={size} fill={active ? 'rgba(245,158,11,0.18)' : moving ? 'rgba(255,255,255,0.03)' : 'transparent'} stroke="#1f3b1f" strokeWidth={0.6} />
               {stack && (
                 <>

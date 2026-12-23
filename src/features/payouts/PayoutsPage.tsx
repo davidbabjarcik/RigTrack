@@ -292,7 +292,7 @@ export function PayoutsPage() {
                       </p>
                       <p className="truncate text-sm text-muted-foreground">
                         {[
-                          isAdmin && payment.memberId !== userId && PAYMENT_KIND_LABELS[payment.kind],
+                          isAdmin && payment.memberId !== userId && tx(PAYMENT_KIND_LABELS[payment.kind]),
                           formatDate(payment.happenedOn),
                           payment.note,
                         ]

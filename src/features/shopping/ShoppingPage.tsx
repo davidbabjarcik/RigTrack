@@ -79,7 +79,7 @@ export function ShoppingPage() {
       <OrdersTabs />
       <PageHeader
         title={tx('Wantlist')}
-        description={pending.length > 0 ? `Odhad spolu: ${formatMoney(shoppingTotal(pending), 'EUR')}` : tx('Čo treba kúpiť a čo chceme časom')}
+        description={pending.length > 0 ? tf('Odhad spolu: {0}', formatMoney(shoppingTotal(pending), 'EUR')) : tx('Čo treba kúpiť a čo chceme časom')}
         action={
           canEdit &&
           editing !== 'new' && (
@@ -136,9 +136,9 @@ export function ShoppingPage() {
             const next = NEXT_STATUS[item.status]
             const meta = [
               item.supplier,
-              item.list === 'buy' && SHOPPING_STATUS_LABELS[item.status],
+              item.list === 'buy' && tx(SHOPPING_STATUS_LABELS[item.status]),
               item.priority === 'high' && tx('vysoká priorita'),
-              item.dueOn && `do ${formatDate(item.dueOn)}`,
+              item.dueOn && tf('do {0}', formatDate(item.dueOn)),
               memberName(members.data, item.assigneeId),
               item.orderNumber && tf('č. {0}', item.orderNumber),
             ].filter(Boolean)

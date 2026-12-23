@@ -110,7 +110,7 @@ function DmxRows({ rows, onChange }: { rows: DmxFields[]; onChange: (rows: DmxFi
                   max={512}
                   className={cn(cell, conflicts.has(String(index)) && 'border-destructive text-destructive')}
                   value={row.address ?? ''}
-                  title={row.address ? `do ${lastAddress(row)}` : undefined}
+                  title={row.address ? tf('do {0}', lastAddress(row)) : undefined}
                   onChange={(e) => set(index, { address: e.target.value ? Number(e.target.value) : null })}
                 />
               </td>
@@ -280,7 +280,7 @@ export function PatchTemplatesPage() {
                     {line.channels > 1 && <span className="font-normal text-muted-foreground">–{String(lastAddress(line)).padStart(3, '0')}</span>}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{line.name}</span>
-                  <span className="shrink-0 text-muted-foreground">{[line.mode && `mód ${line.mode}`, `${line.channels} ch`].filter(Boolean).join(' · ')}</span>
+                  <span className="shrink-0 text-muted-foreground">{[line.mode && tf('mód {0}', line.mode), `${line.channels} ch`].filter(Boolean).join(' · ')}</span>
                 </li>
               ))}
             </ul>

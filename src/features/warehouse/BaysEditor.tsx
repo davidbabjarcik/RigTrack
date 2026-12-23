@@ -51,7 +51,7 @@ export function BaysEditor({ bays, saving, onSave, onCancel, compact = false }: 
                     />{tx('paliet')}</label>
                   {(level.pallets ?? 0) > 0 && (
                     <select
-                      aria-label={`Palety na ${levelIndex + 1}. polici`}
+                      aria-label={tf('Palety na {0}. polici', levelIndex + 1)}
                       className="h-9 rounded-lg border bg-surface px-2 text-sm"
                       value={level.palletAlign ?? 'spread'}
                       onChange={(e) => setBay(index, { ...bay, levels: bay.levels.map((item, i) => (i === levelIndex ? { ...item, palletAlign: e.target.value as PalletAlign } : item)) })}

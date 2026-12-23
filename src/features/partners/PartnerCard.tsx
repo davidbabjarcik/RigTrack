@@ -56,15 +56,15 @@ export function PartnerCard({ companyId, partner, canEdit, onEdit, actions }: { 
       <div className="-mt-1 pl-7 text-sm text-muted-foreground empty:hidden">
           <p className="empty:hidden">
             {[
-              isLegalForm(partner.legalForm) && LEGAL_FORM_LABELS[partner.legalForm],
+              isLegalForm(partner.legalForm) && tx(LEGAL_FORM_LABELS[partner.legalForm]),
               partner.legalName && partner.legalName !== partner.name && partner.legalName,
               partner.ceo && `${statutoryLabel(partner.legalForm)}: ${partner.ceo}`,
-              partner.ico && `IČO ${partner.ico}`, partner.dic && `DIČ ${partner.dic}`, partner.icDph && `IČ DPH ${partner.icDph}`]
+              partner.ico && tf('IČO {0}', partner.ico), partner.dic && tf('DIČ {0}', partner.dic), partner.icDph && tf('IČ DPH {0}', partner.icDph)]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <p className="empty:hidden">
-            {[partner.address, partner.linkedCompanyId ? 'prepojené v RigTracku' : partner.usesApp && 'používa RigTrack'].filter(Boolean).join(' · ')}
+            {[partner.address, partner.linkedCompanyId ? tx('prepojené v RigTracku') : partner.usesApp && tx('používa RigTrack')].filter(Boolean).join(' · ')}
           </p>
       </div>
       {partner.contacts.length > 0 && (

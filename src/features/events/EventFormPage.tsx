@@ -34,7 +34,7 @@ import {
 import { useEvents } from './useEvents'
 import { DAY_KIND_LABELS, DAY_KINDS, defaultProgram, eventDates, timesFromProgram, worthSaving, type DayKind, type EventDay, type ProgramRow } from './plan'
 import { planKeys, saveDay, useEventDays } from './planApi'
-import { tf, tx } from '@/lib/i18n'
+import { tf, tx, dateLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Disc3, Ticket } from 'lucide-react'
 
@@ -265,7 +265,7 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
           <ul className="flex flex-col gap-3">
             {program.map((row) => (
               <li key={row.day} className="grid grid-cols-2 gap-2 sm:grid-cols-[7rem_9rem_7rem_7rem_1fr] sm:items-center">
-                <span className="col-span-2 font-medium capitalize sm:col-span-1">{new Date(`${row.day}T00:00:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })}</span>
+                <span className="col-span-2 font-medium capitalize sm:col-span-1">{new Date(`${row.day}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' })}</span>
                 <select aria-label={tf('Druh dňa {0}', formatDate(row.day))} className="col-span-2 h-10 rounded-lg border bg-surface px-2 text-sm sm:col-span-1" value={row.kind} onChange={(e) => setRow({ ...row, kind: e.target.value as DayKind })}>
                   {DAY_KINDS.map((kind) => (
                     <option key={kind} value={kind}>{tx(DAY_KIND_LABELS[kind])}</option>
@@ -293,7 +293,7 @@ function EventForm({ companyId, current, events, savedDays, kind: startKind }: F
         {(setting === 'outdoor' || setting === 'mixed') && (
           <Field
             label={tx('Miesto pre počasie')}
-            placeholder={venue ? `ak nie ${venue}` : tx('napr. Mesto')}
+            placeholder={venue ? tf('ak nie {0}', venue) : tx('napr. Mesto')}
             maxLength={120}
             error={errors.weatherPlace?.message}
             {...register('weatherPlace')}

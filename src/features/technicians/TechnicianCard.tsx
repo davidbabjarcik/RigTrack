@@ -2,6 +2,7 @@ import { Mail, MapPin, Phone, Wrench } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { AddToContactsButton } from '@/components/share/ShareButtons'
 import { SCOPE_LABELS, technicianContact, type Technician } from './model'
+import { tx } from '@/lib/i18n'
 
 /** Karta technika: kontakt, na čo je a uloženie do kontaktov. */
 export function TechnicianCard({ technician, actions }: { technician: Technician; actions?: ReactNode }) {
@@ -11,7 +12,7 @@ export function TechnicianCard({ technician, actions }: { technician: Technician
         <Wrench className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-medium break-words">{technician.name}</p>
-          <p className="text-sm text-muted-foreground">{[technician.firm, SCOPE_LABELS[technician.scope]].filter(Boolean).join(' · ')}</p>
+          <p className="text-sm text-muted-foreground">{[technician.firm, tx(SCOPE_LABELS[technician.scope])].filter(Boolean).join(' · ')}</p>
           {technician.specialization && <p className="text-sm">{technician.specialization}</p>}
         </div>
         {actions}

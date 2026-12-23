@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
 import { isMissingColumn } from '@/lib/supabase/errors'
+import { tf } from '@/lib/i18n'
 
 export const REQUEST_STATUSES = ['open', 'in_progress', 'done', 'rejected'] as const
 export type RequestStatus = (typeof REQUEST_STATUSES)[number]
@@ -119,7 +120,7 @@ export async function resolveEventFault(id: string, ok: boolean, note: string) {
 export const openEventFaults = (items: ServiceRequest[]) => items.filter((item) => item.eventId && item.status === 'open')
 
 /** Názov záznamu „nešlo na akcii“ – podľa neho ho spoznáme aj v Žiadostiach o servis. */
-export const faultTitle = (name: string, unitId: number | null) => `Nešlo na akcii: ${name}${unitId ? ` #${unitId}` : ''}`.slice(0, 160)
+export const faultTitle = (name: string, unitId: number | null) => tf('Nešlo na akcii: {0}{1}', name, unitId ? ` #${unitId}` : '').slice(0, 160)
 
 export async function updateRequest(id: string, patch: { status?: RequestStatus; response?: string; priority?: RequestPriority }) {
   const { data, error } = await getSupabase().from('service_requests').update(patch).eq('id', id).select('id')

@@ -18,7 +18,7 @@ export function CustomizeMenuPage() {
     <>
       <PageHeader
         title={tx('Prispôsobiť lištu')}
-        description={tf('Prvý je vždy {0}, k nemu vyberte {1} moduly. Nastavenie platí len na tomto zariadení.', fixed.label, PINNED_COUNT)}
+        description={tf('Prvý je vždy {0}, k nemu vyberte {1} moduly. Nastavenie platí len na tomto zariadení.', tx(fixed.label), PINNED_COUNT)}
         action={
           <Button variant="outline" size="sm" onClick={reset}>{tx('Obnoviť')}</Button>
         }

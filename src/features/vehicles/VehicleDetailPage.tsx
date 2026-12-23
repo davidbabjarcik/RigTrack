@@ -311,7 +311,7 @@ export function VehicleDetailPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={tf('Odstrániť záznam: {0} {1}', RECORD_KIND_LABELS[record.kind], formatDate(record.happenedOn))}
+                      aria-label={tf('Odstrániť záznam: {0} {1}', tx(RECORD_KIND_LABELS[record.kind]), formatDate(record.happenedOn))}
                       disabled={removeRecord.isPending}
                       onClick={() => {
                         if (window.confirm(tx('Odstrániť tento záznam?'))) removeRecord.mutate(record.id)

@@ -11,6 +11,7 @@ import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { cancelInvoice, invoiceKeys, setInvoicePaid, useInvoices } from './api'
 import { invoiceState, invoiceTotals, STATE_LABELS, variableSymbol } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 const PRINT_CSS = `
 @page { size: A4; margin: 14mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; } }
@@ -61,10 +62,10 @@ export function InvoicePage() {
             </>
           )}
           {canEdit && state === 'paid' && (
-            <Button variant="ghost" disabled={pay.isPending} onClick={() => window.confirm('Zrušiť zaplatenie?') && pay.mutate(null)}>Zrušiť zaplatenie</Button>
+            <Button variant="ghost" disabled={pay.isPending} onClick={() => window.confirm(tx('Zrušiť zaplatenie?')) && pay.mutate(null)}>Zrušiť zaplatenie</Button>
           )}
           {canEdit && state !== 'cancelled' && state !== 'paid' && (
-            <Button variant="ghost" disabled={cancel.isPending} onClick={() => window.confirm(`Stornovať faktúru ${invoice.number}? Číslo ostane použité.`) && cancel.mutate()}>
+            <Button variant="ghost" disabled={cancel.isPending} onClick={() => window.confirm(tf('Stornovať faktúru {0}? Číslo ostane použité.', invoice.number)) && cancel.mutate()}>
               <Ban className="size-4" aria-hidden />
               Stornovať
             </Button>

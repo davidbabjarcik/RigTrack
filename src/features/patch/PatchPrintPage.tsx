@@ -18,6 +18,7 @@ import { describeSource, patchSummary, STAND_LABELS } from './model'
 import { consoleSetupKeys, fetchConsoleSetup } from './consoleSetupApi'
 import { patchSheet } from './x32PatchSheet'
 import { X32WiringSvg } from './X32WiringSvg'
+import { inSlovak } from '@/lib/i18n'
 
 // Tlačí sa z prehliadača (Tlačiť → Uložiť ako PDF), vždy čierna na bielom.
 const PRINT_CSS = `
@@ -50,7 +51,7 @@ export function PatchPrintPage() {
     const capsule = capsules.data?.find((item) => item.id === capsuleId)
     return capsule ? [capsule.manufacturer, capsule.name].filter(Boolean).join(' ') : undefined
   }
-  const summary = patchSummary(patch.data, equipmentName, capsuleName)
+  const summary = inSlovak(() => patchSummary(patch.data, equipmentName, capsuleName))
   // Zostava pultu (Zostava pultu pri input liste): nákres zapojenia a čo je v ktorej zásuvke.
   const setup = consoleSetup.data?.setup ?? null
   const devices = setup ? patchSheet(patch.data, outputs.data ?? [], setup) : []
@@ -94,7 +95,7 @@ export function PatchPrintPage() {
               <td className="py-1 pr-2 font-mono font-bold">{line.channel}</td>
               <td className="py-1 pr-2 font-medium">{line.name}</td>
               <td className="py-1 pr-2 font-mono">{[line.stagebox, line.stageboxInput].filter((value) => value !== null && value !== '').join(' / ')}</td>
-              <td className="py-1 pr-2">{describeSource(line, equipmentName, capsuleName)}</td>
+              <td className="py-1 pr-2">{inSlovak(() => describeSource(line, equipmentName, capsuleName))}</td>
               <td className="py-1 pr-2">{line.stand ? STAND_LABELS[line.stand] : ''}</td>
               <td className="py-1 pr-2">{line.phantom ? '✓' : ''}</td>
               <td className="py-1 pr-2">{line.insertNote}</td>

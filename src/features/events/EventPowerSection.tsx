@@ -585,7 +585,7 @@ function Generators({ companyId, plan, phases, canEdit, onChange }: { companyId:
                     ))}
                     <option value="other">{tx('Požičaná: iná firma')}</option>
                   </select>
-                  <Button variant="ghost" size="sm" aria-label={tf('Odstrániť centrálu: {0}', generator.name || 'centrála')} onClick={() => onChange({ ...plan, generators: plan.generators.filter((other) => other.id !== generator.id) })}>
+                  <Button variant="ghost" size="sm" aria-label={tf('Odstrániť centrálu: {0}', generator.name || tx('centrála'))} onClick={() => onChange({ ...plan, generators: plan.generators.filter((other) => other.id !== generator.id) })}>
                     <Trash2 className="size-4" aria-hidden />
                   </Button>
                   {generator.partnerId === null && generator.supplier && (

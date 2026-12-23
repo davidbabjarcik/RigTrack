@@ -32,10 +32,10 @@ export function KindOrderSettings() {
           <li key={kind} className="flex items-center gap-2 px-3 py-1.5 text-sm">
             <span className="w-6 text-muted-foreground tabular-nums">{index + 1}.</span>
             <span className="min-w-0 flex-1 truncate font-medium">{tx(KIND_LABELS[kind])}</span>
-            <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} vyššie', KIND_LABELS[kind])} disabled={index === 0} onClick={() => move(index, -1)}>
+            <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} vyššie', tx(KIND_LABELS[kind]))} disabled={index === 0} onClick={() => move(index, -1)}>
               <ChevronUp className="size-4" aria-hidden />
             </Button>
-            <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} nižšie', KIND_LABELS[kind])} disabled={index === order.length - 1} onClick={() => move(index, 1)}>
+            <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} nižšie', tx(KIND_LABELS[kind]))} disabled={index === order.length - 1} onClick={() => move(index, 1)}>
               <ChevronDown className="size-4" aria-hidden />
             </Button>
           </li>

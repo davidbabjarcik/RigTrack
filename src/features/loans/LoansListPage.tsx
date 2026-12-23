@@ -14,9 +14,9 @@ import { useLoans } from './useLoans'
 import { tx, tf } from '@/lib/i18n'
 
 function piecesLabel(count: number) {
-  if (count === 1) return '1 kus'
-  if (count >= 2 && count <= 4) return `${count} kusy`
-  return `${count} kusov`
+  if (count === 1) return tx('1 kus')
+  if (count >= 2 && count <= 4) return tf('{0} kusy', count)
+  return tf('{0} kusov', count)
 }
 
 export function LoansListPage() {

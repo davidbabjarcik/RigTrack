@@ -11,9 +11,9 @@ import { drivingKm, routeUrl } from './geo'
 import type { CompanyEvent } from './model'
 import { dayKm, eventDates, STAY_LABELS, STAYS, totalKm, type Stay, type TravelDay } from './plan'
 import { deleteTravel, fetchPlace, fetchTravel, planKeys, savePlace, saveTravel } from './planApi'
-import { tx } from '@/lib/i18n'
+import { tx, tf, dateLocale } from '@/lib/i18n'
 
-const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const weekday = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' })
 
 type RowProps = { companyId: string; eventId: string; date: string; day: TravelDay | undefined; distanceKm: number | null; canEdit: boolean; first: boolean; onDone?: () => void }
 
@@ -155,7 +155,7 @@ export function EventTravelSection({ companyId, event, canEdit }: { companyId: s
   const target = currentAddress || event.venue
 
   return (
-    <CollapsibleSection id="event.travel" title={`Doprava${total > 0 ? ` (${formatNumber(total)} km)` : ''}`}>
+    <CollapsibleSection id="event.travel" title={tf('Doprava{0}', total > 0 ? ` (${formatNumber(total)} km)` : '')}>
       <div className="mb-3 flex flex-col gap-3 rounded-xl border bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
           <Field label={tx('Adresa akcie (ulica, mesto)')} placeholder={event.venue || tx('napr. Hlavná 1, Košice')} disabled={!canEdit} value={currentAddress} onChange={(input) => setAddress(input.target.value)} />

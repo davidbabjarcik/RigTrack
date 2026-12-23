@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Contact } from '@/lib/vcard'
+import { tf } from '@/lib/i18n'
 
 export const TECHNICIAN_SCOPES = ['equipment', 'vehicles', 'both'] as const
 export type TechnicianScope = (typeof TECHNICIAN_SCOPES)[number]
@@ -24,7 +25,7 @@ export type Technician = {
   note: string
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 // Limity zodpovedajú check constraints v 0049_service_technicians.sql.
 export const technicianSchema = z.object({
@@ -65,7 +66,7 @@ export function technicianContact(technician: Technician): Contact {
   return {
     name: technician.name,
     org: technician.firm,
-    title: technician.specialization ? `Servis: ${technician.specialization}` : 'Servis',
+    title: technician.specialization ? tf('Servis: {0}', technician.specialization) : 'Servis',
     phone: technician.phone,
     email: technician.email,
     address: technician.address,

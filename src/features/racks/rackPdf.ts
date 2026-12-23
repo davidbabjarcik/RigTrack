@@ -5,6 +5,7 @@ import { partsOf, rackSummary, rackWarnings, slotInfo, topU, type FitSlot, type 
 import { faceShapes, type Shape } from './faces'
 import { CABLE_LABELS, cableSummary, endText, portsResolver, summaryText, type RackLink } from './links'
 import { RACK_RAIL_LABELS, RACK_TYPE_LABELS, rackHeightMm, type RackDesign } from './model'
+import { inSlovak } from '@/lib/i18n'
 
 // PDF racku pre požičovňu / sklad: A4 na výšku pri 300 dpi, čitateľné aj čiernobielo (vzory namiesto farieb).
 // Hlavička: logo a názov firmy z Nastavení, rack, akcia, dátum, kontakt, verzia.
@@ -311,7 +312,7 @@ export function rackPages(data: RackPdfContext): HTMLCanvasElement[] {
 
 /** PDF racku (A4 na výšku). */
 export async function rackPdf(data: RackPdfContext): Promise<Blob> {
-  const images = await Promise.all(rackPages(data).map(async (canvas) => ({ ...(await canvasJpeg(canvas, 0.92)), page: pageSizePt('A4', false) })))
+  const images = await Promise.all(inSlovak(() => rackPages(data)).map(async (canvas) => ({ ...(await canvasJpeg(canvas, 0.92)), page: pageSizePt('A4', false) })))
   return buildPdf(images, pageSizePt('A4', false))
 }
 

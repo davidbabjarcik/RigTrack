@@ -2,6 +2,7 @@ import type { TaskPriority } from './model'
 import { getSupabase } from '@/lib/supabase/client'
 import { isMissingColumn } from '@/lib/supabase/errors'
 import type { Task, TaskFormValues, TaskStatus } from './model'
+import { tf } from '@/lib/i18n'
 
 export const taskKeys = {
   list: (companyId: string) => ['company', companyId, 'tasks'] as const,
@@ -73,7 +74,7 @@ export async function addTodoFromField(companyId: string, userId: string, title:
   const withLink = await table().insert({ ...base, assignee_ids: assignees, category: options.category ?? 'Doplniť', link })
   if (!withLink.error) return
   if (isMissingColumn(withLink.error, 'link') || isMissingColumn(withLink.error, 'assignee_ids') || isMissingColumn(withLink.error, 'category')) {
-    const { error } = await table().insert({ ...base, note: `Odkaz: ${link}` })
+    const { error } = await table().insert({ ...base, note: tf('Odkaz: {0}', link) })
     if (error) throw error
     return
   }

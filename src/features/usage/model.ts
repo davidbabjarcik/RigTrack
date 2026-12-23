@@ -1,6 +1,7 @@
 import { EVENT_STATUS_LABELS, type CompanyEvent } from '@/features/events/model'
 import { isOpen, LOAN_STATUS_LABELS, type Loan } from '@/features/loans/model'
 import type { ServiceRecord } from '@/features/service/model'
+import { tf } from '@/lib/i18n'
 
 export type UsageEntry = {
   kind: 'loan' | 'event'
@@ -103,7 +104,7 @@ export function unitSummaries(
       current = { label: `u: ${issued.borrower}`, to: `/loans/${issued.id}` }
     } else if (reserved) {
       state = 'reserved'
-      current = { label: `pre: ${reserved.borrower}`, to: `/loans/${reserved.id}` }
+      current = { label: tf('pre: {0}', reserved.borrower), to: `/loans/${reserved.id}` }
     }
     return {
       unit,

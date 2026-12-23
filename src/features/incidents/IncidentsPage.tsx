@@ -222,7 +222,7 @@ export function IncidentsPage() {
               <li key={person.key} className="flex justify-between gap-3 px-4 py-2.5">
                 <span>{person.name}</span>
                 <span className="text-muted-foreground">
-                  {[person.damages > 0 && `škody ${person.damages}`, person.injuries > 0 && `úrazy ${person.injuries}`, person.cost > 0 && formatMoney(person.cost, 'EUR')].filter(Boolean).join(' · ')}
+                  {[person.damages > 0 && tf('škody {0}', person.damages), person.injuries > 0 && tf('úrazy {0}', person.injuries), person.cost > 0 && formatMoney(person.cost, 'EUR')].filter(Boolean).join(' · ')}
                 </span>
               </li>
             ))}
@@ -252,12 +252,12 @@ export function IncidentsPage() {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {[
-                      INCIDENT_KIND_LABELS[item.kind],
+                      tx(INCIDENT_KIND_LABELS[item.kind]),
                       formatDate(item.occurredOn),
                       item.memberId ? nameOf(item.memberId) : item.personName,
-                      SEVERITY_LABELS[item.severity].toLowerCase(),
+                      tx(SEVERITY_LABELS[item.severity]).toLowerCase(),
                       item.cost !== null && formatMoney(item.cost, 'EUR'),
-                      item.paidBy && `platí: ${PAID_BY_LABELS[item.paidBy].toLowerCase()}`,
+                      item.paidBy && tf('platí: {0}', tx(PAID_BY_LABELS[item.paidBy]).toLowerCase()),
                     ]
                       .filter(Boolean)
                       .join(' · ')}

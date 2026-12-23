@@ -98,7 +98,7 @@ export function PermissionsSettings({ companyId, members }: Props) {
                               <input
                                 type="checkbox"
                                 className="size-5"
-                                aria-label={`${group.label}: ${permission.label} — ${ROLE_LABELS[role]}`}
+                                aria-label={`${group.label}: ${permission.label} — ${tx(ROLE_LABELS[role])}`}
                                 checked={allowed}
                                 disabled={busy}
                                 onChange={(event) => {
@@ -118,7 +118,7 @@ export function PermissionsSettings({ companyId, members }: Props) {
                             <input
                               type="checkbox"
                               className="size-5"
-                              aria-label={`${group.label}: ${permission.label} — skupina ${team.name}`}
+                              aria-label={tf('{0}: {1} — skupina {2}', tx(group.label), tx(permission.label), team.name)}
                               checked={team.permissions.includes(permission.key)}
                               disabled={busy}
                               onChange={(event) => setGroup.mutate({ groupId: team.id, permission: permission.key, allowed: event.target.checked })}

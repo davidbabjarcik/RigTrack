@@ -117,8 +117,8 @@ export function GroupDmx({ companyId, parts, caseName, open, onOpen, onClose }: 
               )}
               <span className="block truncate text-xs text-muted-foreground">{part.caseId ? caseName(part.caseId) : tx('mimo case')}</span>
             </span>
-            <input aria-label={`Linka #${unit}`} placeholder={tx('linka')} className="h-10 min-w-0 rounded-lg border bg-background px-2" value={values[unit].line} onChange={(event) => set(unit, { line: event.target.value })} />
-            <input aria-label={`Adresa #${unit}`} type="number" min={1} max={512} placeholder={tx('adresa')} className="h-10 min-w-0 rounded-lg border bg-background px-2" value={values[unit].address} onChange={(event) => set(unit, { address: event.target.value })} />
+            <input aria-label={tf('Linka #{0}', unit)} placeholder={tx('linka')} className="h-10 min-w-0 rounded-lg border bg-background px-2" value={values[unit].line} onChange={(event) => set(unit, { line: event.target.value })} />
+            <input aria-label={tf('Adresa #{0}', unit)} type="number" min={1} max={512} placeholder={tx('adresa')} className="h-10 min-w-0 rounded-lg border bg-background px-2" value={values[unit].address} onChange={(event) => set(unit, { address: event.target.value })} />
             {modes.length > 0 ? (
               <select aria-label={tf('Mód #{0}', unit)} className="h-10 min-w-0 rounded-lg border bg-background px-1 text-sm" value={values[unit].mode} onChange={(event) => set(unit, { mode: event.target.value })}>
                 <option value="">{tx('mód')}</option>

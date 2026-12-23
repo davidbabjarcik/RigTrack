@@ -5,6 +5,15 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.5
+
+- **English throughout the app**: texts that stayed in Slovak in the English version are now translated – messages,
+  sentences built from several parts, day and month names, the pay statement, sold equipment and the list of presets.
+- **Link pages follow the recipient's language**: a shared document (stage plot, input list, RF plan…) and a rental
+  request for a supplier are shown in English when the recipient's browser is set to English. Offers, contracts,
+  invoices and other printed documents stay in Slovak.
+- **English README** on GitHub, with the Slovak version in README.sk.md.
+
 ### 14.4
 
 - **Christmas greeting**: from 20 to 26 December the app wishes you happy holidays when you open it, once per

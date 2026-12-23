@@ -19,7 +19,7 @@ import {
   useMaintenanceRules,
   type MaintenanceDue,
 } from './api'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 type Props = {
   companyId: string
@@ -194,7 +194,7 @@ export function EquipmentMaintenance({ companyId, items, only = null }: Props) {
               <li key={record.id} className="flex items-start gap-2">
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{rules.find((item) => item.id === record.ruleId)?.name ?? tx('Zmazané pravidlo')}</span> · {label(record)} · {formatDate(record.doneOn)}
-                  {record.hours !== null && ` · pri ${formatNumber(record.hours)} h`}
+                  {record.hours !== null && tf(' · pri {0} h', formatNumber(record.hours))}
                   {record.result === 'fail' && <span className="text-destructive">{' '}{tx('· nevyhovela')}</span>} · {record.authorName || tx('neznámy')}
                   {record.note && <span className="block text-muted-foreground">{record.note}</span>}
                 </span>

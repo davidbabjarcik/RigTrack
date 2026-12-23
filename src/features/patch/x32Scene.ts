@@ -1,6 +1,7 @@
 import type { ChannelColor, PatchLine } from './model'
 import type { OutputLine } from './outputs'
 import { inputRouting, outputRouting, type ConsoleSetup } from './x32Routing'
+import { tf } from '@/lib/i18n'
 
 // Scéna Behringer X32 / M32 (.scn): textový súbor, riadok = OSC adresa a hodnoty, napr.
 //   #4.0# "Nazov" "" %000000000 1
@@ -86,7 +87,7 @@ export function applyToScene(
   const setTokens = (address: string, values: Map<number, string>) => {
     if (values.size === 0) return
     const index = indexOf.get(address)
-    if (index === undefined) return void warnings.push(`V scéne chýba riadok ${address}`)
+    if (index === undefined) return void warnings.push(tf('V scéne chýba riadok {0}', address))
     const parts = tokens(rows[index])
     for (const [at, value] of values) if (at < parts.length) parts[at] = value
     replace(index, parts.join(' '))
@@ -102,13 +103,13 @@ export function applyToScene(
   const routingIn = routingRow === undefined ? [] : tokens(rows[routingRow]).slice(1)
 
   const over = lines.filter((line) => line.channel > 32).map((line) => line.channel)
-  if (over.length > 0) warnings.push(`Kanály nad 32 sa do scény nezapíšu (${over.join(', ')})`)
+  if (over.length > 0) warnings.push(tf('Kanály nad 32 sa do scény nezapíšu ({0})', over.join(', ')))
   const noPhantom: number[] = []
   for (const line of [...lines].filter((item) => item.channel >= 1 && item.channel <= 32).sort((a, b) => a.channel - b.channel)) {
     const address = `/ch/${pad(line.channel, 2)}/config`
     const index = indexOf.get(address)
     if (index === undefined) {
-      warnings.push(`V scéne chýba riadok ${address}`)
+      warnings.push(tf('V scéne chýba riadok {0}', address))
       continue
     }
     const [, , icon = '1', color = 'OFF', was = '0', ...rest] = tokens(rows[index])
@@ -126,7 +127,7 @@ export function applyToScene(
     const want = line.phantom ? 'ON' : 'OFF'
     if (current !== want) replace(headIndex, [headAddress, gain, want, ...headRest].join(' '))
   }
-  if (noPhantom.length > 0) warnings.push(`Phantom sa nedá nastaviť – vstup kanála nemá predzosilňovač podľa routingu (kanály ${noPhantom.join(', ')})`)
+  if (noPhantom.length > 0) warnings.push(tf('Phantom sa nedá nastaviť – vstup kanála nemá predzosilňovač podľa routingu (kanály {0})', noPhantom.join(', ')))
 
   const buses = new Set<number>()
   for (const output of outputs) {

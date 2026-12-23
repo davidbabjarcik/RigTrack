@@ -1,4 +1,5 @@
 import type { Person } from './model'
+import { tf, tx } from '@/lib/i18n'
 
 /** „06-24“ → „24. 6.“ */
 export function formatNameDay(nameDay: string) {
@@ -34,8 +35,8 @@ export function upcomingCelebrations(people: Person[], today: string, days = 7):
 
 /** Text pre upozornenie: „Dnes má narodeniny Jano (30)“, „Zajtra má meniny Mária“. */
 export function describeCelebration(celebration: Celebration, today: string) {
-  const when = celebration.date === today ? 'Dnes' : celebration.date === addDays(today, 1) ? 'Zajtra' : `${Number(celebration.date.slice(8))}. ${Number(celebration.date.slice(5, 7))}.`
-  const what = celebration.kind === 'birthday' ? 'narodeniny' : 'meniny'
+  const when = celebration.date === today ? tx('Dnes') : celebration.date === addDays(today, 1) ? tx('Zajtra') : `${Number(celebration.date.slice(8))}. ${Number(celebration.date.slice(5, 7))}.`
+  const what = celebration.kind === 'birthday' ? tx('narodeniny') : tx('meniny')
   const age = celebration.age !== null ? ` (${celebration.age})` : ''
-  return `${when} má ${what} ${celebration.person.name}${age}`
+  return tf('{0} má {1} {2}{3}', when, what, celebration.person.name, age)
 }

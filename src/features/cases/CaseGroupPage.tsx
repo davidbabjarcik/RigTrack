@@ -124,7 +124,7 @@ export function CaseGroupPage() {
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight break-words">{group.name}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {[`${members.length}× ${kindWord(first.kind)}`, first.kind === 'rack' && kindLabel(first), formatDimensions(first), `${total} ks techniky`, due > 0 && `na kontrolu ${due}`]
+              {[`${members.length}× ${tx(kindWord(first.kind))}`, first.kind === 'rack' && tx(kindLabel(first)), formatDimensions(first), tf('{0} ks techniky', total), due > 0 && tf('na kontrolu {0}', due)]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
@@ -183,7 +183,7 @@ export function CaseGroupPage() {
                     )}
                   </span>
                   <span className={cn('block truncate text-sm', late ? 'text-accent' : 'text-muted-foreground')}>
-                    {item.lastCheck ? `Kontrola ${formatDate(item.lastCheck.checkedAt.slice(0, 10))} · ${item.lastCheck.checkedByName || tx('neznámy')}` : tx('Zatiaľ nekontrolované')}
+                    {item.lastCheck ? tf('Kontrola {0} · {1}', formatDate(item.lastCheck.checkedAt.slice(0, 10)), item.lastCheck.checkedByName || tx('neznámy')) : tx('Zatiaľ nekontrolované')}
                     {late && tx(' · treba skontrolovať')}
                   </span>
                 </span>

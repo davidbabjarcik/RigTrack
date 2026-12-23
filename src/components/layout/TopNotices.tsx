@@ -17,7 +17,7 @@ import { formatDateTime, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { yearReportYear } from '@/features/report/model'
 import { APP_VERSION } from '@/lib/version'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 import { listTotpFactors, mfaKeys } from '@/features/auth/mfa'
 import { fetchMyIncomplete, incompleteKey } from '@/features/equipment/incomplete'
 import { isAdminRole } from '@/lib/roles'
@@ -41,7 +41,7 @@ function NewsBell({ companyId, userId }: { companyId: string; userId: string }) 
       <div className="flex flex-wrap items-center gap-2">
         <Bell className="size-4 shrink-0 text-sky-700 dark:text-sky-300" aria-hidden />
         <button type="button" className="flex-1 text-left font-medium" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {news.unread.length === 1 ? tx('1 novinka') : news.unread.length < 5 ? `${news.unread.length} novinky` : `${news.unread.length} noviniek`}{' '}{tx('vo firme')}<span className="font-normal text-muted-foreground"> – {open ? tx('skryť') : tx('ukázať')}</span>
+          {news.unread.length === 1 ? tx('1 novinka') : news.unread.length < 5 ? tf('{0} novinky', news.unread.length) : tf('{0} noviniek', news.unread.length)}{' '}{tx('vo firme')}<span className="font-normal text-muted-foreground"> – {open ? tx('skryť') : tx('ukázať')}</span>
         </button>
         <Button variant="outline" size="sm" disabled={read.isPending} onClick={() => read.mutate()}>
           <CheckCheck className="size-4" aria-hidden />{tx('Prečítané')}</Button>
@@ -190,7 +190,7 @@ function IncompleteEquipmentNotice({ companyId, userId }: { companyId: string; u
           <PackageCheck className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
           <button type="button" className="line-clamp-2 flex-1 text-left hover:underline md:line-clamp-none" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="font-medium">{list.length === 1 ? tx('Doplňte údaje k technike, ktorú ste pridali:') : tx('Doplňte údaje k technike, ktorú ste pridali')}</span>{' '}
-            {list.length === 1 ? `${list[0].name} – chýba ${list[0].missing.join(', ')}` : `(${list.length}) – ${list.slice(0, 3).map((item) => item.name).join(', ')}${list.length > 3 ? '…' : ''}`}
+            {list.length === 1 ? tf('{0} – chýba {1}', list[0].name, list[0].missing.map((word) => tx(word)).join(', ')) : `(${list.length}) – ${list.slice(0, 3).map((item) => item.name).join(', ')}${list.length > 3 ? '…' : ''}`}
           </button>
           <Button
             variant="ghost"
@@ -215,7 +215,7 @@ function IncompleteEquipmentNotice({ companyId, userId }: { companyId: string; u
                 <Link to={`/equipment/${item.id}/edit`} className="text-accent hover:underline">
                   {item.name}
                 </Link>{' '}
-                <span className="text-muted-foreground">– {tx('chýba')} {item.missing.join(', ')}</span>
+                <span className="text-muted-foreground">– {tx('chýba')} {item.missing.map((word) => tx(word)).join(', ')}</span>
               </li>
             ))}
           </ul>
@@ -319,7 +319,7 @@ function Notices({ companyId, userId }: { companyId: string; userId: string }) {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
           <Smartphone className="size-5 shrink-0 text-accent" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="font-medium">{tx('Vaše zariadenia z profilu')}</span> ({fromProfile.map((device) => device.name || DEVICE_KIND_LABELS[device.kind]).join(', ')}{tx(') v tejto firme ešte nie sú.')}</span>
+            <span className="font-medium">{tx('Vaše zariadenia z profilu')}</span> ({fromProfile.map((device) => device.name || tx(DEVICE_KIND_LABELS[device.kind])).join(', ')}{tx(') v tejto firme ešte nie sú.')}</span>
           <Button size="sm" disabled={copyDevices.isPending} onClick={() => copyDevices.mutate()}>
             {copyDevices.isPending ? tx('Pridávam…') : tx('Pridať aj sem')}
           </Button>
@@ -333,7 +333,7 @@ function Notices({ companyId, userId }: { companyId: string; userId: string }) {
         >
           <Smartphone className="size-5 shrink-0 text-destructive" aria-hidden />
           <span className="flex-1">
-            <span className="font-medium text-destructive">{tx('Chýbajú vaše zariadenia:')}</span> {missing.map((kind) => DEVICE_KIND_LABELS[kind]).join(', ')}<span className="max-md:hidden">{tx('. Zapíšte ich s MAC adresou v Nastaveniach → Účet. Ak niektoré nemáte, výnimku vám dá admin.')}</span></span>
+            <span className="font-medium text-destructive">{tx('Chýbajú vaše zariadenia:')}</span> {missing.map((kind) => tx(DEVICE_KIND_LABELS[kind])).join(', ')}<span className="max-md:hidden">{tx('. Zapíšte ich s MAC adresou v Nastaveniach → Účet. Ak niektoré nemáte, výnimku vám dá admin.')}</span></span>
           <More />
         </Link>
       )}

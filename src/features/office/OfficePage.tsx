@@ -56,7 +56,7 @@ function PurchaseForm({ companyId, items, preset, onDone }: { companyId: string;
           </option>
         ))}
       </SelectField>
-      <Field label={tf('Koľko ({0})', items.find((item) => item.id === itemId)?.unit ?? 'ks')} type="number" inputMode="decimal" min={0.01} step="any" value={Number.isNaN(quantity) ? '' : quantity} onChange={(e) => setQuantity(e.target.valueAsNumber)} />
+      <Field label={tf('Koľko ({0})', items.find((item) => item.id === itemId)?.unit ?? tx('ks'))} type="number" inputMode="decimal" min={0.01} step="any" value={Number.isNaN(quantity) ? '' : quantity} onChange={(e) => setQuantity(e.target.valueAsNumber)} />
       <div className="flex gap-2">
         <Field label={tx('Balenie (nepovinné)')} className="flex-1" type="number" inputMode="decimal" min={0} step="any" placeholder={tx('napr. 1')} value={Number.isNaN(packAmount) ? '' : packAmount} onChange={(e) => setPackAmount(e.target.valueAsNumber)} />
         <SelectField label={tx('Jednotka')} className="w-24" value={packUnit} onChange={(e) => setPackUnit(e.target.value as PackUnit | '')}>
@@ -150,7 +150,7 @@ export function OfficePage() {
                 </span>
               </span>
               <span className="flex items-center gap-1">
-                <Button variant="ghost" size="sm" aria-label={`Minulo sa: ${item.name}`} disabled={item.quantity <= 0 || change.isPending} onClick={() => change.mutate({ id: item.id, quantity: item.quantity - 1 })}>
+                <Button variant="ghost" size="sm" aria-label={tf('Minulo sa: {0}', item.name)} disabled={item.quantity <= 0 || change.isPending} onClick={() => change.mutate({ id: item.id, quantity: item.quantity - 1 })}>
                   <Minus className="size-4" aria-hidden />
                 </Button>
                 <Button variant="ghost" size="sm" aria-label={tf('Pridať: {0}', item.name)} disabled={change.isPending} onClick={() => change.mutate({ id: item.id, quantity: item.quantity + 1 })}>

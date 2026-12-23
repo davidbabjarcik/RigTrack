@@ -90,7 +90,7 @@ export function MyAttendanceCard({ companyId, event, meeting, open, showEvent }:
               ? tx('Polohu sa nepodarilo zistiť. Povoľte appke polohu v prehliadači a skúste znova.')
               : where.state === 'found'
                 ? inside
-                  ? `Si na mieste (${formatDistance(where.distance)}).`
+                  ? tf('Si na mieste ({0}).', formatDistance(where.distance))
                   : tf('Si {0} od miesta stretávky – „Som tu“ sa odomkne do {1}.', formatDistance(where.distance), formatDistance(meeting.radiusM))
                 : ''}
       </p>

@@ -26,7 +26,7 @@ import {
   type RequestStatus,
   type ServiceRequest,
 } from './api'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const STATUS_CLASSES: Record<RequestStatus, string> = {
   open: 'bg-accent/15 text-accent',
@@ -50,8 +50,8 @@ function RequestCard({ request, equipmentName, vehicleName, canResolve, canDelet
           <span className="block text-sm text-muted-foreground">
             {[
               equipmentName && `${equipmentName}${request.unitId ? ` #${request.unitId}` : ''}`,
-              vehicleName && `auto ${vehicleName}`,
-              `${request.requestedByName || 'neznámy'} · ${formatDateTime(request.createdAt)}`,
+              vehicleName && tf('auto {0}', vehicleName),
+              `${request.requestedByName || tx('neznámy')} · ${formatDateTime(request.createdAt)}`,
             ]
               .filter(Boolean)
               .join(' · ')}

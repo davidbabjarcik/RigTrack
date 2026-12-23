@@ -110,7 +110,7 @@ function RequestCard({ request, canEdit, partners, onChanged }: { request: Renta
                   const enough = quote && quote.available >= item.quantity
                   return (
                     <td key={supplier.id} className={cn('px-2 py-1 whitespace-nowrap', compare.best.get(item.id) === supplier.id && 'bg-emerald-50 font-medium dark:bg-emerald-950', quote && !enough && 'text-amber-700 dark:text-amber-300')}>
-                      {quote && quote.available > 0 ? `${quote.available} ks${quote.unitPrice !== null ? ` × ${money(quote.unitPrice)}` : ''}` : '—'}
+                      {quote && quote.available > 0 ? tf('{0} ks{1}', quote.available, quote.unitPrice !== null ? ` × ${money(quote.unitPrice)}` : '') : '—'}
                       {quote?.note && <span className="block text-xs text-muted-foreground">{quote.note}</span>}
                     </td>
                   )

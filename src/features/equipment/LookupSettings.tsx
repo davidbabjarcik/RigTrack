@@ -16,7 +16,7 @@ type Props = {
 
 function autoLabel(name: string) {
   const guess = suggestedColor(name)
-  return guess ? `Automaticky (${COLOR_LABELS[guess].toLowerCase()})` : 'Bez farby'
+  return guess ? `Automaticky (${tx(COLOR_LABELS[guess]).toLowerCase()})` : 'Bez farby'
 }
 
 /** Premenovanie a mazanie kategórií či umiestnení; pri kategóriách aj príznak spotrebného materiálu. */

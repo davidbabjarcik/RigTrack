@@ -1,3 +1,5 @@
+import { tf, tx } from '@/lib/i18n'
+
 // Kľúčové slovo @todo (alebo @addtodo) v ľubovoľnom políčku: z políčka sa stane úloha „Doplniť: …“.
 // @toprint: úloha „Vytlačiť: …“ a štítok do tlačovej fronty (napr. pri čísle case).
 // Do číselného políčka (kg, ks…) sa „@“ napísať nedá, preto tam platí 31121800 (@todo) a 01001800 (@toprint);
@@ -48,8 +50,8 @@ export function printTargetFromPath(path: string): { kind: 'equipment' | 'case';
 
 /** Názov úlohy na tlač: „Vytlačiť: Číslo case – Beam case“. */
 export function printTitle(field: string, item: string) {
-  const what = cleanLabel(field) || 'štítok'
-  return item.trim() ? `Vytlačiť: ${what} – ${item.trim()}` : `Vytlačiť: ${what}`
+  const what = cleanLabel(field) || tx('štítok')
+  return item.trim() ? tf('Vytlačiť: {0} – {1}', what, item.trim()) : tf('Vytlačiť: {0}', what)
 }
 
 /** Čistý názov políčka: „Hmotnosť (kg) *“ → „Hmotnosť (kg)“. */
@@ -57,6 +59,6 @@ export const cleanLabel = (text: string) => text.replace(/\*/g, '').replace(/\s+
 
 /** Názov úlohy: „Doplniť: Hmotnosť (kg) – LED Par“. */
 export function todoTitle(field: string, item: string) {
-  const what = cleanLabel(field) || 'údaj'
-  return item.trim() ? `Doplniť: ${what} – ${item.trim()}` : `Doplniť: ${what}`
+  const what = cleanLabel(field) || tx('údaj')
+  return item.trim() ? tf('Doplniť: {0} – {1}', what, item.trim()) : tf('Doplniť: {0}', what)
 }

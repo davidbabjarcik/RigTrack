@@ -59,7 +59,7 @@ function IssuerCard({ companyId, kind, hint, placeholder, current }: { companyId
             : { ...EMPTY_ISSUER, vatPayer: kind !== 'zivnost' }),
       )
     } else if (current) {
-      if (window.confirm(tf('Vypnúť vystavovanie ako {0}? Staršie ponuky si údaje nechajú.', ISSUER_KIND_LABELS[kind]))) remove.mutate()
+      if (window.confirm(tf('Vypnúť vystavovanie ako {0}? Staršie ponuky si údaje nechajú.', tx(ISSUER_KIND_LABELS[kind])))) remove.mutate()
     } else setEditing(false)
   }
   function submit(event: FormEvent) {

@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.5 – 23. 12. 2026
+
+- **Angličtina v celej appke**: preložené sú aj texty, ktoré v anglickej verzii ostávali po slovensky – hlásenia,
+  vety poskladané z viacerých častí, dni a mesiace, výpis odmien, predaná technika a zoznam presetov.
+- **Stránky na odkaz podľa jazyka príjemcu**: zdieľaný podklad (stage plán, input list, HF plán…) a dopyt na prenájom
+  pre dodávateľa sa ukážu po anglicky, keď má príjemca prehliadač v angličtine. Ponuky, zmluvy, faktúry a ďalšie
+  dokumenty na tlač ostávajú po slovensky.
+- **Anglický popis projektu** na GitHube, slovenský je v README.sk.md.
+
 ### 14.4 – 22. 12. 2026
 
 - **Vianočný pozdrav**: od 20. do 26. decembra appka po otvorení popraje pekné sviatky. Ukáže sa raz za Vianoce

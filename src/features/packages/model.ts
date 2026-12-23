@@ -1,10 +1,11 @@
 import { isGone } from '@/features/equipment/model'
 import { z } from 'zod'
 import type { Equipment } from '@/features/equipment/model'
+import { tx, tf } from '@/lib/i18n'
 
 // Balíky techniky: vopred poskladané sady (technika s počtami a celé cases), napr. „Malý zvukový balík“.
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 export const packageSchema = z.object({
   name: text(120).min(1, 'Zadajte názov'),
@@ -60,7 +61,7 @@ export function packageAdditions(pkg: Pick<EquipmentPackage, 'items' | 'cases'>,
 /** Obsah balíka jedným riadkom: „Audio case · 4× Reprobox · 4× Kábel NL4“. */
 export function describePackage(pkg: Pick<EquipmentPackage, 'items' | 'cases'>, equipment: Equipment[], cases: { id: string; name: string }[]) {
   return [
-    ...pkg.cases.map((id) => cases.find((box) => box.id === id)?.name ?? 'zmazaný case'),
-    ...pkg.items.map((item) => `${item.quantity > 1 ? `${item.quantity}× ` : ''}${equipment.find((candidate) => candidate.id === item.equipmentId)?.name ?? 'zmazaná technika'}`),
+    ...pkg.cases.map((id) => cases.find((box) => box.id === id)?.name ?? tx('zmazaný case')),
+    ...pkg.items.map((item) => `${item.quantity > 1 ? `${item.quantity}× ` : ''}${equipment.find((candidate) => candidate.id === item.equipmentId)?.name ?? tx('zmazaná technika')}`),
   ].join(' · ')
 }

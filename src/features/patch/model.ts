@@ -1,3 +1,5 @@
+import { tf, tx } from '@/lib/i18n'
+
 /** Patch list zvuku pri evente: kanál, čo na ňom ide, stagebox a zdroj. */
 
 export const PATCH_SOURCES = ['mic', 'wireless', 'di', 'port', 'other'] as const
@@ -77,7 +79,7 @@ export function nextLine(lines: PatchLine[]): PatchFields {
 export function describeSource(line: Pick<PatchLine, 'source' | 'equipmentId' | 'capsuleId' | 'connector'>, equipmentName: (id: string) => string | undefined, capsuleName: (id: string) => string | undefined) {
   const item = line.equipmentId ? equipmentName(line.equipmentId) : undefined
   if (line.source === 'port') return line.connector ? CONNECTOR_LABELS[line.connector] : 'Port'
-  if (line.source === 'wireless') return [item ?? 'Bezdrôtový', line.capsuleId && capsuleName(line.capsuleId)].filter(Boolean).join(' + ')
+  if (line.source === 'wireless') return [item ?? tx('Bezdrôtový'), line.capsuleId && capsuleName(line.capsuleId)].filter(Boolean).join(' + ')
   return item ?? PATCH_SOURCE_LABELS[line.source]
 }
 
@@ -89,7 +91,7 @@ export function patchSummary(lines: PatchLine[], equipmentName: (id: string) => 
     if ((line.source === 'mic' || line.source === 'di' || line.source === 'wireless') && line.equipmentId) add(equipmentName(line.equipmentId) ?? PATCH_SOURCE_LABELS[line.source])
     else if (line.source === 'di') add('DI box')
     if (line.source === 'wireless' && line.capsuleId) add(`kapsula ${capsuleName(line.capsuleId) ?? ''}`.trim())
-    if (line.source === 'port') add(`kábel ${line.connector ? CONNECTOR_LABELS[line.connector] : ''}`.trim())
+    if (line.source === 'port') add(tf('kábel {0}', line.connector ? tx(CONNECTOR_LABELS[line.connector]) : '').trim())
     if (line.stand && line.stand !== 'none') add(STAND_LABELS[line.stand])
   }
   return {

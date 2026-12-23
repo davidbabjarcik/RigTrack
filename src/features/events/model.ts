@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { busyQuantity, isOpen, isOverdue, type Loan } from '@/features/loans/model'
+import { tf } from '@/lib/i18n'
 
 // Zodpovedá check constraint v 0018_events.sql.
 export const EVENT_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'] as const
@@ -103,7 +104,7 @@ export type CompanyEvent = EventDetails & {
 /** Dokument eventu (rider, stage plot…) alebo fotka eventu. */
 export type EventDocument = { id: string; name: string; path: string; sizeBytes: number; createdAt: string; isPhoto: boolean }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Zadajte dátum')
 const time = z.string().regex(/^(\d{2}:\d{2})?$/, 'Zadajte čas')
 
@@ -140,8 +141,8 @@ export type EventFormValues = z.infer<typeof eventSchema>
 
 /** Časy eventu jedným riadkom: „príchod 14:00 · program 19:30 – 23:00“. */
 export function describeTimes(event: Pick<EventDetails, 'getInTime' | 'showTime' | 'showEndTime'>) {
-  const program = event.showTime && event.showEndTime ? `${event.showTime} – ${event.showEndTime}` : event.showTime || (event.showEndTime && `do ${event.showEndTime}`)
-  return [event.getInTime && `príchod / stavba ${event.getInTime}`, program && `program ${program}`].filter(Boolean).join(' · ')
+  const program = event.showTime && event.showEndTime ? `${event.showTime} – ${event.showEndTime}` : event.showTime || (event.showEndTime && tf('do {0}', event.showEndTime))
+  return [event.getInTime && tf('príchod / stavba {0}', event.getInTime), program && `program ${program}`].filter(Boolean).join(' · ')
 }
 
 /** Stav na zobrazenie: plánovaný alebo potvrdený event po termíne je už odohraný. */

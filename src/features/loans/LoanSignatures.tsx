@@ -7,7 +7,7 @@ import { formatDateTime } from '@/lib/format'
 import type { Loan } from './model'
 import { SignaturePad } from './SignaturePad'
 import { deleteSignature, saveSignature, SIGNATURE_LABELS, signatureKeys, signatureOf, useLoanSignatures, type SignaturePhase, type SignatureRole } from './signatures'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const STATEMENTS: Record<SignaturePhase, Record<SignatureRole, string>> = {
   issue: {
@@ -55,7 +55,7 @@ export function LoanSignatures({ companyId, loan, myName, canEdit }: Props) {
                       <p className="text-sm text-muted-foreground">{SIGNATURE_LABELS[phase][role]}</p>
                       {signature ? (
                         <>
-                          <img src={signature.image} alt={`Podpis: ${signature.signerName}`} className="mt-2 h-20 w-full rounded-lg bg-white object-contain" />
+                          <img src={signature.image} alt={tf('Podpis: {0}', signature.signerName)} className="mt-2 h-20 w-full rounded-lg bg-white object-contain" />
                           <p className="mt-1 flex items-center justify-between gap-2 text-sm">
                             <span>
                               <span className="font-medium">{signature.signerName}</span>

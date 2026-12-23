@@ -74,7 +74,7 @@ function Editor({ companyId, members, canEdit, inside, onClose }: Props & { insi
   })
 
   const caseCount = (name: string) => new Set(rowsOf(name).map((item) => item.caseId)).size
-  const where = (name: string) => (caseCount(name) === members.length ? tx('vo všetkých') : `v ${caseCount(name)} z ${members.length}`)
+  const where = (name: string) => (caseCount(name) === members.length ? tx('vo všetkých') : tf('v {0} z {1}', caseCount(name), members.length))
 
   return (
     <section className="mb-4 w-full rounded-xl border bg-surface p-4" aria-labelledby="set-accessories-heading">

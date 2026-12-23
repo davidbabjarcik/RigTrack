@@ -1,5 +1,5 @@
 import { isStructure, metres, palletTone, spotColor, type Spot, type Warehouse } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 type Props = {
   warehouse: Warehouse
@@ -231,7 +231,7 @@ export function WarehousePlan({ warehouse, spots, counts, usage, selectedId, hig
                 </text>
                 {!structure && (
                   <text x={x + w / 2} y={y + h / 2 + size * 0.75} fontSize={size * 0.75} fill="#4b5563" dominantBaseline="central">
-                    {[count === 0 && spot.kind !== 'truss' && spot.id !== trussSpotId ? 'prázdne' : count > 0 && `${count} cases`, (spot.kind === 'truss' || spot.id === trussSpotId) && 'hliník', spot.levels > 1 && `${spot.levels} posch.`].filter(Boolean).join(' · ')}
+                    {[count === 0 && spot.kind !== 'truss' && spot.id !== trussSpotId ? tx('prázdne') : count > 0 && `${count} cases`, (spot.kind === 'truss' || spot.id === trussSpotId) && tx('hliník'), spot.levels > 1 && tf('{0} posch.', spot.levels)].filter(Boolean).join(' · ')}
                   </text>
                 )}
               </g>

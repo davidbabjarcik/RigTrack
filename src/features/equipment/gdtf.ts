@@ -1,6 +1,7 @@
 import { readZip } from '@/lib/zip'
 import { COLOR_PARTS, type ColorPart, type ColorWheel, type Gobo } from './dmxChannels'
 import type { DmxMode, LightSource } from './model'
+import { tf } from '@/lib/i18n'
 
 // GDTF (General Device Type Format, gdtf-share.com): ZIP s popisom svetla v description.xml. Čítame len ten popis –
 // výrobcu, model, DMX módy s kanálmi a predvolenými hodnotami, farby (miešanie a koliesko), príkon, váhu a zdroj svetla. Súbor sa číta v prehliadači a nikam sa neposiela.
@@ -110,7 +111,7 @@ function colorWheelOf(doc: Document): ColorWheel | undefined {
   if (slots.length === 0) return undefined
   return {
     slots: slots.length,
-    colors: slots.map((slot, index) => ({ name: (slot.getAttribute('Name') ?? '').trim().slice(0, 40) || `Farba ${index + 1}`, hex: xyToHex(slot.getAttribute('Color')) })),
+    colors: slots.map((slot, index) => ({ name: (slot.getAttribute('Name') ?? '').trim().slice(0, 40) || tf('Farba {0}', index + 1), hex: xyToHex(slot.getAttribute('Color')) })),
   }
 }
 

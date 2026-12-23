@@ -94,7 +94,7 @@ export function AboutPage() {
         </a>{' '}
         {tx('(licencia MIT, © Florian & Felix Edelmann a prispievatelia).')}
       </section>
-      <section className="text-center text-sm text-muted-foreground">{tx('Aplikáciu vyvíja')}{' '}<span className="font-medium text-foreground">{CREDITS.author}</span>{tx('. Nápady a chyby môžete poslať priamo v appke (Návrhy) alebo cez profily v pätičke.')}</section>
+      <section className="text-center text-sm text-muted-foreground">{tx('Aplikáciu vyvíja')}{' '}<span className="font-medium text-foreground">{CREDITS.author}</span>{tx('. Nápady a chyby môžete poslať priamo v appke (Návrhy) alebo cez profily v pätičke.')}{' '}{tx('Autor je zo Slovenska, preto RigTrack vzniká aj v slovenčine.')}</section>
     </article>
   )
 }

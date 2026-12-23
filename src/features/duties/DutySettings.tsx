@@ -23,7 +23,7 @@ export function DutySettings({ companyId }: { companyId: string }) {
   const members = useMembers(companyId)
   const ownerLabel = (type: DutyType) =>
     [
-      ...type.ownerRoles.map((role) => ROLE_LABELS[role as Role] ?? role),
+      ...type.ownerRoles.map((role) => tx(ROLE_LABELS[role as Role]) ?? role),
       ...type.ownerIds.map((id) => memberName(members.data, id)).filter(Boolean),
     ].join(', ')
   const refresh = () => queryClient.invalidateQueries({ queryKey: dutyKeys.types(companyId) })
@@ -65,7 +65,7 @@ export function DutySettings({ companyId }: { companyId: string }) {
                         </button>
                       </span>
                       <select
-                        aria-label={`Kedy: ${type.name}`}
+                        aria-label={tf('Kedy: {0}', type.name)}
                         className="h-8 rounded-lg border bg-background px-2 text-sm"
                         value={type.phase}
                         onChange={(event) => update.mutate({ id: type.id, fields: { phase: event.target.value as DutyPhase } })}

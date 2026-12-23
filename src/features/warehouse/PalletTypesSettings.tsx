@@ -35,7 +35,7 @@ export function PalletTypesSettings({ companyId, types, disabled }: { companyId:
           <li key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border bg-surface px-3 py-2 text-sm">
             <input
               type="color"
-              aria-label={`Farba palety ${item.name}`}
+              aria-label={tf('Farba palety {0}', item.name)}
               title={tx('Farba v pláne (inak podľa materiálu)')}
               className="h-9 w-10 shrink-0 cursor-pointer rounded-lg border bg-surface p-0.5"
               value={item.color ?? PALLET_COLORS[item.material].fill}

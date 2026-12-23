@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatUnits, SERVICE_KIND_LABELS, SERVICE_STATUS_LABELS, type ServiceRecord } from './model'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 const STATUS_STYLES = {
   open: 'bg-red-500/15 text-red-700 dark:text-red-400',
@@ -26,8 +26,8 @@ export function ServiceRecordRow({ record, equipmentName }: Props) {
         <span className="block truncate font-medium">{equipmentName ?? SERVICE_KIND_LABELS[record.kind]}</span>
         <span className="block truncate text-sm text-muted-foreground">
           {[
-            equipmentName && SERVICE_KIND_LABELS[record.kind],
-            record.unitNumbers.length > 0 ? `kus ${formatUnits(record.unitNumbers)}` : record.quantity > 1 && `${record.quantity} ks`,
+            equipmentName && tx(SERVICE_KIND_LABELS[record.kind]),
+            record.unitNumbers.length > 0 ? tf('kus {0}', formatUnits(record.unitNumbers)) : record.quantity > 1 && tf('{0} ks', record.quantity),
             formatDate(record.happenedOn),
             record.technician,
           ]

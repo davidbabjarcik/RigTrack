@@ -169,7 +169,7 @@ export function DeviceRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{device.name}</span>
         <span className="block truncate text-sm text-muted-foreground">
-          {[owner, DEVICE_KIND_LABELS[device.kind], device.note].filter(Boolean).join(' · ')}
+          {[owner, tx(DEVICE_KIND_LABELS[device.kind]), device.note].filter(Boolean).join(' · ')}
         </span>
         {device.networks.map((network, index) => (
           <span key={index} className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">

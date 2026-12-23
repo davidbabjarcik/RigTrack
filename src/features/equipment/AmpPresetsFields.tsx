@@ -94,7 +94,7 @@ export function AmpPresetsFields({ companyId }: { companyId: string }) {
                       <input aria-label={tf('Názov presetu {0}', index + 1)} maxLength={80} className="h-8 w-full rounded-md border bg-background px-2" placeholder={tx('napr. Top – full range')} {...register(`ampPresets.${index}.name`)} />
                     </td>
                     <td className="pr-1 pb-1">
-                      <select aria-label={`Reprobox presetu ${index + 1}`} className="h-8 w-full rounded-md border bg-background px-1.5" {...register(`ampPresets.${index}.speakerId`)}>
+                      <select aria-label={tf('Reprobox presetu {0}', index + 1)} className="h-8 w-full rounded-md border bg-background px-1.5" {...register(`ampPresets.${index}.speakerId`)}>
                         <option value="">—</option>
                         {speakers.map((speaker) => (
                           <option key={speaker.id} value={speaker.id}>

@@ -19,6 +19,7 @@ import { can } from '@/lib/permissions'
 import { fetchGuestDevices, networkKeys, useNetworks } from './api'
 import { renderAddressPages } from './addressCanvas'
 import { addressRows } from './model'
+import { tf, inSlovak, tx } from '@/lib/i18n'
 
 const ipKey = (ip: string) => (ip ? ip.split('.').map((part) => part.padStart(3, '0')).join('.') : '~')
 
@@ -48,7 +49,7 @@ export function AddressPrintPage() {
       const person = staff.people.find((candidate) => candidate.memberId === userId)
       return { name: person?.name ?? 'Bývalý člen', to: null }
     }
-    const all = addressRows(equipment.data ?? [], devices.data ?? [], allNetworks, owner, guests.data ?? [])
+    const all = inSlovak(() => addressRows(equipment.data ?? [], devices.data ?? [], allNetworks, owner, guests.data ?? []))
     const filtered = all.filter((row) => !networkFilter || (networkFilter === 'none' ? !row.networkId : row.networkId === networkFilter))
     return mode === 'mac'
       ? filtered.filter((row) => row.mac).sort((a, b) => a.mac.localeCompare(b.mac))
@@ -147,12 +148,12 @@ export function AddressPrintPage() {
         </SelectField>
         <p className="self-end pb-2 text-sm text-muted-foreground">
           {rows.length} {mode === 'ip' ? 'IP adries' : 'MAC adries'}
-          {networkName ? ` · sieť ${networkName}` : ''} – filter sa berie zo Sietí.
+          {networkName ? tf(' · sieť {0}', tx(networkName)) : ''} – filter sa berie zo Sietí.
         </p>
       </div>
       <div className="flex flex-col items-center gap-4 print:hidden">
         {previews.map((url, index) => (
-          <img key={index} src={url} alt={`Strana ${index + 1}`} className="w-full rounded-lg border bg-white shadow-lg" style={{ maxWidth: landscape ? 1000 : 720 }} />
+          <img key={index} src={url} alt={tf('Strana {0}', index + 1)} className="w-full rounded-lg border bg-white shadow-lg" style={{ maxWidth: landscape ? 1000 : 720 }} />
         ))}
       </div>
     </>

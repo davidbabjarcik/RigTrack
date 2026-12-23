@@ -254,7 +254,7 @@ export function PatchSection({ companyId, event, events, canEdit }: { companyId:
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{line.name || '—'}</span>
                     <span className="block truncate text-muted-foreground">
-                      {[describeSource(line, equipmentName, capsuleName), line.stand && STAND_LABELS[line.stand], line.phantom && '48 V', line.insertNote && `insert ${line.insertNote}`, line.note].filter(Boolean).join(' · ')}
+                      {[describeSource(line, equipmentName, capsuleName), line.stand && tx(STAND_LABELS[line.stand]), line.phantom && '48 V', line.insertNote && `insert ${line.insertNote}`, line.note].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className="shrink-0 font-mono text-muted-foreground">{[line.stagebox, line.stageboxInput].filter((value) => value !== null && value !== '').join('/')}</span>

@@ -70,7 +70,7 @@ export function PlanAddBar({ warehouse, spots, busy, selection, onSelection, onA
         {(kind === 'door' || kind === 'window') && <p className="text-sm text-muted-foreground">{tx('Ide na stenu skladu; natiahnuť sa dá len pozdĺž steny.')}</p>}
         {kind === 'room' && <p className="text-sm text-muted-foreground">{tx('Miestnosť (napr. kancelária, dielňa) – v pláne len na orientáciu.')}</p>}
         <Button disabled={busy || (kind === 'pallet' && !pickedPallet)} onClick={add}>
-          <Plus className="size-4" aria-hidden />{tx('Pridať')}{' '}{CHOICE_LABELS[selection.choice].toLowerCase()}
+          <Plus className="size-4" aria-hidden />{tx('Pridať')}{' '}{tx(CHOICE_LABELS[selection.choice]).toLowerCase()}
         </Button>
         <p className="w-full text-xs text-muted-foreground">{tx('Tlačidlom sa pridá doprostred, alebo to ťahaním po prázdnom mieste plánu nakreslite.')}</p>
       </div>

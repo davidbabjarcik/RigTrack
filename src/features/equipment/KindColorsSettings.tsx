@@ -19,7 +19,7 @@ export function KindColorsSettings({ companyId, canEdit }: { companyId: string; 
   const current = colors.data ?? {}
   const label = (kind: EquipmentKind) => {
     const fallback = DEFAULT_KIND_COLORS[kind]
-    return fallback ? tf('Predvolená ({0})', COLOR_LABELS[fallback].toLowerCase()) : tx('Predvolená (bez farby)')
+    return fallback ? tf('Predvolená ({0})', tx(COLOR_LABELS[fallback]).toLowerCase()) : tx('Predvolená (bez farby)')
   }
 
   return (
@@ -34,7 +34,7 @@ export function KindColorsSettings({ companyId, canEdit }: { companyId: string; 
               <span className={`h-6 w-1.5 shrink-0 rounded-full ${shown ? COLOR_CLASSES[shown] : 'bg-transparent ring-1 ring-border'}`} aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{tx(KIND_LABELS[kind])}</span>
               <select
-                aria-label={`Farba druhu ${KIND_LABELS[kind]}`}
+                aria-label={tf('Farba druhu {0}', tx(KIND_LABELS[kind]))}
                 className="h-9 rounded-lg border bg-surface px-2 text-sm"
                 value={value ?? ''}
                 disabled={!canEdit || save.isPending}

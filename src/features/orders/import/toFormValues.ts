@@ -1,6 +1,7 @@
 import { formatMoney } from '@/lib/format'
 import { CURRENCIES, EMPTY_ITEM, type ItemMode, type OrderFormValues, type RememberedArticle } from '../model'
 import type { ParsedInvoice } from './thomann'
+import { tf } from '@/lib/i18n'
 
 /**
  * Predvyplní formulár objednávky z prečítanej faktúry.
@@ -19,9 +20,9 @@ export function invoiceToFormValues(
   const currency = CURRENCIES.find((code) => code === invoice.currency) ?? 'EUR'
   const noteParts = []
   if (invoice.discount > 0) {
-    noteParts.push(`Ceny za kus sú po zľave (zľava na faktúre spolu ${formatMoney(invoice.discount, currency)}).`)
+    noteParts.push(tf('Ceny za kus sú po zľave (zľava na faktúre spolu {0}).', formatMoney(invoice.discount, currency)))
   }
-  if (invoice.total !== null) noteParts.push(`Zaplatené podľa faktúry: ${formatMoney(invoice.total, currency)}.`)
+  if (invoice.total !== null) noteParts.push(tf('Zaplatené podľa faktúry: {0}.', formatMoney(invoice.total, currency)))
 
   return {
     source: 'shop',

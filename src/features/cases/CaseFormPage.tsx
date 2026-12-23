@@ -440,7 +440,7 @@ export function CaseFormPage() {
 
   return (
     <>
-      <PageHeader title={id ? tf('Úprava – {0}', kindWord(current?.kind)) : tx('Nový case / rack / taška')} />
+      <PageHeader title={id ? tf('Úprava – {0}', tx(kindWord(current?.kind))) : tx('Nový case / rack / taška')} />
       {body}
     </>
   )

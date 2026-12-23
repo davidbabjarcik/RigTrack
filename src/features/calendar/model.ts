@@ -6,6 +6,7 @@ import type { Task } from '@/features/tasks/model'
 import { vehicleDeadlines, type Vehicle } from '@/features/vehicles/model'
 import { upcomingCelebrations, type Celebration } from '@/features/staff/celebrations'
 import type { Person, Unavailability } from '@/features/staff/model'
+import { tf, tx } from '@/lib/i18n'
 
 // Kalendár je odvodený pohľad: nič sa doň nezapisuje, skladá sa z termínov ostatných modulov.
 
@@ -54,7 +55,7 @@ export function buildAgenda(sources: AgendaSources, today: string): AgendaEntry[
   const entries: AgendaEntry[] = []
 
   for (const event of sources.events.filter(isLive)) {
-    const detail = [event.venue, event.endsOn > event.startsOn && `do ${event.endsOn.split('-').reverse().map(Number).join('. ')}`]
+    const detail = [event.venue, event.endsOn > event.startsOn && tf('do {0}', event.endsOn.split('-').reverse().map(Number).join('. '))]
       .filter(Boolean)
       .join(' · ')
     // Prebiehajúci viacdňový event patrí k dnešku, nie medzi veci po termíne.
@@ -66,16 +67,16 @@ export function buildAgenda(sources: AgendaSources, today: string): AgendaEntry[
       date: running ? today : event.startsOn,
       kind: event.kind === 'dj' ? 'dj' : 'event',
       title: event.name,
-      detail: [running && 'prebieha', djs.length > 0 && `hrá ${djs.join(', ')}`, detail].filter(Boolean).join(' · ') || (event.kind === 'dj' ? 'DJ hranie' : 'event'),
+      detail: [running && tx('prebieha'), djs.length > 0 && tf('hrá {0}', djs.join(', ')), detail].filter(Boolean).join(' · ') || (event.kind === 'dj' ? tx('DJ hranie') : 'event'),
       to: `/events/${event.id}`,
     })
   }
 
   for (const loan of sources.loans.filter(isOpen)) {
     if (loan.status === 'reserved') {
-      entries.push({ id: `loan-out-${loan.id}`, date: loan.startsOn, kind: 'loan', title: loan.borrower, detail: 'vydať techniku', to: `/loans/${loan.id}` })
+      entries.push({ id: `loan-out-${loan.id}`, date: loan.startsOn, kind: 'loan', title: loan.borrower, detail: tx('vydať techniku'), to: `/loans/${loan.id}` })
     }
-    entries.push({ id: `loan-back-${loan.id}`, date: loan.endsOn, kind: 'loan', title: loan.borrower, detail: 'vrátenie techniky', to: `/loans/${loan.id}` })
+    entries.push({ id: `loan-back-${loan.id}`, date: loan.endsOn, kind: 'loan', title: loan.borrower, detail: tx('vrátenie techniky'), to: `/loans/${loan.id}` })
   }
 
   for (const vehicle of sources.vehicles.filter((candidate) => candidate.status !== 'retired')) {
@@ -85,7 +86,7 @@ export function buildAgenda(sources: AgendaSources, today: string): AgendaEntry[
         date: deadline.date,
         kind: 'vehicle',
         title: vehicle.plate,
-        detail: `končí ${deadline.label}`,
+        detail: tf('končí {0}', deadline.label),
         to: `/vehicles/${vehicle.id}`,
       })
     }
@@ -134,7 +135,7 @@ function awayEntry(period: Unavailability, people: Person[]): Omit<AgendaEntry, 
     id: `away-${period.id}`,
     kind: 'away',
     title: person?.name || 'Člen tímu',
-    detail: ['nemôže', range, period.note].filter(Boolean).join(' · '),
+    detail: [tx('nemôže'), range, period.note].filter(Boolean).join(' · '),
     to: person ? `/staff/${person.key}` : '/staff',
   }
 }
@@ -211,7 +212,7 @@ export function entriesByDay(sources: AgendaSources, today: string, from: string
       id: `event-${event.id}`,
       kind: 'event',
       title: event.name,
-      detail: [EVENT_STATUS_LABELS[event.status], event.venue].filter(Boolean).join(' · '),
+      detail: [tx(EVENT_STATUS_LABELS[event.status]), event.venue].filter(Boolean).join(' · '),
       to: `/events/${event.id}`,
     })
   }

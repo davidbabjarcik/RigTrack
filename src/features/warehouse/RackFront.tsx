@@ -126,7 +126,7 @@ export function RackFront({ name, bays, cases, selected, highlighted, onSelect }
                       <g
                         key={`p${index}`}
                         role="button"
-                        aria-label={`Paleta ${index + 1}`}
+                        aria-label={tf('Paleta {0}', index + 1)}
                         aria-pressed={chosen}
                         onClick={(event) => {
                           event.stopPropagation()
@@ -202,7 +202,7 @@ export function RackFront({ name, bays, cases, selected, highlighted, onSelect }
               <line x1={x + bay.widthCm} y1={floor + px(18) - tick} x2={x + bay.widthCm} y2={floor + px(18) + tick} />
             </g>
             <text x={x + bay.widthCm / 2} y={floor + px(34)} fontSize={small} fill="currentColor" fillOpacity={0.7} textAnchor="middle" pointerEvents="none">
-              {bays.length > 1 ? `Pole ${bayIndex + 1} · ` : ''}
+              {bays.length > 1 ? tf('Pole {0} · ', bayIndex + 1) : ''}
               {bay.widthCm}{' '}{tx('cm')}</text>
           </g>
         )

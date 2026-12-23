@@ -1,3 +1,5 @@
+import { tf, tx } from '@/lib/i18n'
+
 // Návrh nakladania cases do vozidiel. Je to výpočet (heuristika ukladania kvádrov),
 // nie umelá inteligencia: výsledok je rozumný, nie zaručene najlepší možný.
 //
@@ -221,6 +223,6 @@ export function describePlace(placement: Placement, space: Pick<CargoSpace, 'len
   const third = (value: number, total: number, names: [string, string, string]) => names[Math.min(2, Math.floor((value / total) * 3))]
   const along = third(placement.x + placement.length / 2, space.length, ['vpredu', 'v strede', 'vzadu'])
   const across = third(placement.y + placement.width / 2, space.width, ['vľavo', 'v strede', 'vpravo'])
-  const where = along === 'v strede' && across === 'v strede' ? 'v strede' : `${along} ${across}`
-  return `${where}, ${placement.on ? `na „${placement.on}“` : 'na podlahe'}`
+  const where = along === 'v strede' && across === 'v strede' ? tx('v strede') : `${tx(along)} ${tx(across)}`
+  return `${where}, ${placement.on ? tf('na „{0}“', placement.on) : tx('na podlahe')}`
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isValidIp, type Equipment, isGone } from '@/features/equipment/model'
 import type { DeviceNetwork, MemberDevice } from '@/features/devices/model'
+import { tf } from '@/lib/i18n'
 
 // ---------------------------------------------------------------------------
 // Wi-Fi siete firmy
@@ -44,7 +45,7 @@ export type WifiNetwork = {
   note: string
 }
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const optionalIp = text(45).refine((value) => value === '' || isValidIp(value), 'IP adresa má tvar 192.168.1.1')
 
 // Limity zodpovedajú check constraints v 0055_wifi_networks.sql.
@@ -252,7 +253,7 @@ export function addressRows(equipment: Equipment[], devices: MemberDevice[], net
       source: 'guest',
       guestId: guest.id,
       name: guest.deviceName || guest.personName,
-      detail: [guest.deviceName ? guest.personName : '', guest.contact, guest.validUntil ? `do ${guest.validUntil.split('-').reverse().join('. ')}` : ''].filter(Boolean).join(' · '),
+      detail: [guest.deviceName ? guest.personName : '', guest.contact, guest.validUntil ? tf('do {0}', guest.validUntil.split('-').reverse().join('. ')) : ''].filter(Boolean).join(' · '),
       ip: guest.ip,
       dhcp: !guest.ip,
       prefix: null,

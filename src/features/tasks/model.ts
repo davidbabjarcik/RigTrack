@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { tf } from '@/lib/i18n'
 
 /** Priorita úlohy od najdôležitejšej; „none“ = bez priority (0099, predvolená pre nové úlohy). */
 export const TASK_PRIORITIES = ['high', 'normal', 'low', 'none'] as const
@@ -61,7 +62,7 @@ export function isTaskStale(task: Pick<Task, 'status' | 'createdAt'>, today: str
 /** Navrhované kategórie; dá sa napísať aj iná. */
 export const TASK_CATEGORIES = ['Sklad', 'Servis', 'Web', 'Soc. siete', 'Administratíva', 'Nákup', 'Po evente']
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 export const taskSchema = z.object({
   title: text(200).min(1, 'Zadajte, čo treba spraviť'),

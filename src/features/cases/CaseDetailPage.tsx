@@ -140,7 +140,7 @@ export function CaseDetailPage() {
     return box ? caseTitle(box) : ''
   }
   const info = [
-    kindLabel(current),
+    tx(kindLabel(current)),
     current.inventoryNumber,
     current.oldNumbers && tf('staré č. {0}', current.oldNumbers),
     locations.find((l) => l.id === current.locationId)?.name,
@@ -338,9 +338,9 @@ export function CaseDetailPage() {
                     <span className="block truncate font-medium">{item.name}</span>
                     <span className="block truncate text-sm text-muted-foreground">
                       {[
-                        item.inventoryNumber && `inv. č. ${item.inventoryNumber}`,
+                        item.inventoryNumber && tf('inv. č. {0}', item.inventoryNumber),
                         item.trackUnits && item.unitIds.length > 0 && item.unitIds.length <= 16 && item.unitIds.map((unit) => `#${unit}`).join(', '),
-                        item.caseId && `teraz v: ${caseName(item.caseId)}`,
+                        item.caseId && tf('teraz v: {0}', caseName(item.caseId)),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -401,7 +401,7 @@ function AddToCase({ quantity, units, label, disabled, onAdd, onAddUnits }: AddP
           </button>
           <Button variant="outline" size="sm" disabled={disabled || picked.length === 0} onClick={() => (picked.length === units.length ? onAdd(quantity) : onAddUnits(picked))}>
             {label}
-            {picked.length > 0 && ` (${picked.length} ks)`}
+            {picked.length > 0 && tf(' ({0} ks)', picked.length)}
           </Button>
         </span>
       </span>

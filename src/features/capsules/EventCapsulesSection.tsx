@@ -67,7 +67,7 @@ export function EventCapsulesSection({ companyId, eventId, canEdit }: { companyI
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{[capsule.manufacturer, capsule.name].filter(Boolean).join(' ')}</span>
                   <span className={over ? 'block text-sm text-destructive' : 'block text-sm text-muted-foreground'}>
-                    {[`máme ${capsule.quantity} ks`, over && 'na evente je viac, ako máme', capsule.fits && `pasuje na ${capsule.fits}`, row.note].filter(Boolean).join(' · ')}
+                    {[tf('máme {0} ks', capsule.quantity), over && tx('na evente je viac, ako máme'), capsule.fits && tf('pasuje na {0}', capsule.fits), row.note].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 {canEdit ? (

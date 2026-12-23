@@ -186,7 +186,7 @@ export function OrdersListPage() {
                   <span className="block truncate text-sm text-muted-foreground">
                     {[
                       formatDate(order.orderedAt),
-                      order.source === 'marketplace' ? ['bazár', order.seller].filter(Boolean).join(': ') : order.orderNumber,
+                      order.source === 'marketplace' ? [tx('bazár'), order.seller].filter(Boolean).join(': ') : order.orderNumber,
                       itemsLabel(order.itemCount),
                       order.orderedBy && memberName(members.data, order.orderedBy),
                     ]

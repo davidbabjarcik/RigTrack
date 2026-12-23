@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react'
 // Jazyk appky (SK / EN). Dva spôsoby prekladu:
 // – priamo pri texte: t('Uložiť', 'Save');
 // – zo slovníka: tx('Uložiť') – anglický slovník (i18n-en.json, slovenský text → anglický) sa načíta len pri angličtine.
-// Čo v slovníku chýba, ostáva po slovensky. Hárky na tlač, štítky a plagáty sú vždy po slovensky (rovnaké pre celú firmu).
+// Čo v slovníku chýba, ostáva po slovensky. Hárky na tlač, štítky a plagáty sú vždy po slovensky (rovnaké pre celú firmu) –
+// texty, ktoré do nich idú zo spoločných funkcií, sa pripravia cez inSlovak().
 
 export type Lang = 'sk' | 'en'
 export const LANGS: { value: Lang; label: string }[] = [
@@ -95,9 +96,24 @@ export function lookup(text: string): string | undefined {
   return current === 'en' && dict ? dict[text] : undefined
 }
 
+let slovakOnly = 0
+
+/** Text do dokumentu (hárok, štítok, PDF): čo sa v `build` poskladá cez tx/tf, ostane po slovensky. */
+export function inSlovak<T>(build: () => T): T {
+  slovakOnly++
+  try {
+    return build()
+  } finally {
+    slovakOnly--
+  }
+}
+
+/** Jazyk názvov dní a mesiacov; čísla, peniaze a dátumy sa píšu vždy po slovensky (format.ts). */
+export const dateLocale = () => (current === 'en' && dict && !slovakOnly ? 'en-GB' : 'sk-SK')
+
 /** Text zo slovníka: tx('Uložiť') → „Save“ v angličtine; iné hodnoty než text vráti bez zmeny. */
 export function tx<T>(text: T): T {
-  if (current !== 'en' || typeof text !== 'string' || !dict) return text
+  if (current !== 'en' || typeof text !== 'string' || !dict || slovakOnly) return text
   return (dict[text] ?? text) as T
 }
 
@@ -115,4 +131,4 @@ export function useT(): Translate {
 }
 
 /** Mimo komponentov (napr. hlášky v kóde): podľa aktuálneho jazyka. */
-export const tr: Translate = (sk, en) => (current === 'en' ? en : sk)
+export const tr: Translate = (sk, en) => (current === 'en' && !slovakOnly ? en : sk)

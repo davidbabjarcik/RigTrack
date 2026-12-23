@@ -24,7 +24,7 @@ import { unpackedEquipment, isGone } from '@/features/equipment/model'
 import { isFillTask } from '@/features/tasks/board'
 import { caseTitle } from '@/features/cases/model'
 import { useEventReturns, lastReturns, returnedUnchecked, stillOut, useRecentPackMarks } from '@/features/pack/returns'
-import { tx, tf } from '@/lib/i18n'
+import { tx, tf, dateLocale } from '@/lib/i18n'
 
 const WEEKDAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
 
@@ -55,7 +55,7 @@ function MiniCalendar({ company }: { company: Membership }) {
   for (const day of days.filter((value) => value >= today)) {
     for (const entry of byDay.get(day) ?? []) if (!upcoming.some((other) => other.title === entry.title)) upcoming.push(entry)
   }
-  const title = new Date(`${today}T00:00:00`).toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' })
+  const title = new Date(`${today}T00:00:00`).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
 
   return (
     <section aria-labelledby="mini-calendar-heading" className="mb-6 rounded-xl border bg-surface p-4">

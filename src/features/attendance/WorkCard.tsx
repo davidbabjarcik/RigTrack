@@ -36,7 +36,7 @@ export function WorkCard({ companyId, userId }: { companyId: string; userId: str
       const position = await currentPosition()
       const distance = distanceM(position, target)
       if (distance > RADIUS_M) {
-        setMessage(tf('Si {0} od miesta ({1}) – začať sa dá do {2}.', formatDistance(distance), place === 'company' ? 'firma' : 'domov', formatDistance(RADIUS_M)))
+        setMessage(tf('Si {0} od miesta ({1}) – začať sa dá do {2}.', formatDistance(distance), place === 'company' ? tx('firma') : tx('domov'), formatDistance(RADIUS_M)))
         return false
       }
       await startSession(companyId, place, true, distance)
@@ -56,7 +56,7 @@ export function WorkCard({ companyId, userId }: { companyId: string; userId: str
     return (
       <RunningCard
         title={
-          <Link to="/attendance" className="font-medium hover:underline">{tx('Práca –')}{' '}{WORK_PLACE_LABELS[open.data.place].toLowerCase()}
+          <Link to="/attendance" className="font-medium hover:underline">{tx('Práca –')}{' '}{tx(WORK_PLACE_LABELS[open.data.place]).toLowerCase()}
           </Link>
         }
         record={open.data}

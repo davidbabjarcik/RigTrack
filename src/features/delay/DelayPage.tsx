@@ -494,7 +494,7 @@ export function DelayPage() {
             <Result
               title={result.delayed === null ? tx('Topy a suby prídu naraz') : result.delayed === 'tops' ? tx('Oneskorte TOPY o') : tx('Oneskorte SUBY o')}
               ms={result.ms}
-              note={tf('{0}Výpočet platí pre zvolené miesto počúvania. Doladiť sa dá meraním (napr. Smaart) okolo crossoveru; pri zmene teploty sa čas mierne mení.', ownMs > 0 ? `Započítaný vlastný delay subu ${fmt(ownMs)} ms. ` : '')}
+              note={tf('{0}Výpočet platí pre zvolené miesto počúvania. Doladiť sa dá meraním (napr. Smaart) okolo crossoveru; pri zmene teploty sa čas mierne mení.', ownMs > 0 ? tf('Započítaný vlastný delay subu {0} ms. ', fmt(ownMs)) : '')}
             />
           )
         })()}
@@ -518,7 +518,7 @@ export function DelayPage() {
                     <Button variant="outline" size="sm" onClick={() => setSpacing(round(cardioidSpacing(box, layout, gap), 3))}>{tx('Použiť')}{' '}{fmt(cardioidSpacing(box, layout, gap))} m
                     </Button>
                   }
-                >{tx('Pri uložení „')}{CARDIOID_LAYOUT_LABELS[layout].toLowerCase()}{tx('“ a hĺbke boxu')}{' '}{fmt(box.depthCm, 0)}{' '}{tx('cm vychádza rozostup čiel')}{' '}
+                >{tx('Pri uložení „')}{tx(CARDIOID_LAYOUT_LABELS[layout]).toLowerCase()}{tx('“ a hĺbke boxu')}{' '}{fmt(box.depthCm, 0)}{' '}{tx('cm vychádza rozostup čiel')}{' '}
                   {fmt(cardioidSpacing(box, layout, gap))}{' '}{tx('m, zadaný je')}{' '}{fmt(spacing)} m.
                 </Warning>
               )}

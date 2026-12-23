@@ -410,7 +410,7 @@ export function StagePage() {
           {railing && <SideChoice label={tx('Zábradlie na stranách')} sides={railingSides} onChange={setRailingSides} />}
 
           <fieldset className="flex flex-col gap-2 rounded-xl border p-3">
-            <legend className="px-1 text-sm font-medium">{tx('Schody')}{stepDeck ? ` (stupne ${stepDeck.label || `${stepDeck.widthM} × ${stepDeck.depthM} m`})` : ''}
+            <legend className="px-1 text-sm font-medium">{tx('Schody')}{stepDeck ? tf(' (stupne {0})', stepDeck.label || `${stepDeck.widthM} × ${stepDeck.depthM} m`) : ''}
             </legend>
             {stairs.map((item, index) => (
               <div key={index} className="grid grid-cols-[1fr_6rem_auto] items-end gap-2">

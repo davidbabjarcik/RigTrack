@@ -8,7 +8,7 @@ import { companyKeys, createCompany } from './api'
 import { fetchSuggestedProfiles, saveSuggestedProfile, type SuggestedProfile } from './partnerCompany'
 import { useCompany } from './company-context'
 import { useCanCreateCompany } from './creation'
-import { tx } from '@/lib/i18n'
+import { tx, tf } from '@/lib/i18n'
 
 export function CompanyCreatePage() {
   const { session } = useAuth()
@@ -61,7 +61,7 @@ export function CompanyCreatePage() {
               <li key={`${item.name}-${item.ico}`} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {item.name}
-                  <span className="text-muted-foreground">{[item.ico && ` · IČO ${item.ico}`, item.address && ` · ${item.address}`].filter(Boolean).join('')}</span>
+                  <span className="text-muted-foreground">{[item.ico && tf(' · IČO {0}', item.ico), item.address && ` · ${item.address}`].filter(Boolean).join('')}</span>
                 </span>
                 <Button
                   variant={profile === item ? 'default' : 'outline'}

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { formatSides, WHEEL_PLACES, type WheelPlace } from '@/lib/dimensions'
 import { LOAD_RULES, type LoadRule } from './loadRules'
 import { CHECK_LEVEL_LABELS, DEFAULT_CHECK_DAYS, levelDays, type CheckLevel, type CheckLevelDays } from '@/features/checks/levels'
+import { tf } from '@/lib/i18n'
 
 export type Case = {
   id: string
@@ -165,7 +166,7 @@ export type CaseCheck = {
 
 export const LABEL_CATEGORIES = ['Sound', 'Light', 'Cables', 'Video', 'Truss', 'Stage', 'Rigging', 'Power']
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 const size = (max: number) => z.number('Zadajte číslo').positive('Musí byť viac ako 0').max(max).optional()
 
 // Limity zodpovedajú check constraints v 0003_cases.sql.

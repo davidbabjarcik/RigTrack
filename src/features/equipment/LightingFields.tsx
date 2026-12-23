@@ -45,7 +45,7 @@ export function LightingFields() {
           <div>
             <Field label={tx('Príkon (W)')} type="number" inputMode="decimal" min={0} placeholder={tx('max. príkon zo štítku / návodu')} error={errors.powerW?.message} {...register('powerW', asOptionalNumber)} />
             {/* Stačí watty zo štítku svetla; prúd pri 230 V sa dopočíta (napr. na rozvádzač a štítok). */}
-            <p className="mt-1 text-xs text-muted-foreground">{powerW ? `≈ ${String(ampsAt230(powerW)).replace('.', ',')} A pri 230 V` : tx('Stačí watty – ampéry sa dopočítajú.')}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{powerW ? tf('≈ {0} A pri 230 V', String(ampsAt230(powerW)).replace('.', ',')) : tx('Stačí watty – ampéry sa dopočítajú.')}</p>
           </div>
         )}
         {(lightType === 'acc_console' || lightType === 'acc_converter') && (

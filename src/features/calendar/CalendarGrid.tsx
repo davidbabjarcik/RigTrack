@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { KIND_STYLES } from './kindStyles'
 import { monthGridDays, shiftMonth, type AgendaEntry } from './model'
-import { tx, tf } from '@/lib/i18n'
+import { tx, tf, dateLocale } from '@/lib/i18n'
 
 const WEEKDAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
 // Na širšej obrazovke sa do bunky zmestia názvy; zvyšok sa ukáže po kliknutí na deň.
@@ -24,7 +24,7 @@ export function CalendarGrid({ month, today, entries, onMonthChange, renderEntry
   const [selected, setSelected] = useState(today)
   const days = monthGridDays(month)
   const [year, monthNumber] = month.split('-').map(Number)
-  const title = new Date(year, monthNumber - 1, 1).toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' })
+  const title = new Date(year, monthNumber - 1, 1).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
   const selectedEntries = entries.get(selected) ?? []
 
   return (

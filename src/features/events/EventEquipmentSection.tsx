@@ -365,7 +365,7 @@ function Shortage({ title, missing, where, inService, partners, substitutes, onS
       </ul>
       {partners.length > 0 && (
         <p className="mt-1 pl-6">
-          {tx('Majú ju prepojené firmy:')}{' '}{partners.map((partner) => `${partner.companyName} (${partner.quantity} ks)`).join(', ')}
+          {tx('Majú ju prepojené firmy:')}{' '}{partners.map((partner) => tf('{0} ({1} ks)', partner.companyName, partner.quantity)).join(', ')}
         </p>
       )}
       {/* Náhrada z vlastného skladu: rovnaký druh a kategória, v termíne voľná. */}

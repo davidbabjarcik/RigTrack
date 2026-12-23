@@ -182,7 +182,7 @@ function MoveButtons({ label, canUp, canDown, onMove }: { label: string; canUp: 
 }
 
 const count = (value: number) => String(value)
-const daysLabel = (value: number) => `${value} ${value === 1 ? tx('deň') : value <= 4 ? 'dni' : tx('dní')}`
+const daysLabel = (value: number) => `${value} ${value === 1 ? tx('deň') : value <= 4 ? tx('dni') : tx('dní')}`
 const timesLabel = (value: number) => `${value}×`
 const money = (value: number) => formatMoney(value, 'EUR')
 
@@ -304,7 +304,7 @@ export function StatsPage() {
     label: METHOD_LABELS[method],
     value: sum(yearIncome.filter((payment) => payment.method === method).map((payment) => ({ amount: bothBases(payment).gross ?? payment.amount }))),
   })).filter((row) => row.value > 0)
-  const period = year === 'all' ? 'spolu' : `v roku ${year}`
+  const period = year === 'all' ? tx('spolu') : tf('v roku {0}', year)
   const eventStart = new Map((events.data ?? []).map((event) => [event.id, event.startsOn]))
   const personName = (userId: string) => memberName(members.data, userId) || tx('Bývalý člen')
   const hours = hoursByPerson(
@@ -321,7 +321,7 @@ export function StatsPage() {
 
   // Jeden zápis pre každý widget zo zoznamu STAT_WIDGETS; chýbajúci by neprešiel kontrolou typov.
   const render: Record<StatWidgetId, ReactNode> = {
-    'money.income': <Tile label={tx('Príjmy z akcií (s DPH)')} value={money(incomeGross)} hint={`bez DPH ${money(incomeNet)} · ${period}`} />,
+    'money.income': <Tile label={tx('Príjmy z akcií (s DPH)')} value={money(incomeGross)} hint={tf('bez DPH {0} · {1}', money(incomeNet), period)} />,
     'money.payouts': <Tile label={tx('Odmeny členom')} value={money(payoutTotal)} hint={tf('vyplatené {0} · {1}', money(payoutPaid), period)} />,
     'money.balance': <Tile label={tx('Zostáva po odmenách')} value={money(Math.round((incomeNet - payoutTotal) * 100) / 100)} hint={tx('príjmy bez DPH mínus odmeny')} />,
     'money.mine': <Tile label={tx('Moje zárobky')} value={money(sum(myPayments))} hint={tf('vyplatené {0} · {1}', money(sum(myPayments.filter((payment) => payment.paidAt))), period)} />,
@@ -336,7 +336,7 @@ export function StatsPage() {
     'money.mineByYear': (
       <Ranking title={tx('Moje zárobky podľa rokov')} rows={byYear(amounts(allPayments.filter((payment) => payment.memberId === userId)))} format={money} empty={tx('Zatiaľ nemáte zapísané žiadne odmeny.')} />
     ),
-    'equipment.items': <Tile label={tx('Položiek')} value={String(stats.equipment.items)} hint={`${stats.equipment.pieces} kusov`} to={gearLink('/equipment?all=1')} />,
+    'equipment.items': <Tile label={tx('Položiek')} value={String(stats.equipment.items)} hint={tf('{0} kusov', stats.equipment.pieces)} to={gearLink('/equipment?all=1')} />,
     'equipment.availability': (
       <Tile label={tx('Dostupnosť')} value={`${Math.round(stats.equipment.availability * 100)} %`} hint={tx('kusov pripravených na výdaj')} to={gearLink('/equipment?status=available')} />
     ),
@@ -344,7 +344,7 @@ export function StatsPage() {
       <Tile
         label={tx('Hodnota techniky')}
         value={money(value.total)}
-        hint={tf('podľa nákupných cien{0}', value.unpriced > 0 ? ` · ${value.unpriced} položiek bez ceny` : '')}
+        hint={tf('podľa nákupných cien{0}', value.unpriced > 0 ? tf(' · {0} položiek bez ceny', value.unpriced) : '')}
       />
     ),
     'equipment.valueByCategory': (
@@ -391,7 +391,7 @@ export function StatsPage() {
         empty={tx('Všetka technika bola za posledný rok na evente alebo výpožičke.')}
       />
     ),
-    'equipment.packed': <Tile label={tx('Kusov v cases')} value={String(stats.equipment.packed)} hint={`${stats.equipment.unpacked} ks mimo cases`} to={can(company, 'cases.view') ? '/cases' : undefined} />,
+    'equipment.packed': <Tile label={tx('Kusov v cases')} value={String(stats.equipment.packed)} hint={tf('{0} ks mimo cases', stats.equipment.unpacked)} to={can(company, 'cases.view') ? '/cases' : undefined} />,
     'loans.open': (
       <Tile
         label={tx('Otvorené výpožičky')}
@@ -435,7 +435,7 @@ export function StatsPage() {
       />
     ),
     'people.cables': (
-      <Ranking title={tx('Kto spravil najviac káblov')} rows={cableMakers(equipment.data ?? [])} format={(value) => `${value} ks`} empty={tx('Pri kábloch zatiaľ nie je zapísané, kto ich vyrobil (Technika → kábel → Kto kábel vyrobil).')} />
+      <Ranking title={tx('Kto spravil najviac káblov')} rows={cableMakers(equipment.data ?? [])} format={(value) => tf('{0} ks', value)} empty={tx('Pri kábloch zatiaľ nie je zapísané, kto ich vyrobil (Technika → kábel → Kto kábel vyrobil).')} />
     ),
     'people.duties':
       dutyRankings.length === 0 ? (

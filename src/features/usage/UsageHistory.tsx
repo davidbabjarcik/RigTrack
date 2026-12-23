@@ -46,9 +46,9 @@ export function UsageHistory({ companyId, equipmentIds, caseId }: Props) {
                     <span className="block truncate font-medium">{entry.title}</span>
                     <span className="block truncate text-sm text-muted-foreground">
                       {[
-                        entry.kind === 'loan' ? 'Výpožička' : 'Event',
+                        entry.kind === 'loan' ? tx('Výpožička') : 'Event',
                         entry.startsOn === entry.endsOn ? formatDate(entry.startsOn) : `${formatDate(entry.startsOn)} – ${formatDate(entry.endsOn)}`,
-                        entry.units.length > 0 ? `kusy ${formatUnits(entry.units)}` : `${entry.quantity} ks`,
+                        entry.units.length > 0 ? tf('kusy {0}', formatUnits(entry.units)) : tf('{0} ks', entry.quantity),
                       ].join(' · ')}
                     </span>
                   </span>

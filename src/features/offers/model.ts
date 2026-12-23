@@ -2,6 +2,7 @@
 import type { Equipment } from '@/features/equipment/model'
 import type { EventEquipment } from '@/features/events/model'
 import { formatMoney } from '@/lib/format'
+import { tf } from '@/lib/i18n'
 
 /** Riadok ceny v časti: technika zo skladu (cena z cenníka prenájmu) alebo vlastná položka (napr. doprava). */
 export type OfferLine = { id: string; equipmentId: string | null; label: string; quantity: number; days: number; unitPrice: number }
@@ -117,7 +118,7 @@ export function priceLabel(part: Pick<OfferPart, 'price' | 'priceNote'> & Partia
   const price = partPrice({ price: part.price, priceMode: part.priceMode ?? 'manual', lines: part.lines ?? [] })
   if (price === null) return part.priceNote.trim()
   const money = formatMoney(price, 'EUR')
-  if (vatMode === 'with') return `${money} s DPH`
+  if (vatMode === 'with') return tf('{0} s DPH', money)
   if (vatMode === 'plus') return `${money} + ${String(vatPct).replace('.', ',')} % DPH`
   return money
 }

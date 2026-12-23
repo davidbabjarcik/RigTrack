@@ -54,7 +54,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
         personName: '',
         eventId: event.id,
         equipmentId: row.equipmentId ?? null,
-        title: `${REPORT_LABELS[kind]}: ${row.name}`.slice(0, 200),
+        title: `${tx(REPORT_LABELS[kind])}: ${row.name}`.slice(0, 200),
         description: [text.trim(), `Event: ${event.name}`].filter(Boolean).join('\n').slice(0, 2000),
         severity: kind === 'loss' ? 'medium' : 'minor',
         cost: null,
@@ -197,7 +197,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                                 </label>
                               )}
                               <Button type="submit" size="sm" disabled={report.isPending}>
-                                {report.isPending ? 'Zapisujem…' : tf('Nahlásiť: {0}', REPORT_LABELS[reporting.kind].toLowerCase())}
+                                {report.isPending ? 'Zapisujem…' : tf('Nahlásiť: {0}', tx(REPORT_LABELS[reporting.kind]).toLowerCase())}
                               </Button>
                               {report.isError && <p className="basis-full text-sm text-destructive">{tx('Nepodarilo sa zapísať. Skúste to znova.')}</p>}
                             </form>
@@ -214,7 +214,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                     size="sm"
                     disabled={close.isPending}
                     onClick={() => {
-                      if (missing.length > 0 && !window.confirm(tf('Ešte chýba {0} {1}. Uzavrieť vrátenie aj tak? Zoznam chýbajúcich sa uloží.', missing.length, missing.length === 1 ? 'vec' : missing.length < 5 ? 'veci' : 'vecí'))) return
+                      if (missing.length > 0 && !window.confirm(tf('Ešte chýba {0} {1}. Uzavrieť vrátenie aj tak? Zoznam chýbajúcich sa uloží.', missing.length, missing.length === 1 ? 'vec' : missing.length < 5 ? 'veci' : tx('vecí')))) return
                       close.mutate(missing.map((row) => `${row.quantity > 1 ? `${row.quantity}× ` : ''}${row.name}`))
                     }}
                   >

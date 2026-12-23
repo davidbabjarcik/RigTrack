@@ -1,6 +1,7 @@
 // História klienta: na ktorých akciách bol organizátor alebo partner, koľko priniesli a čo si požičal.
 import type { CompanyEvent } from '@/features/events/model'
 import type { Loan } from '@/features/loans/model'
+import { tx } from '@/lib/i18n'
 
 export type EventLink = { eventId: string; partnerId: string; kind: 'organizer' | 'partner' }
 export type ClientEvent = { event: CompanyEvent; kind: 'organizer' | 'partner'; revenue: number }
@@ -38,7 +39,7 @@ export function clientEvents(partner: { id: string; name: string }, events: Comp
 }
 
 /** „1 akcia“, „3 akcie“, „5 akcií“. */
-export const eventsLabel = (count: number) => `${count} ${count === 1 ? 'akcia' : count >= 2 && count <= 4 ? 'akcie' : 'akcií'}`
+export const eventsLabel = (count: number) => `${count} ${count === 1 ? tx('akcia') : count >= 2 && count <= 4 ? tx('akcie') : tx('akcií')}`
 
 /** Zhrnutie pre kartu klienta: počet akcií, prvá, posledná a najbližšia, tržby. */
 export function clientSummary(items: ClientEvent[], today: string) {

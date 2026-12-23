@@ -27,6 +27,7 @@ import { describePlace } from '@/features/loading/model'
 import { ObstacleLegend } from '@/features/loading/ObstacleLegend'
 import { sharedSpace, type SharedLoading } from '@/features/loading/share'
 import { changedKeys, fetchSharedDoc, removedRows, type SharedInput, type SharedIoList, type SharedOutput, type SharedRack, type SharedSlot, type SharedRfPlan, type SharedSchedule, type SharedScheduleItem, type SharedSitePlan, type SharedStagePlot, type SharedSynoptic } from './api'
+import { tf, tx } from '@/lib/i18n'
 
 const LOGO_STYLES: LogoStyle[] = ['auto', 'original', 'plate', 'white', 'black']
 const changedRow = 'bg-amber-100 dark:bg-amber-950'
@@ -38,7 +39,7 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
         <thead className="bg-muted text-xs text-muted-foreground">
           <tr>
             {head.map((title) => (
-              <th key={title} className="px-2 py-1.5 font-medium whitespace-nowrap">{title}</th>
+              <th key={title} className="px-2 py-1.5 font-medium whitespace-nowrap">{tx(title)}</th>
             ))}
           </tr>
         </thead>
@@ -50,7 +51,7 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
 
 function Removed({ items }: { items: string[] }) {
   if (items.length === 0) return null
-  return <p className="mt-1 text-sm text-muted-foreground">Odstránené od vašej poslednej návštevy: <span className="line-through">{items.join(', ')}</span></p>
+  return <p className="mt-1 text-sm text-muted-foreground">{tx('Odstránené od vašej poslednej návštevy:')}{' '}<span className="line-through">{items.join(', ')}</span></p>
 }
 
 function IoList({ data, previous, names }: { data: SharedIoList; previous: SharedIoList | null; names: Record<string, string> }) {
@@ -74,11 +75,11 @@ function IoList({ data, previous, names }: { data: SharedIoList; previous: Share
                 </span>
               </td>
               <td className="px-2 py-1">{row.name}</td>
-              <td className="px-2 py-1">{(row.equipment_id && names[row.equipment_id]) || PATCH_SOURCE_LABELS[row.source as PatchSource] || ''}</td>
+              <td className="px-2 py-1">{(row.equipment_id && names[row.equipment_id]) || tx(PATCH_SOURCE_LABELS[row.source as PatchSource]) || ''}</td>
               <td className="px-2 py-1 font-mono">{[row.stagebox, row.stagebox_input].filter((value) => value !== null && value !== '').join('-')}</td>
               <td className="px-2 py-1 whitespace-nowrap">{row.phantom ? '48 V' : ''}</td>
               <td className="px-2 py-1">{row.insert_note}</td>
-              <td className="px-2 py-1">{row.stand ? STAND_LABELS[row.stand as Stand] : ''}</td>
+              <td className="px-2 py-1">{row.stand ? tx(STAND_LABELS[row.stand as Stand]) : ''}</td>
               <td className="px-2 py-1 text-muted-foreground">{row.note}</td>
             </tr>
           ))}
@@ -87,13 +88,13 @@ function IoList({ data, previous, names }: { data: SharedIoList; previous: Share
       </section>
       {(outputs.length > 0 || (previous?.outputs.length ?? 0) > 0) && (
         <section>
-          <h2 className="mb-2 font-semibold">Výstupy ({outputs.length})</h2>
+          <h2 className="mb-2 font-semibold">{tx('Výstupy')} ({outputs.length})</h2>
           <Table head={['Výstup', 'Názov', 'Druh', 'Mix', 'Cieľ', 'Technika', 'Poznámka']}>
             {outputs.map((row) => (
               <tr key={row.number} className={cn('border-t', changedOut.has(outputKey(row)) && changedRow)}>
                 <td className="px-2 py-1 font-mono font-semibold">{row.number}</td>
                 <td className="px-2 py-1">{row.name}</td>
-                <td className="px-2 py-1">{[OUTPUT_KIND_LABELS[row.kind as OutputKind] ?? row.kind, row.stereo && 'stereo'].filter(Boolean).join(' · ')}</td>
+                <td className="px-2 py-1">{[tx(OUTPUT_KIND_LABELS[row.kind as OutputKind]) ?? row.kind, row.stereo && 'stereo'].filter(Boolean).join(' · ')}</td>
                 <td className="px-2 py-1">{row.mix}</td>
                 <td className="px-2 py-1 font-mono whitespace-nowrap">{row.destination}</td>
                 <td className="px-2 py-1">{row.equipment_id ? names[row.equipment_id] : ''}</td>
@@ -112,7 +113,7 @@ function Rack({ data, previous, names }: { data: SharedRack; previous: SharedRac
   const key = (slot: SharedSlot) => `${slot.side}|${slot.bottom_u}|${slot.col}`
   const changed = changedKeys(data.slots, previous?.slots, key)
   const label = (slot: SharedSlot) =>
-    [(slot.equipment_id && names[slot.equipment_id]) || (slot.catalog_id && names[slot.catalog_id]) || (slot.accessory && ACCESSORY_LABELS[slot.accessory as Accessory]) || '', slot.label].filter(Boolean).join(' – ') || '—'
+    [(slot.equipment_id && names[slot.equipment_id]) || (slot.catalog_id && names[slot.catalog_id]) || (slot.accessory && tx(ACCESSORY_LABELS[slot.accessory as Accessory])) || '', slot.label].filter(Boolean).join(' – ') || '—'
   const units = (slot: SharedSlot) => (slot.height_u > 1 ? `U${slot.bottom_u}–${slot.bottom_u + slot.height_u - 1}` : `U${slot.bottom_u}`)
   const slots = [...data.slots].sort((a, b) => (a.side === b.side ? b.bottom_u - a.bottom_u || a.col - b.col : a.side === 'front' ? -1 : 1))
   const kg = data.slots.reduce((sum, slot) => sum + (Number(slot.weight_kg) || 0), 0)
@@ -120,13 +121,13 @@ function Rack({ data, previous, names }: { data: SharedRack; previous: SharedRac
   return (
     <section>
       <p className="mb-2 text-sm text-muted-foreground">
-        {[`${data.rack.units} U`, RACK_TYPE_LABELS[data.rack.rack_type as RackType], data.rack.depth_mm && `hĺbka ${data.rack.depth_mm} mm`, kg > 0 && `zariadenia ${kg.toLocaleString('sk-SK')} kg`, watts > 0 && `${watts} W`].filter(Boolean).join(' · ')}
+        {[`${data.rack.units} U`, tx(RACK_TYPE_LABELS[data.rack.rack_type as RackType]), data.rack.depth_mm && tf('hĺbka {0} mm', data.rack.depth_mm), kg > 0 && tf('zariadenia {0} kg', kg.toLocaleString('sk-SK')), watts > 0 && `${watts} W`].filter(Boolean).join(' · ')}
       </p>
       <Table head={['Pozícia', 'Strana', 'Zariadenie', 'kg', 'W']}>
         {slots.map((slot) => (
           <tr key={key(slot)} className={cn('border-t', changed.has(key(slot)) && changedRow)}>
             <td className="px-2 py-1 font-mono">{units(slot)}</td>
-            <td className="px-2 py-1">{slot.side === 'front' ? 'predok' : 'zadok'}</td>
+            <td className="px-2 py-1">{slot.side === 'front' ? tx('predok') : tx('zadok')}</td>
             <td className="px-2 py-1">{label(slot)}</td>
             <td className="px-2 py-1">{slot.weight_kg ?? ''}</td>
             <td className="px-2 py-1">{slot.power_w ?? ''}</td>
@@ -151,8 +152,8 @@ function RackCables({ data, label, units }: { data: SharedRack; label: (slot: Sh
   const length = (value: number | null) => (value !== null ? `${String(value).replace('.', ',')} m` : '')
   return (
     <section className="mt-4">
-      <h2 className="mb-1 font-semibold">Káble ({links.length})</h2>
-      <p className="mb-2 text-sm text-muted-foreground">{rackCableSummary(links).map((row) => summaryText(row)).join(' · ')}</p>
+      <h2 className="mb-1 font-semibold">{tx('Káble')} ({links.length})</h2>
+      <p className="mb-2 text-sm text-muted-foreground">{rackCableSummary(links).map((row) => summaryText(row, tx)).join(' · ')}</p>
       <Table head={['Odkiaľ', 'Kam', 'Kábel', 'Dĺžka', 'Popis']}>
         {links.map((link, index) => (
           <tr key={index} className="border-t">
@@ -160,7 +161,7 @@ function RackCables({ data, label, units }: { data: SharedRack; label: (slot: Sh
             <td className="px-2 py-1">{end(link.to, link.toPort)}</td>
             <td className="px-2 py-1 whitespace-nowrap">
               <span className="mr-1.5 inline-block size-2.5 rounded-full align-middle" style={{ background: CABLE_COLORS[link.cable] }} aria-hidden />
-              {CABLE_LABELS[link.cable]}
+              {tx(CABLE_LABELS[link.cable])}
             </td>
             <td className="px-2 py-1 whitespace-nowrap">{length(link.lengthM)}</td>
             <td className="px-2 py-1 text-muted-foreground">{link.label}</td>
@@ -178,13 +179,13 @@ function StagePlot({ data, previous }: { data: SharedStagePlot; previous: Shared
   const legend = channelLegend(data.items, channelName)
   return (
     <section className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">{`Pódium ${Number(data.plot.width_m).toLocaleString('sk-SK')} × ${Number(data.plot.depth_m).toLocaleString('sk-SK')} m · pohľad zhora, publikum dole · mriežka 1 m`}</p>
+      <p className="text-sm text-muted-foreground">{tf('Pódium {0} × {1} m · pohľad zhora, publikum dole · mriežka 1 m', Number(data.plot.width_m).toLocaleString('sk-SK'), Number(data.plot.depth_m).toLocaleString('sk-SK'))}</p>
       <div className="rounded-xl border bg-white p-2 text-black">
         <StagePlotSvg widthM={Number(data.plot.width_m)} depthM={Number(data.plot.depth_m)} items={data.items} channelName={channelName} className="h-auto w-full" />
       </div>
       {previous && (changed.size > 0 || removed.length > 0) && (
         <p className="text-sm text-amber-900 dark:text-amber-200">
-          {[changed.size > 0 && `Zmenené alebo nové položky: ${data.items.filter((item) => changed.has(item.id)).map((item) => item.label || KIND_INFO[item.kind]?.label).join(', ')}`, removed.length > 0 && `Odstránené: ${removed.map((item) => item.label || KIND_INFO[item.kind]?.label).join(', ')}`].filter(Boolean).join(' · ')}
+          {[changed.size > 0 && tf('Zmenené alebo nové položky: {0}', data.items.filter((item) => changed.has(item.id)).map((item) => item.label || tx(KIND_INFO[item.kind]?.label)).join(', ')), removed.length > 0 && tf('Odstránené: {0}', removed.map((item) => item.label || tx(KIND_INFO[item.kind]?.label)).join(', '))].filter(Boolean).join(' · ')}
         </p>
       )}
       {legend.length > 0 && (
@@ -193,7 +194,7 @@ function StagePlot({ data, previous }: { data: SharedStagePlot; previous: Shared
             <tr key={index} className="border-t">
               <td className="px-2 py-1 font-mono font-semibold">{row.channel}</td>
               <td className="px-2 py-1">{row.name}</td>
-              <td className="px-2 py-1">{[row.kind, row.label].filter(Boolean).join(' – ')}</td>
+              <td className="px-2 py-1">{[tx(row.kind), row.label].filter(Boolean).join(' – ')}</td>
             </tr>
           ))}
         </Table>
@@ -211,14 +212,14 @@ function Synoptic({ data, previous, names }: { data: SharedSynoptic; previous: S
       <div className="overflow-auto rounded-xl border bg-white p-2 text-black">
         <SynopticSvg nodes={data.nodes} links={data.links} names={names} className="h-auto w-full min-w-[40rem]" />
       </div>
-      {previous && changed > 0 && <p className="text-sm text-amber-900 dark:text-amber-200">{`Zmenené alebo nové uzly a prepojenia: ${changed}`}</p>}
+      {previous && changed > 0 && <p className="text-sm text-amber-900 dark:text-amber-200">{tf('Zmenené alebo nové uzly a prepojenia: {0}', changed)}</p>}
       {summary.length > 0 && (
         <Table head={['Kábel', 'Kusov', 'Spolu metrov']}>
           {summary.map((row) => (
             <tr key={row.cable} className="border-t">
               <td className="px-2 py-1">{row.cable}</td>
               <td className="px-2 py-1">{row.pieces}</td>
-              <td className="px-2 py-1">{[row.meters ? row.meters.toLocaleString('sk-SK') : '', row.missing ? `(${row.missing}× bez dĺžky)` : ''].filter(Boolean).join(' ')}</td>
+              <td className="px-2 py-1">{[row.meters ? row.meters.toLocaleString('sk-SK') : '', row.missing ? tf('({0}× bez dĺžky)', row.missing) : ''].filter(Boolean).join(' ')}</td>
             </tr>
           ))}
         </Table>
@@ -235,11 +236,11 @@ function RfPlan({ data, previous, names }: { data: SharedRfPlan; previous: Share
   const sorted = [...channels].sort((a, b) => (a.freq_mhz ?? 1e9) - (b.freq_mhz ?? 1e9))
   return (
     <section className="flex flex-col gap-3">
-      {data.place && <p className="text-sm text-muted-foreground">{`Miesto: ${data.place}`}</p>}
+      {data.place && <p className="text-sm text-muted-foreground">{tf('Miesto: {0}', data.place)}</p>}
       <div className="rounded-xl border bg-white p-2 text-black">
         <Spectrum channels={channels} settings={data.settings} excludedTv={data.excluded_tv} className="h-auto w-full" />
       </div>
-      <p className="text-sm text-muted-foreground">{`Odstup ${data.settings.spacing_khz} kHz · IM 3. rádu ±${data.settings.imd3_khz} kHz${data.settings.fifth ? ` · IM 5. rádu ±${data.settings.imd5_khz} kHz` : ''} · vylúčené TV kanály: ${data.excluded_tv.join(', ') || 'žiadne'}`}</p>
+      <p className="text-sm text-muted-foreground">{tf('Odstup {0} kHz · IM 3. rádu ±{1} kHz{2} · vylúčené TV kanály: {3}', data.settings.spacing_khz, data.settings.imd3_khz, data.settings.fifth ? tf(' · IM 5. rádu ±{0} kHz', data.settings.imd5_khz) : '', data.excluded_tv.join(', ') || tx('žiadne'))}</p>
       <Table head={['Frekvencia (MHz)', 'Kanál', 'Druh', 'TV', 'Pásmo', 'Stav']}>
         {sorted.map((channel) => {
           const khz = channel.freq_mhz === null ? null : toKhz(channel.freq_mhz)
@@ -248,7 +249,7 @@ function RfPlan({ data, previous, names }: { data: SharedRfPlan; previous: Share
             <tr key={channel.id} className={cn('border-t', changed.has(channel.id) && changedRow)}>
               <td className="px-2 py-1 font-mono font-semibold">{khz === null ? '—' : formatMhz(khz)}</td>
               <td className="px-2 py-1">{channel.name}</td>
-              <td className="px-2 py-1">{[RF_KIND_LABELS[channel.kind], channel.equipment_id ? names[channel.equipment_id] : ''].filter(Boolean).join(' · ')}</td>
+              <td className="px-2 py-1">{[tx(RF_KIND_LABELS[channel.kind]), channel.equipment_id ? names[channel.equipment_id] : ''].filter(Boolean).join(' · ')}</td>
               <td className="px-2 py-1">{khz === null ? '' : (tvChannelOf(khz) ?? '')}</td>
               <td className="px-2 py-1 whitespace-nowrap">{`${channel.min_mhz}–${channel.max_mhz}`}</td>
               <td className={cn('px-2 py-1 text-xs', list.length > 0 && 'text-destructive')}>{list.length > 0 ? list.map((issue) => issue.text).join('; ') : 'OK'}</td>
@@ -273,14 +274,14 @@ function SitePlan({ data, names }: { data: SharedSitePlan; names: Record<string,
           {routes.map((route) => (
             <tr key={route.id} className="border-t">
               <td className="px-2 py-1">{route.label || '—'}</td>
-              <td className="px-2 py-1">{ROUTE_LABELS[route.kind]}</td>
+              <td className="px-2 py-1">{tx(ROUTE_LABELS[route.kind])}</td>
               <td className="px-2 py-1">{`${routeLength(route.points, route.slack_pct).withSlack} m`}</td>
               <td className="px-2 py-1">{route.equipment_id ? (names[route.equipment_id] ?? '') : ''}</td>
             </tr>
           ))}
         </Table>
       )}
-      {markers.length > 0 && <p className="text-sm text-muted-foreground">{markers.map((marker) => marker.label || MARKER_LABELS[marker.kind]).join(' · ')}</p>}
+      {markers.length > 0 && <p className="text-sm text-muted-foreground">{markers.map((marker) => marker.label || tx(MARKER_LABELS[marker.kind])).join(' · ')}</p>}
       {data.note && <p className="text-sm whitespace-pre-line">{data.note}</p>}
     </section>
   )
@@ -304,14 +305,14 @@ function Schedule({ data, previous }: { data: SharedSchedule; previous: SharedSc
           <div className={cn('grid gap-3', stages.size > 1 && 'md:grid-cols-2 xl:grid-cols-3')}>
             {[...stages].map(([stage, list]) => (
               <div key={stage}>
-                {(stages.size > 1 || stage) && <p className="mb-1 text-xs font-medium text-muted-foreground">{stage || 'Bez pódia'}</p>}
+                {(stages.size > 1 || stage) && <p className="mb-1 text-xs font-medium text-muted-foreground">{stage || tx('Bez pódia')}</p>}
                 <Table head={['Čas', 'Program']}>
                   {list.map((item) => (
                     <tr key={item.id} className={cn('border-t align-top', changed.has(item.id) && changedRow)}>
                       <td className="px-2 py-1 font-mono whitespace-nowrap">{item.ends_at ? `${item.starts_at}–${item.ends_at}` : item.starts_at}</td>
                       <td className="px-2 py-1">
                         <span className={item.kind === 'act' ? 'font-semibold' : ''}>{item.title}</span>
-                        <span className="block text-xs text-muted-foreground">{[SCHEDULE_KIND_LABELS[item.kind as ScheduleKind] ?? '', item.note].filter(Boolean).join(' · ')}</span>
+                        <span className="block text-xs text-muted-foreground">{[tx(SCHEDULE_KIND_LABELS[item.kind as ScheduleKind]) ?? '', item.note].filter(Boolean).join(' · ')}</span>
                       </td>
                     </tr>
                   ))}
@@ -333,7 +334,7 @@ function Loading({ data }: { data: SharedLoading }) {
     <section className="flex flex-col gap-5">
       {data.unplaced.length > 0 && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
-          <p className="font-medium text-destructive">Do plánu sa nedostalo všetko</p>
+          <p className="font-medium text-destructive">{tx('Do plánu sa nedostalo všetko')}</p>
           <ul className="mt-1 list-disc pl-5">
             {data.unplaced.map((item, index) => (
               <li key={index}>{item}</li>
@@ -348,20 +349,20 @@ function Loading({ data }: { data: SharedLoading }) {
             <h2 className="flex flex-wrap items-baseline justify-between gap-x-4 font-semibold">
               {vehicle.name}
               <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                {vehicle.weight_kg} {vehicle.payload_kg !== null && `z ${vehicle.payload_kg} `}kg · {placements.length} ks
+                {vehicle.weight_kg} {vehicle.payload_kg !== null && `${tf('z {0}', vehicle.payload_kg)} `}kg · {placements.length} {tx('ks')}
               </span>
             </h2>
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>← dvere</span>
-              <span>kabína →</span>
+              <span>← {tx('dvere')}</span>
+              <span>{tx('kabína')} →</span>
             </div>
             <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2">
               <div>
-                <p className="mb-1 text-xs font-medium text-muted-foreground">Zhora</p>
+                <p className="mb-1 text-xs font-medium text-muted-foreground">{tx('Zhora')}</p>
                 <LoadDiagram space={space} placements={placements} />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-muted-foreground">Z boku</p>
+                <p className="mb-1 text-xs font-medium text-muted-foreground">{tx('Z boku')}</p>
                 <LoadDiagramSide space={space} placements={placements} />
               </div>
             </div>
@@ -379,8 +380,8 @@ function Loading({ data }: { data: SharedLoading }) {
                     <td className="px-2 py-1 font-medium">{placement.name}</td>
                     <td className="px-2 py-1">
                       {describePlace(placement, space)}
-                      {placement.rotated && ', otočený o 90°'}
-                      {spot && <span className="block text-xs text-muted-foreground">má byť {SPOT_TEXT[spot]}</span>}
+                      {placement.rotated && tx(', otočený o 90°')}
+                      {spot && <span className="block text-xs text-muted-foreground">{tx('má byť')} {tx(SPOT_TEXT[spot])}</span>}
                     </td>
                     <td className="px-2 py-1 tabular-nums">{placement.weightKg}</td>
                   </tr>
@@ -390,7 +391,7 @@ function Loading({ data }: { data: SharedLoading }) {
           </div>
         )
       })}
-      <p className="text-sm text-muted-foreground">Nakladajte v uvedenom poradí, od kabíny dozadu. Návrh je výpočet z rozmerov – kontrolujte upevnenie a rozloženie váhy.</p>
+      <p className="text-sm text-muted-foreground">{tx('Nakladajte v uvedenom poradí, od kabíny dozadu. Návrh je výpočet z rozmerov – kontrolujte upevnenie a rozloženie váhy.')}</p>
       {data.note && <p className="text-sm whitespace-pre-line">{data.note}</p>}
     </section>
   )
@@ -398,7 +399,7 @@ function Loading({ data }: { data: SharedLoading }) {
 
 /**
  * Zdieľaný dokument akcie pre externého príjemcu (d/:token) – len na čítanie, bez prihlásenia: hlavička s logom
- * a kontaktom firmy, posledná uložená verzia a zvýraznené zmeny od posledného zobrazenia. Stránka je len po slovensky.
+ * a kontaktom firmy, posledná uložená verzia a zvýraznené zmeny od posledného zobrazenia. Jazyk podľa prehliadača príjemcu (názvy a poznámky od firmy ostávajú, ako ich napísala).
  */
 export function SharedDocPage() {
   const { token = '' } = useParams()
@@ -406,14 +407,14 @@ export function SharedDocPage() {
   const logoPath = doc.data?.logoPath ?? ''
   const logo = useQuery({ queryKey: ['shared-doc-logo', logoPath], queryFn: () => fetchLogoForDisplay(logoPath), enabled: Boolean(logoPath), retry: false, staleTime: Infinity })
 
-  if (doc.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Načítavam…</p>
+  if (doc.isPending) return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Načítavam…')}</p>
   if (doc.isError || !doc.data) {
-    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">Odkaz sa nenašiel, bol zrušený alebo už neplatí. Kontaktujte toho, kto vám ho poslal.</p>
+    return <p className="min-h-dvh bg-background p-8 text-center text-sm text-muted-foreground">{tx('Odkaz sa nenašiel, bol zrušený alebo už neplatí. Kontaktujte toho, kto vám ho poslal.')}</p>
   }
   const data = doc.data
   const style = LOGO_STYLES.includes(data.logoStyle as LogoStyle) ? (data.logoStyle as LogoStyle) : 'auto'
   const when = data.startsOn && data.endsOn ? (data.startsOn === data.endsOn ? formatDate(data.startsOn) : `${formatDate(data.startsOn)} – ${formatDate(data.endsOn)}`) : ''
-  const heading = data.docType === 'rack' ? `Rack – ${data.title}` : data.docType === 'stageplot' ? 'Stage plán' : data.docType === 'synoptic' ? 'Synoptika' : data.docType === 'rfplan' ? 'HF frekvenčný plán' : data.docType === 'siteplan' ? 'Site plán' : data.docType === 'schedule' ? 'Harmonogram' : data.docType === 'loading' ? 'Plán nakladania' : 'Input / output list'
+  const heading = data.docType === 'rack' ? `Rack – ${data.title}` : data.docType === 'stageplot' ? tx('Stage plán') : data.docType === 'synoptic' ? tx('Synoptika') : data.docType === 'rfplan' ? tx('HF frekvenčný plán') : data.docType === 'siteplan' ? tx('Site plán') : data.docType === 'schedule' ? tx('Harmonogram') : data.docType === 'loading' ? tx('Plán nakladania') : 'Input / output list'
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -428,18 +429,18 @@ export function SharedDocPage() {
             {data.contact && <p className="text-xs whitespace-pre-line text-muted-foreground">{data.contact}</p>}
           </div>
           <button type="button" onClick={() => window.print()} className="inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-sm font-medium hover:bg-muted print:hidden">
-            <Printer className="size-4" aria-hidden />Tlačiť / PDF
+            <Printer className="size-4" aria-hidden />{tx('Tlačiť / PDF')}
           </button>
         </header>
         <div>
           <h1 className="text-2xl font-semibold break-words">{heading}</h1>
           {data.event && <p className="mt-1 text-muted-foreground">{[data.event, when, data.venue].filter(Boolean).join(' · ')}</p>}
           <p className="mt-1 text-sm text-muted-foreground">
-            Verzia {data.version} · uložená {formatDateTime(data.savedAt)} · pre: {data.recipient}
+            {tf('Verzia {0} · uložená {1} · pre: {2}', data.version, formatDateTime(data.savedAt), data.recipient)}
           </p>
           {data.previousVersion !== null && (
             <p className="mt-2 rounded-lg border border-amber-400 bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              Od vašej poslednej návštevy (verzia {data.previousVersion}) sa dokument zmenil – zmenené a nové riadky sú zvýraznené.
+              {tf('Od vašej poslednej návštevy (verzia {0}) sa dokument zmenil – zmenené a nové riadky sú zvýraznené.', data.previousVersion)}
             </p>
           )}
         </div>
@@ -460,7 +461,7 @@ export function SharedDocPage() {
         ) : (
           <IoList data={data.data} previous={data.previous} names={data.names} />
         )}
-        <p className="text-xs text-muted-foreground print:hidden">Dokument je len na čítanie. Pri otázkach kontaktujte {data.companyName}.</p>
+        <p className="text-xs text-muted-foreground print:hidden">{tf('Dokument je len na čítanie. Pri otázkach kontaktujte {0}.', data.companyName)}</p>
       </main>
     </div>
   )

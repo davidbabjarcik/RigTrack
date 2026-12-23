@@ -1,3 +1,5 @@
+import { tf } from '@/lib/i18n'
+
 // Počasie pre eventy vonku: Open-Meteo (open-meteo.com), bezplatné, bez kľúča.
 // Posiela sa im len názov miesta (na vyhľadanie súradníc) a súradnice s dátumami.
 
@@ -59,7 +61,7 @@ export function weatherWarnings(days: DayForecast[]) {
   if (days.some((day) => day.code >= 95)) warnings.push('Hrozí búrka.')
   if (days.some((day) => day.rainChance >= 60 || day.rainMm >= 5)) warnings.push('Pravdepodobne bude pršať – kryty na techniku a stany.')
   const gust = Math.max(0, ...days.map((day) => day.gustKmh))
-  if (gust >= 50) warnings.push(`Nárazy vetra do ${Math.round(gust)} km/h – pozor na truss, plachty a bannery.`)
+  if (gust >= 50) warnings.push(tf('Nárazy vetra do {0} km/h – pozor na truss, plachty a bannery.', Math.round(gust)))
   if (days.some((day) => day.tempMin <= 0)) warnings.push('Mráz – pozor na batérie a displeje.')
   return warnings
 }

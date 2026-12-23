@@ -130,7 +130,7 @@ export function EventCrewSection({ companyId, event, events, canEdit }: Props) {
     state.state === 'away'
       ? tf('nemôže {0}', state.periods.map((period) => [range(period.startsOn, period.endsOn), period.note].filter(Boolean).join(' – ')).join(', '))
       : state.state === 'busy'
-        ? `na evente ${state.events.map((other) => other.name).join(', ')}`
+        ? tf('na evente {0}', state.events.map((other) => other.name).join(', '))
         : ''
   const nameOf = (memberId: string) => memberName(members.data, memberId) || tx('člen')
   // V termíne v posádke eventu inej firmy (0091) – firma sa nedozvie kde, len od–do.

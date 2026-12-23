@@ -11,8 +11,9 @@ import { DAY_KIND_LABELS, eventDates, LINK_TAG_LABELS } from './plan'
 import { fetchCrewDays, fetchLinks, fetchPlace, planKeys, useEventDays } from './planApi'
 import { useEvents } from './useEvents'
 import { safeUrl } from '@/lib/safeUrl'
+import { tx, dateLocale } from '@/lib/i18n'
 
-const weekday = (iso: string) => new Date(iso).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const weekday = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' })
 
 /** Harmonogram pre posádku na mobil: kedy a kde, program po dňoch, kto ide, kontakty a odkazy (rider, lightplot…). */
 export function CrewSheetPage() {
@@ -82,13 +83,13 @@ export function CrewSheetPage() {
               <li key={day} className="rounded-xl border bg-surface p-3 text-sm">
                 <p className="font-medium">
                   {weekday(day)}
-                  {item && ` · ${DAY_KIND_LABELS[item.kind]}`}
+                  {item && ` · ${tx(DAY_KIND_LABELS[item.kind])}`}
                   {item?.startsAt && ` · ${item.startsAt.slice(0, 5)}${item.endsAt ? `–${item.endsAt.slice(0, 5)}` : ''}`}
                 </p>
                 {item?.note && <p className="text-muted-foreground">{item.note}</p>}
                 {people.length > 0 && (
                   <p className="mt-1 text-muted-foreground">
-                    {people.map((person) => (person.memberId ? memberName(members.data, person.memberId) : person.name) || 'člen').join(', ')}
+                    {people.map((person) => (person.memberId ? memberName(members.data, person.memberId) : person.name) || tx('člen')).join(', ')}
                   </p>
                 )}
               </li>

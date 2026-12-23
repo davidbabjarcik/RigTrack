@@ -23,6 +23,7 @@ import { useCases } from './useCases'
 import { buildPdf, canvasJpeg, pageSizePt } from './sheetPdf'
 import { useUserPrefs, type SheetPrefs } from '@/features/settings/userPrefs'
 import { cn } from '@/lib/utils'
+import { tf, tx } from '@/lib/i18n'
 
 const PAPERS = ['A4', 'A5'] as const
 type Paper = (typeof PAPERS)[number]
@@ -228,7 +229,7 @@ export function CaseContentSheetPage() {
       {back}
       <PageHeader
         title="Flightcase content"
-        description={`${current.name} · ${paper} ${landscape ? 'na šírku' : 'na výšku'} (${paper === 'A5' ? `${a5W} × ${a5H}` : `${sheetW} × ${sheetH}`} px)`}
+        description={`${current.name} · ${paper} ${landscape ? tx('na šírku') : tx('na výšku')} (${paper === 'A5' ? `${a5W} × ${a5H}` : `${sheetW} × ${sheetH}`} px)`}
         action={
           <div className="flex flex-wrap gap-2">
             <AddToPrintButton companyId={companyId} kind="case" targetIds={[current.id]} label="content" format={formatOf(paper, landscape)} />
@@ -251,7 +252,7 @@ export function CaseContentSheetPage() {
       )}
       {missingColors > 0 && (
         <p role="status" className="mb-3 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm">
-          {missingColors === 1 ? 'Jedna dĺžka nemá' : `${missingColors} dĺžky nemajú`} priradenú farbu. Farbu dĺžky
+          {missingColors === 1 ? 'Jedna dĺžka nemá' : tf('{0} dĺžky nemajú', missingColors)} priradenú farbu. Farbu dĺžky
           nastavíte v úprave ľubovoľného kábla s touto dĺžkou.
         </p>
       )}
@@ -355,10 +356,10 @@ export function CaseContentSheetPage() {
               <span className="font-medium">
                 {index + 1}. {column}
               </span>
-              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={`${column} vyššie`} disabled={index === 0} onClick={() => move(column, -1)}>
+              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} vyššie', column)} disabled={index === 0} onClick={() => move(column, -1)}>
                 <ChevronUp className="size-4" aria-hidden />
               </Button>
-              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={`${column} nižšie`} disabled={index === ordered.columns.length - 1} onClick={() => move(column, 1)}>
+              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} nižšie', column)} disabled={index === ordered.columns.length - 1} onClick={() => move(column, 1)}>
                 <ChevronDown className="size-4" aria-hidden />
               </Button>
             </span>
@@ -373,10 +374,10 @@ export function CaseContentSheetPage() {
               <span className="font-medium">
                 {index + 1}. {item.name}
               </span>
-              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={`${item.name} skôr`} disabled={index === 0} onClick={() => moveAccessory(item.name, -1)}>
+              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} skôr', item.name)} disabled={index === 0} onClick={() => moveAccessory(item.name, -1)}>
                 <ChevronUp className="size-4" aria-hidden />
               </Button>
-              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={`${item.name} neskôr`} disabled={index === all.length - 1} onClick={() => moveAccessory(item.name, 1)}>
+              <Button size="sm" variant="ghost" className="size-8 p-0" aria-label={tf('{0} neskôr', item.name)} disabled={index === all.length - 1} onClick={() => moveAccessory(item.name, 1)}>
                 <ChevronDown className="size-4" aria-hidden />
               </Button>
             </span>
@@ -393,7 +394,7 @@ export function CaseContentSheetPage() {
             }}
             width={sheetW}
             height={sheetH}
-            aria-label={`Náhľad hárku s obsahom pre ${current.name}${pages.length > 1 ? ` – ${page.columns[0] ?? ''}` : ''}`}
+            aria-label={tf('Náhľad hárku s obsahom pre {0}{1}', current.name, pages.length > 1 ? ` – ${page.columns[0] ?? ''}` : '')}
             className={cn('mx-auto h-auto w-full rounded-lg border bg-white', landscape ? 'max-w-4xl' : 'max-w-2xl')}
           />
         ))}

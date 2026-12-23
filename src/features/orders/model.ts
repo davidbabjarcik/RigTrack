@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { EQUIPMENT_KINDS } from '@/features/equipment/model'
 import { formatMoney } from '@/lib/format'
+import { tf } from '@/lib/i18n'
 
 export const CURRENCIES = ['EUR', 'CZK', 'USD', 'GBP'] as const
 
@@ -19,7 +20,7 @@ export const MODE_LABELS: Record<ItemMode, string> = {
 /** Najviac kusov, ktoré sa dajú naraz založiť ako samostatné položky. */
 export const MAX_SEPARATE = 200
 
-const text = (max: number) => z.string().trim().max(max, `Najviac ${max} znakov`)
+const text = (max: number) => z.string().trim().max(max, { error: () => tf('Najviac {0} znakov', max) })
 
 /** Odkiaľ je nákup: z obchodu, alebo z bazáru či inzerátu (aj zahraničného). */
 export const ORDER_SOURCES = ['shop', 'marketplace'] as const
@@ -68,7 +69,7 @@ const itemSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['quantity'],
-        message: `Zvlášť možno založiť najviac ${MAX_SEPARATE} kusov; zvoľte položku s počtom`,
+        message: tf('Zvlášť možno založiť najviac {0} kusov; zvoľte položku s počtom', MAX_SEPARATE),
       })
     }
   })

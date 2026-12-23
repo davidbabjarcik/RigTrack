@@ -1,6 +1,6 @@
 import type { HourReading } from './api'
 import { formatNumber } from './model'
-import { tx, tf } from '@/lib/i18n'
+import { tx, tf, dateLocale } from '@/lib/i18n'
 
 const WIDTH = 600
 const HEIGHT = 180
@@ -22,7 +22,7 @@ export function HoursChart({ readings }: { readings: HourReading[] }) {
   const last = points[points.length - 1]
   const days = (maxT - minT) / 86_400_000
   const perMonth = days > 0 ? ((last.hours - first.hours) / days) * 30 : null
-  const label = (iso: string) => new Date(iso).toLocaleDateString('sk-SK', { month: 'short', year: '2-digit' })
+  const label = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { month: 'short', year: '2-digit' })
 
   return (
     <figure className="mt-4 border-t pt-3">

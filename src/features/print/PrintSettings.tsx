@@ -3,6 +3,7 @@ import { useMembers } from '@/features/companies/useMembers'
 import { errorDetail } from '@/lib/supabase/errors'
 import { cn } from '@/lib/utils'
 import { clampQrMm, printKeys, QR_MM_MAX, QR_MM_MIN, QR_SIZE_LABELS, QR_SIZES, saveCompanyPrefs, useCompanyPrefs, type CompanyPrefs } from './api'
+import { tf, tx } from '@/lib/i18n'
 
 /**
  * Nastavenia → Zoznamy → Tlač a kľúčové slová: kam sa tlačia QR štítky (A4 alebo Brother), ich veľkosť na A4
@@ -41,7 +42,7 @@ export function PrintSettings({ companyId }: { companyId: string }) {
             )
           })}
         </div>
-        <p className="text-xs text-muted-foreground">{chosen.length === 0 ? 'Nikto nevybraný – úloha bude pre toho, kto kľúčové slovo napísal.' : `Úlohu dostanú: ${chosen.length} ${chosen.length === 1 ? 'človek' : 'ľudia'}.`}</p>
+        <p className="text-xs text-muted-foreground">{chosen.length === 0 ? 'Nikto nevybraný – úloha bude pre toho, kto kľúčové slovo napísal.' : tf('Úlohu dostanú: {0} {1}.', chosen.length, chosen.length === 1 ? tx('človek') : tx('ľudia'))}</p>
       </fieldset>
     )
   }
@@ -92,7 +93,7 @@ export function PrintSettings({ companyId }: { companyId: string }) {
       {people('toprintAssignees', 'Komu ukázať úlohy z @toprint (01001800)', '@toprint v políčku (napr. pri čísle case) vytvorí úlohu „Vytlačiť: …“ a štítok dá do tlačovej fronty. Do čísla 01001800, do dátumu 1. 1. 1800.')}
       {(save.isError || prefs.isError) && (
         <p className="text-sm text-destructive">
-          {/company_prefs/.test(String(save.error?.message ?? '')) ? 'Nastavenia tlače ešte databáza nepozná – spustite v Supabase supabase/update-all.sql (migrácia 0120).' : `Nepodarilo sa uložiť. ${errorDetail(save.error)}`}
+          {/company_prefs/.test(String(save.error?.message ?? '')) ? 'Nastavenia tlače ešte databáza nepozná – spustite v Supabase supabase/update-all.sql (migrácia 0120).' : tf('Nepodarilo sa uložiť. {0}', errorDetail(save.error))}
         </p>
       )}
     </div>
