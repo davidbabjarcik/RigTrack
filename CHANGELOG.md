@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.10 – 23. 12. 2026
+
+- **Anglické ukážky.** Anglická úvodná stránka a anglický README ukazujú snímky appky po anglicky, s ukážkovými
+  údajmi.
+- Oprava: **DJ hranie v mesačnom kalendári** sa v prvý deň ukazovalo dvakrát a v ďalších dňoch ako bežný event.
+  Teraz je v každom dni raz, vo farbe DJ hraní.
+- Oprava: v anglickej verzii sa prekladajú aj dosky v kalkulačke pódia, typy zariadení v synoptike, publikum na
+  stage pláne, číslovanie políc a niekoľko ďalších popisov.
+
 ### 14.9 – 23. 12. 2026
 
 - Oprava: **Ochrana pred zahltením.** Opakované odoslanie tej istej odpovede na pozvánku už neposiela ďalšie

@@ -231,7 +231,7 @@ function GridSettings({ layout, busy, onSave }: { layout: TrussLayout; busy: boo
       {(
         [
           ['cols', tx('Stĺpcov'), 1, MAX_TRUSS_GRID],
-          ['rows', 'Radov', 1, MAX_TRUSS_GRID],
+          ['rows', tx('Radov'), 1, MAX_TRUSS_GRID],
           ['cellCm', tx('Políčko (cm)'), 20, 100],
         ] as const
       ).map(([key, label, min, max]) => (

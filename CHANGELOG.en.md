@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.10
+
+- **English screenshots.** The English home page and README now show the app in English, with sample data.
+- Fix: **DJ gigs in the month calendar** appeared twice on the first day and as a regular event on the following
+  days. Now they appear once per day, in the DJ colour.
+- Fix: in English, deck names in the stage calculator, device types in the signal flow, the audience on the stage
+  plot, shelf numbering and a few other labels are now translated.
+
 ### 14.9
 
 - Fix: **Protection against flooding.** Sending the same answer to an invitation again no longer creates more

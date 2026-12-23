@@ -29,7 +29,7 @@ export function BaysEditor({ bays, saving, onSave, onCancel, compact = false }: 
             <ol className="flex flex-col-reverse gap-1.5">
               {bay.levels.map((level, levelIndex) => (
                 <li key={levelIndex} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="w-20 text-muted-foreground">{levelIndex + 1}{tx('. polica')}{levelIndex === 0 ? tx(' (dole)') : ''}</span>
+                  <span className="w-20 text-muted-foreground">{tf('{0}. polica', levelIndex + 1)}{levelIndex === 0 ? tx(' (dole)') : ''}</span>
                   <label className="flex items-center gap-1">
                     <span className="sr-only">{tx('Výška police')}{' '}{levelIndex + 1}</span>
                     <input

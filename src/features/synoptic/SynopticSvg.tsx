@@ -68,8 +68,8 @@ export function SynopticSvg({ nodes, links, names = {}, selected, connectFrom, o
         return (
           <g key={node.id} transform={`translate(${node.x} ${node.y})`} onPointerDown={onNodePointerDown ? (event) => onNodePointerDown(node.id, event) : undefined} style={{ cursor: onNodePointerDown ? 'grab' : undefined }}>
             <rect width={NODE_W} height={NODE_H} rx={8} fill="var(--plot-fill, #ffffff)" stroke={active ? 'var(--color-accent, #2563eb)' : 'currentColor'} strokeWidth={active ? 3 : 1.5} strokeDasharray={connectFrom === node.id ? '6 3' : undefined} />
-            <text x={10} y={16} fontSize={10} fill="currentColor" opacity={0.65} style={{ pointerEvents: 'none' }}>{NODE_KIND_LABELS[node.kind].toUpperCase()}</text>
-            <text x={10} y={35} fontSize={14} fontWeight={700} fill="currentColor" style={{ pointerEvents: 'none' }}>{clip(node.label || NODE_KIND_LABELS[node.kind], 22)}</text>
+            <text x={10} y={16} fontSize={10} fill="currentColor" opacity={0.65} style={{ pointerEvents: 'none' }}>{tx(NODE_KIND_LABELS[node.kind]).toUpperCase()}</text>
+            <text x={10} y={35} fontSize={14} fontWeight={700} fill="currentColor" style={{ pointerEvents: 'none' }}>{clip(node.label || tx(NODE_KIND_LABELS[node.kind]), 22)}</text>
             {sub && <text x={10} y={53} fontSize={10.5} fill="currentColor" opacity={0.8} style={{ pointerEvents: 'none' }}>{clip(sub, 30)}</text>}
           </g>
         )

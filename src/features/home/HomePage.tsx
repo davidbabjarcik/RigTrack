@@ -140,8 +140,8 @@ const SHOTS: { src: string; alt: Pair; caption: Pair }[] = [
   { src: 'rf-plan.png', alt: ['HF frekvenčný plán so spektrom', 'RF frequency plan with a spectrum'], caption: ['HF plán – intermodulácie a TV kanály', 'RF plan – intermodulation and TV channels'] },
   { src: 'case-layout.png', alt: ['Rozloženie v case so šuplíkmi a priehradkami', 'Case layout with drawers and compartments'], caption: ['Rozloženie v case – čo leží v ktorom šuplíku', 'Case layout – what lies in which drawer'] },
   { src: 'rack.png', alt: ['Regál spredu s policami, paletami a cases', 'Rack front view with shelves, pallets and cases'], caption: ['Regál spredu – čo leží na ktorej polici', 'Rack front view – what lies on which shelf'] },
-  { src: 'sheet-cables.png', alt: ['Hárok s obsahom case s tabuľkou káblov', 'Case content sheet with a cable table'], caption: ['Hárok s obsahom case na vytlačenie', 'Printable case content sheet'] },
-  { src: 'invoice.png', alt: ['Faktúra s odpočtom zálohy', 'Invoice with an advance deducted'], caption: ['Faktúry – zálohová a konečná z ponuky', 'Invoices – advance and final from a quote'] },
+  { src: 'sheet-cables.png', alt: ['Hárok s obsahom case s tabuľkou káblov', 'Contents of a cable case'], caption: ['Hárok s obsahom case na vytlačenie', 'Case contents – cables and quantities'] },
+  { src: 'invoice.png', alt: ['Faktúra s odpočtom zálohy', 'List of invoices'], caption: ['Faktúry – zálohová a konečná z ponuky', 'Invoices – advance and final from a quote'] },
   { src: 'calendar.png', alt: ['Kalendár akcií a dostupnosti', 'Calendar of shows and availability'], caption: ['Kalendár akcií a dostupnosti', 'Calendar of shows and availability'] },
   { src: 'rating.png', alt: ['Hodnotenie akcie klientom', 'Client rating of a show'], caption: ['Hodnotenie od klienta cez odkaz', 'Client rating via a link'] },
 ]
@@ -158,6 +158,8 @@ export function HomePage() {
   const t = useT()
   const pick = (pair: Pair) => t(pair[0], pair[1])
   const base = import.meta.env.BASE_URL
+  // Anglická stránka ukazuje anglické snímky (e2e/screenshots.e2e.ts), slovenská pôvodné.
+  const shotsDir = t(`${base}home/`, `${base}home/en/`)
   const primary = 'inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90'
   const secondary = 'inline-flex h-11 items-center gap-2 rounded-lg border bg-surface px-5 text-sm font-medium transition-colors hover:bg-muted'
   const signIn = signedIn ? t('Otvoriť RigTrack', 'Open RigTrack') : t('Prihlásiť sa', 'Sign in')
@@ -230,7 +232,7 @@ export function HomePage() {
           </div>
           <figure className="overflow-hidden rounded-xl border bg-surface shadow-lg">
             <img
-              src={`${base}home/stage-plot.png`}
+              src={`${shotsDir}stage-plot.png`}
               alt={t('Stage plán pódia v mierke s kanálmi z input listu', 'Stage plot to scale with input list channels')}
               className="block w-full"
               loading="eager"
@@ -268,16 +270,16 @@ export function HomePage() {
 
         <section id="ukazky" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('Ukážky', 'Screenshots')}</h2>
-          <p className="mt-2 text-muted-foreground">{t('Z ukážkovej firmy, vymyslené údaje', 'From a demo company, made-up data, shown in Slovak')}</p>
+          <p className="mt-2 text-muted-foreground">{t('Z ukážkovej firmy, vymyslené údaje', 'From a sample company, made-up data')}</p>
           <figure className="mt-8 overflow-hidden rounded-xl border bg-surface">
-            <img src={`${base}home/${featured.src}`} alt={pick(featured.alt)} className="block w-full" loading="lazy" />
+            <img src={`${shotsDir}${featured.src}`} alt={pick(featured.alt)} className="block w-full" loading="lazy" />
             <figcaption className="border-t px-4 py-3 text-sm">{pick(featured.caption)}</figcaption>
           </figure>
           <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {shots.map((shot) => (
               <li key={shot.src}>
                 <figure className="overflow-hidden rounded-xl border bg-surface">
-                  <img src={`${base}home/${shot.src}`} alt={pick(shot.alt)} className="block aspect-[16/10] w-full object-cover object-top" loading="lazy" />
+                  <img src={`${shotsDir}${shot.src}`} alt={pick(shot.alt)} className="block aspect-[16/10] w-full object-cover object-top" loading="lazy" />
                   <figcaption className="border-t px-4 py-3 text-sm">{pick(shot.caption)}</figcaption>
                 </figure>
               </li>

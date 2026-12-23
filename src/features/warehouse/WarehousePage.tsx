@@ -591,7 +591,7 @@ export function WarehousePage() {
                         const onPallet = cell?.bay === bayNo && cell.level === levelNo ? cell.pallet : null
                         return (
                           <div key={`${bayNo}-${levelNo}`}>
-                            <h3 className="mb-1 text-sm font-medium">{tx('Pole')}{' '}{bayNo}, {levelNo}{tx('. polica')}{onPallet ? tf(', paleta {0}', onPallet) : ''}{' '}
+                            <h3 className="mb-1 text-sm font-medium">{tf('Pole {0}, {1}. polica', bayNo, levelNo)}{onPallet ? tf(', paleta {0}', onPallet) : ''}{' '}
                               <span className="font-normal text-muted-foreground">· {level.heightCm}{' '}{tx('cm na výšku ·')}{' '}{currentBay.widthCm}{' '}{tx('cm')}</span>
                             </h3>
                             <p className={cn('mb-1 text-xs', layout.notFit.length > 0 ? 'text-destructive' : 'text-muted-foreground')}>
@@ -710,7 +710,7 @@ export function WarehousePage() {
                       <option value="">{tx('automaticky (kde je miesto)')}</option>
                       {bays.flatMap((bay, bayIndex) =>
                         bay.levels.map((_, levelIndex) => (
-                          <option key={`${bayIndex}-${levelIndex}`} value={`${bayIndex + 1}-${levelIndex + 1}`}>{tx('Pole')}{' '}{bayIndex + 1}, {levelIndex + 1}{tx('. polica')}</option>
+                          <option key={`${bayIndex}-${levelIndex}`} value={`${bayIndex + 1}-${levelIndex + 1}`}>{tf('Pole {0}, {1}. polica', bayIndex + 1, levelIndex + 1)}</option>
                         )),
                       )}
                     </SelectField>

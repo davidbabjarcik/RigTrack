@@ -15,7 +15,7 @@ export function TaskTemplatesSection({ companyId, canEdit }: { companyId: string
   const key = taskKeys.templates(companyId)
   const templates = useQuery({ queryKey: key, queryFn: () => fetchTaskTemplates(companyId), retry: false })
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('Po evente')
+  const [category, setCategory] = useState(() => tx('Po evente'))
   const [days, setDays] = useState(1)
   const [assignees, setAssignees] = useState<string[]>([])
   const members = useMembers(companyId)

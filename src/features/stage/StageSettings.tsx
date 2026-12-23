@@ -207,7 +207,7 @@ function Editor({ companyId, initial, equipment }: { companyId: string; initial:
               .filter((deck) => !deck.triangle)
               .map((deck) => (
                 <option key={deck.id} value={deck.id}>
-                  {deck.label || `${deck.widthM} × ${deck.depthM} m`}
+                  {deck.label ? tx(deck.label) : `${deck.widthM} × ${deck.depthM} m`}
                 </option>
               ))}
           </SelectField>

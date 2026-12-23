@@ -31,7 +31,8 @@ export function NotificationsStrip() {
   const [added, setAdded] = useState<Set<string>>(() => new Set())
   const toTask = useMutation({
     mutationFn: (item: Notification) => {
-      const what = item.detail.charAt(0).toUpperCase() + item.detail.slice(1)
+      const detail = tx(item.detail)
+      const what = detail.charAt(0).toUpperCase() + detail.slice(1)
       return addTodoFromField(companyId, user.id, `${what} – ${item.title}${countLabel(item) ? ` (${countLabel(item)})` : ''}`, item.to, { category: 'Upozornenie', priority: 'high' })
     },
     onSuccess: (_, item) => {

@@ -50,6 +50,10 @@ export type AgendaSources = {
   memberName?: (userId: string) => string
 }
 
+/** Kto na DJ hraní hrá (mená oddelené čiarkou); pri bežnom evente nič. */
+const djNames = (event: CompanyEvent, memberName: AgendaSources['memberName']) =>
+  event.kind === 'dj' ? djCrew(event).map((person) => (person.memberId ? memberName?.(person.memberId) : person.name)).filter(Boolean).join(', ') : ''
+
 /** Všetky nevybavené termíny zo všetkých modulov, zoradené podľa dátumu. */
 export function buildAgenda(sources: AgendaSources, today: string): AgendaEntry[] {
   const entries: AgendaEntry[] = []
@@ -61,13 +65,13 @@ export function buildAgenda(sources: AgendaSources, today: string): AgendaEntry[
     // Prebiehajúci viacdňový event patrí k dnešku, nie medzi veci po termíne.
     const running = event.startsOn < today && event.endsOn >= today
     // DJ hranie: kto hrá ide do popisu, aby bolo v kalendári hneď vidno.
-    const djs = event.kind === 'dj' ? djCrew(event).map((person) => (person.memberId ? sources.memberName?.(person.memberId) : person.name)).filter(Boolean) : []
+    const djs = djNames(event, sources.memberName)
     entries.push({
       id: `event-${event.id}`,
       date: running ? today : event.startsOn,
       kind: event.kind === 'dj' ? 'dj' : 'event',
       title: event.name,
-      detail: [running && tx('prebieha'), djs.length > 0 && tf('hrá {0}', djs.join(', ')), detail].filter(Boolean).join(' · ') || (event.kind === 'dj' ? tx('DJ hranie') : 'event'),
+      detail: [running && tx('prebieha'), djs && tf('hrá {0}', djs), detail].filter(Boolean).join(' · ') || (event.kind === 'dj' ? tx('DJ hranie') : 'event'),
       to: `/events/${event.id}`,
     })
   }
@@ -146,7 +150,7 @@ function celebrationEntry(celebration: Celebration): AgendaEntry {
     date: celebration.date,
     kind: 'celebration',
     title: celebration.person.name,
-    detail: celebration.kind === 'birthday' ? `narodeniny${celebration.age !== null ? ` (${celebration.age})` : ''}` : 'meniny',
+    detail: celebration.kind === 'birthday' ? `${tx('narodeniny')}${celebration.age !== null ? ` (${celebration.age})` : ''}` : tx('meniny'),
     to: `/staff/${celebration.person.key}`,
   }
 }
@@ -208,11 +212,12 @@ export function entriesByDay(sources: AgendaSources, today: string, from: string
 
   for (const event of sources.events) {
     if (event.status === 'cancelled') continue
+    const djs = djNames(event, sources.memberName)
     span(event.startsOn, event.endsOn, {
       id: `event-${event.id}`,
-      kind: 'event',
+      kind: event.kind === 'dj' ? 'dj' : 'event',
       title: event.name,
-      detail: [tx(EVENT_STATUS_LABELS[event.status]), event.venue].filter(Boolean).join(' · '),
+      detail: [djs && tf('hrá {0}', djs), tx(EVENT_STATUS_LABELS[event.status]), event.venue].filter(Boolean).join(' · '),
       to: `/events/${event.id}`,
     })
   }
@@ -227,7 +232,8 @@ export function entriesByDay(sources: AgendaSources, today: string, from: string
   }
   for (const period of sources.unavailability ?? []) span(period.startsOn, period.endsOn, awayEntry(period, sources.people ?? []))
   for (const entry of buildAgenda({ ...sources, people: [], unavailability: [] }, today)) {
-    if (entry.kind !== 'event' && entry.kind !== 'loan' && entry.date >= from && entry.date <= to) add(entry)
+    // Eventy, DJ hrania a výpožičky už sú vyššie, na každom svojom dni.
+    if (!['event', 'dj', 'loan'].includes(entry.kind) && entry.date >= from && entry.date <= to) add(entry)
   }
   // Narodeniny a meniny aj v minulých dňoch mriežky.
   const gridDayCount = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1

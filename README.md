@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.9-f59e0b)
+![version](https://img.shields.io/badge/version-14.10-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -30,45 +30,46 @@ browser's language and can be switched), while printed documents are in Slovak f
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/stage-plot.png" alt="Stage plot" /><br /><sub><b>Stage plot</b> – stage to scale with channels from the input list</sub></td>
-    <td width="50%"><img src="docs/screenshots/synoptic.png" alt="Signal flow" /><br /><sub><b>Signal flow</b> – connections, cables and lengths</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/stage-plot.png" alt="Stage plot" /><br /><sub><b>Stage plot</b> – stage to scale with channels from the input list</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/synoptic.png" alt="Signal flow" /><br /><sub><b>Signal flow</b> – connections, cables and lengths</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/rf-plan.png" alt="RF plan" /><br /><sub><b>RF plan</b> – intermodulation, TV channels and suggested frequencies</sub></td>
-    <td><img src="docs/screenshots/dmx.png" alt="DMX patch list" /><br /><sub><b>DMX patch list</b> – from the lights of an event, with address checks</sub></td>
+    <td><img src="docs/screenshots/en/rf-plan.png" alt="RF plan" /><br /><sub><b>RF plan</b> – intermodulation, TV channels and suggested frequencies</sub></td>
+    <td><img src="docs/screenshots/en/dmx.png" alt="DMX patch list" /><br /><sub><b>DMX patch list</b> – from the lights of an event, with address checks</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/plan.png" alt="Warehouse plan" /><br /><sub><b>Warehouse plan</b> – racking, pallets, truss and rooms</sub></td>
-    <td><img src="docs/screenshots/rack.png" alt="Racking from the front" /><br /><sub><b>Racking from the front</b> – shelves, pallets and the cases on them</sub></td>
+    <td><img src="docs/screenshots/en/plan.png" alt="Warehouse plan" /><br /><sub><b>Warehouse plan</b> – racking, pallets, truss and rooms</sub></td>
+    <td><img src="docs/screenshots/en/rack.png" alt="Racking from the front" /><br /><sub><b>Racking from the front</b> – shelves, pallets and the cases on them</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/truss.png" alt="Truss in the warehouse" /><br /><sub><b>Truss in the warehouse</b> – stacks seen from above and from the front</sub></td>
-    <td><img src="docs/screenshots/case-layout.png" alt="Case layout" /><br /><sub><b>Case layout</b> – drawers and compartments</sub></td>
+    <td><img src="docs/screenshots/en/truss.png" alt="Truss in the warehouse" /><br /><sub><b>Truss in the warehouse</b> – stacks seen from above and from the front</sub></td>
+    <td><img src="docs/screenshots/en/case-layout.png" alt="Case layout" /><br /><sub><b>Case layout</b> – drawers and compartments</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/sheet-cables.png" alt="Contents of a cable case" /><br /><sub><b>Case contents</b> – cables by length and colour, QR code</sub></td>
-    <td><img src="docs/screenshots/poster.png" alt="Inventory poster" /><br /><sub><b>Inventory poster</b> – for printing, PDF and PNG</sub></td>
+    <td><img src="docs/screenshots/en/sheet-cables.png" alt="Contents of a cable case" /><br /><sub><b>Case contents</b> – everything packed inside, with quantities</sub></td>
+    <td><img src="docs/screenshots/en/pack.png" alt="Pack list" /><br /><sub><b>Pack list</b> – ticked off while loading and on the way back</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/stage.png" alt="Nivtec stage" /><br /><sub><b>Nivtec stage</b> – decks, legs and build order</sub></td>
-    <td><img src="docs/screenshots/ip.png" alt="IP table" /><br /><sub><b>IP table</b> – devices on the network, A4 / A5 printout</sub></td>
+    <td><img src="docs/screenshots/en/stage.png" alt="Nivtec stage" /><br /><sub><b>Nivtec stage</b> – decks, legs and build order</sub></td>
+    <td><img src="docs/screenshots/en/ip.png" alt="IP table" /><br /><sub><b>IP table</b> – devices on the network, A4 / A5 printout</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/invoice.png" alt="Invoice" /><br /><sub><b>Invoices</b> – advance and final, from a quote</sub></td>
-    <td><img src="docs/screenshots/rating.png" alt="Client rating" /><br /><sub><b>Rating</b> – the client rates the event through a link</sub></td>
+    <td><img src="docs/screenshots/en/invoice.png" alt="Invoice" /><br /><sub><b>Invoices</b> – advance and final, from a quote</sub></td>
+    <td><img src="docs/screenshots/en/rating.png" alt="Client rating" /><br /><sub><b>Rating</b> – the client rates the event through a link</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/kanban.png" alt="Tasks" /><br /><sub><b>Tasks</b> – kanban by priority, status or person</sub></td>
-    <td><img src="docs/screenshots/calendar.png" alt="Calendar" /><br /><sub><b>Calendar</b> – events of all your companies and clashes</sub></td>
+    <td><img src="docs/screenshots/en/kanban.png" alt="Tasks" /><br /><sub><b>Tasks</b> – kanban by priority, status or person</sub></td>
+    <td><img src="docs/screenshots/en/calendar.png" alt="Calendar" /><br /><sub><b>Calendar</b> – events of all your companies and clashes</sub></td>
   </tr>
 </table>
 
-<sub>Screenshots show the Slovak interface with a sample company and made-up data.</sub>
+<sub>Screenshots use a sample company and made-up data.</sub>
 
 ## Latest
 
 | Version | What's new |
 |---|---|
+| **14.10** | English screenshots; DJ gigs no longer doubled in the month calendar; more of the app translated |
 | **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
 | **14.7** | The input list only offers microphones and stands you still have free; stand types |
@@ -78,7 +79,6 @@ browser's language and can be switched), while printed documents are in Slovak f
 | **14.3** | Edit several equipment items at once; add gear and crew from last year's event with one tick |
 | **14.2** | One-line notices at the top on mobile; pages open from the top after following a link |
 | **14.1** | Clicking a number in the statistics opens exactly that; active equipment filters as chips, filters for no cables and by connector |
-| **14.0** | Frequency export for Shure Wireless Workbench, more weights and speakers in the equipment database, 14-day backups in the privacy policy |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -314,7 +314,7 @@ To build directly on the server: clone the repository, copy `.env.example` to `.
 - `src/lib/`, `src/components/` – navigation, permissions, translations (`src/lib/i18n-en.json`), formatting and UI
   parts.
 - `supabase/migrations/` – database changes, `supabase/tests/` – access rule tests (run in memory).
-- `e2e/` – browser tests (Playwright); `SHOTS=1 npx playwright test e2e/screenshots.e2e.ts` retakes some screenshots.
+- `e2e/` – browser tests (Playwright); `SHOTS=1 npx playwright test e2e/screenshots.e2e.ts --project=pc` retakes the English screenshots.
 - The code is written in Slovak where it talks to people: texts are wrapped in `tx()` / `tf()` and translated through
   the dictionary.
 - The version comes from `package.json`; a new version adds an entry to [CHANGELOG.md](CHANGELOG.md) and

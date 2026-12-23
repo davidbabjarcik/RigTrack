@@ -156,4 +156,13 @@ describe('month grid', () => {
     expect(days.get('2026-10-02')!.map((entry) => entry.kind)).toEqual(['event', 'loan', 'vehicle'])
     expect(days.get('2026-10-03')![0]).toMatchObject({ kind: 'loan', title: 'Klient', detail: 'Vrátené' })
   })
+
+  it('shows a DJ gig once on each of its days, as a DJ gig with who plays', () => {
+    const gig: CompanyEvent = {
+      id: 'e3', name: 'DJ večer', client: '', venue: 'Klub', startsOn: '2026-10-20', endsOn: '2026-10-21', status: 'confirmed', note: '', equipment: [],
+      crew: [{ id: 'c1', memberId: null, name: 'Ukážka', role: 'DJ', response: 'pending', responseNote: '' }], ...EMPTY_EVENT_DETAILS, kind: 'dj',
+    }
+    const days = entriesByDay({ ...none, events: [gig] }, today, '2026-10-01', '2026-10-31')
+    for (const day of ['2026-10-20', '2026-10-21']) expect(days.get(day)!.map((entry) => [entry.kind, entry.detail])).toEqual([['dj', 'hrá Ukážka · Potvrdený · Klub']])
+  })
 })

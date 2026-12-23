@@ -65,7 +65,7 @@ export const grid = (value: number) => Math.round(value / 10) * 10
 /** Nový uzol na voľnom mieste (po stĺpcoch zľava doprava). */
 export function newNode(kind: NodeKind, existing: SynNode[], fields: Partial<SynNode> = {}): SynNode {
   const index = existing.length
-  return { id: uid('n'), kind, label: fields.label ?? NODE_KIND_LABELS[kind], detail: '', x: 40 + (index % 5) * 240, y: 40 + Math.floor(index / 5) * 130, equipment_id: null, rack_id: null, ...fields }
+  return { id: uid('n'), kind, label: fields.label ?? tx(NODE_KIND_LABELS[kind]), detail: '', x: 40 + (index % 5) * 240, y: 40 + Math.floor(index / 5) * 130, equipment_id: null, rack_id: null, ...fields }
 }
 
 export function newLink(from: string, to: string, signal: Signal = 'analog'): SynLink {

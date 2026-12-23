@@ -68,7 +68,7 @@ export function StagePlotSvg({ widthM, depthM, items, channelName, selectedId, o
         {tf('{0} m · zadná stena', widthM.toLocaleString('sk-SK'))}
       </text>
       <text x={widthM / 2} y={depthM + 0.75} fontSize={0.38} fontWeight={700} textAnchor="middle" fill="currentColor" letterSpacing={0.1}>
-        PUBLIKUM
+        {tx('PUBLIKUM')}
       </text>
       <text x={-0.35} y={depthM / 2} fontSize={0.3} textAnchor="middle" fill="currentColor" opacity={0.7} transform={`rotate(-90 ${-0.35} ${depthM / 2})`}>
         {`${depthM.toLocaleString('sk-SK')} m`}
