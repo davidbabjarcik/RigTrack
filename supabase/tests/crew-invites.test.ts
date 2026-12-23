@@ -39,6 +39,22 @@ describe('potvrdenie termínu cez odkaz', () => {
     expect(await t.rows(`select user_id, url from public.notifications where title like 'Ukážkový DJ potvrdil%'`)).toEqual([{ user_id: t.users.boss, url: `/events/${event}?tab=crew` }])
   })
 
+  it('opakované odosielanie cez odkaz nezahltí upozorneniami', async () => {
+    const token = (await t.as('boss', 'select public.share_crew_invite($1) as token', [crew]))[0].token
+    const notices = async () => (await t.rows(`select count(*)::int as n from public.notifications where url = $1`, [`/events/${event}?tab=crew`]))[0].n
+    const before = await notices()
+    await t.as(null, `select public.respond_crew_invite($1, 'yes', '')`, [token])
+    expect(await notices()).toBe(before)
+    for (let i = 0; i < 15; i++) {
+      await t.as(null, `select public.respond_crew_invite($1, $2, $3)`, [token, i % 2 ? 'yes' : 'no', i % 2 ? '' : 'Nestíham'])
+    }
+    expect(await notices()).toBe(10)
+    // Odpoveď sa uloží aj po dosiahnutí stropu.
+    await t.as(null, `select public.respond_crew_invite($1, 'no', 'Iný dôvod')`, [token])
+    expect(await t.rows('select response, response_note from public.event_crew where id = $1', [crew])).toEqual([{ response: 'no', response_note: 'Iný dôvod' }])
+    expect(await notices()).toBe(10)
+  })
+
   it('po skončení eventu sa odpovedať nedá', async () => {
     const token = (await t.as('boss', 'select public.share_crew_invite($1) as token', [crew]))[0].token
     await t.rows('update public.events set starts_on = current_date - 3, ends_on = current_date - 2 where id = $1', [event])

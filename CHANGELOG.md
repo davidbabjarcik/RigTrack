@@ -5,6 +5,12 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.9 – 23. 12. 2026
+
+- Oprava: **Ochrana pred zahltením.** Opakované odoslanie tej istej odpovede na pozvánku už neposiela ďalšie
+  upozornenia, na jednu pozvánku ich príde najviac 10 a hlásení chýb sa dá odoslať najviac 10 za hodinu.
+- Databáza: migrácia 0225. Spresnené blokovanie pri hádaní hesiel platí po novom nasadení funkcie `login`.
+
 ### 14.8 – 23. 12. 2026
 
 - Oprava: **Prísnejšie prístupy medzi firmami.** Vlastnú techniku si do ďalšej firmy pripojí naozaj len jej majiteľ a

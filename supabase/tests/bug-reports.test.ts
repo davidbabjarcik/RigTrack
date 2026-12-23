@@ -52,6 +52,14 @@ describe('bug reports', () => {
     expect(await t.as('admin', 'delete from public.bug_reports where id = $1 returning id', [report])).toEqual([])
   })
 
+  it('are limited per person and hour, so e-mails cannot be flooded', async () => {
+    const backdated = () =>
+      t.as('technik2', `insert into public.bug_reports (company_id, title, created_at) values (null, 'Stále nejde', now() - interval '2 days') returning (created_at > now() - interval '1 minute') as fresh`)
+    for (let i = 0; i < 10; i++) expect(await backdated()).toEqual([{ fresh: true }])
+    await expect(backdated()).rejects.toThrow(/Priveľa hlásení/)
+    await expect(send('technik', companyA)).resolves.toHaveLength(1)
+  })
+
   it('keep the developer list out of reach of the app', async () => {
     await expect(t.as('admin', 'select 1 from public.app_developers')).rejects.toThrow(/permission denied/)
     await expect(t.as('admin', 'insert into public.app_developers (user_id) values ($1)', [t.users.admin])).rejects.toThrow(/permission denied/)

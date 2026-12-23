@@ -5801,7 +5801,7 @@ AS $function$
 declare
   q public.quotes%rowtype;
 begin
-  select * into q from public.quotes where _token is not null and share_token = _token;
+  select * into q from public.quotes where _token is not null and share_token = _token for update;
   if not found then
     raise exception 'Ponuka sa nenašla' using errcode = 'no_data_found';
   end if;
@@ -6732,6 +6732,11 @@ begin
   new.reporter_name := public.actor_name();
   new.status := 'new';
   new.notified_at := null;
+  new.created_at := now();
+  -- Každé hlásenie posiela e-mail, preto má jeden človek strop za hodinu.
+  if (select count(*) from public.bug_reports b where b.reporter_id = new.reporter_id and b.created_at > now() - interval '1 hour') >= 10 then
+    raise exception 'Priveľa hlásení za krátky čas, skúste to o hodinu' using errcode = 'check_violation';
+  end if;
   return new;
 end;
 $function$$repairfn$;

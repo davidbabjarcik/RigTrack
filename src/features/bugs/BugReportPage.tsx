@@ -120,7 +120,9 @@ export function BugReportPage() {
         </div>
         <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{tx('Automaticky sa priloží: stránka')}{' '}{pageUrl || tx('(neznáma)')}{tx(', verzia')}{' '}{APP_VERSION}{tx(', firma')}{' '}{company.companyName}{' '}{tx('a typ prehliadača.')}</p>
         {send.isError && (
-          <p role="alert" className="text-sm text-destructive">{tx('Hlásenie sa nepodarilo odoslať. Táto časť databázy ešte nie je pripravená – kontaktujte vývojára aplikácie.')}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {send.error.message.includes('Priveľa hlásení') ? tx('Priveľa hlásení za krátky čas, skúste to o hodinu.') : tx('Hlásenie sa nepodarilo odoslať. Táto časť databázy ešte nie je pripravená – kontaktujte vývojára aplikácie.')}
+          </p>
         )}
         <Button type="submit" className="self-start" disabled={!valid || send.isPending}>
           <Bug className="size-4" aria-hidden />

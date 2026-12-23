@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.8-f59e0b)
+![version](https://img.shields.io/badge/version-14.9-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ browser's language and can be switched), while printed documents are in Slovak f
 
 | Version | What's new |
 |---|---|
+| **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
 | **14.7** | The input list only offers microphones and stands you still have free; stand types |
 | **14.6** | Input list, outputs and DMX patch editable as a table sized like your desk, paste from Excel and Google Sheets |
@@ -78,7 +79,6 @@ browser's language and can be switched), while printed documents are in Slovak f
 | **14.2** | One-line notices at the top on mobile; pages open from the top after following a link |
 | **14.1** | Clicking a number in the statistics opens exactly that; active equipment filters as chips, filters for no cables and by connector |
 | **14.0** | Frequency export for Shure Wireless Workbench, more weights and speakers in the equipment database, 14-day backups in the privacy policy |
-| **13.19** | Choose who sees the review links (everyone, or only 4–5★), client pages in English, client names erased after 24 months |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 

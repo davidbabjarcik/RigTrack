@@ -5,6 +5,13 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.9
+
+- Fix: **Protection against flooding.** Sending the same answer to an invitation again no longer creates more
+  notifications, one invitation sends at most 10 of them, and at most 10 bug reports per hour can be sent.
+- Database: migration 0225. The more precise password-guessing lockout takes effect once the `login` function is
+  deployed again.
+
 ### 14.8
 
 - Fix: **Stricter access between companies.** Only the owner can really link their own equipment into another company,

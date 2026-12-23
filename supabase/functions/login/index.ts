@@ -34,9 +34,11 @@ async function fingerprint(value: string) {
   return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 64)
 }
 
+// cf-connecting-ip nastavuje brána pred funkciou. Prvú hodnotu x-forwarded-for si vie odosielateľ vymyslieť,
+// a tým obísť blokovanie podľa IP – preto je až náhradná.
 function clientIp(request: Request) {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown'
+  return request.headers.get('cf-connecting-ip') || forwarded || request.headers.get('x-real-ip') || 'unknown'
 }
 
 const LOCKED_MESSAGE = 'Príliš veľa neúspešných pokusov o prihlásenie. Z bezpečnostných dôvodov je prihlasovanie dočasne zablokované.'
