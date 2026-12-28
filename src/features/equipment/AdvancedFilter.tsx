@@ -1,7 +1,8 @@
-import { SlidersHorizontal, X } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { SelectField } from '@/components/ui/field'
+import { FilterChips } from '@/components/ui/FilterChips'
 import {
   advancedFilterCount,
   AUDIO_TYPE_LABELS,
@@ -24,7 +25,7 @@ import {
   type Equipment,
   type EquipmentFilter,
 } from './model'
-import { tx, tf } from '@/lib/i18n'
+import { tx } from '@/lib/i18n'
 
 type Props = {
   filter: EquipmentFilter
@@ -97,18 +98,12 @@ export function AdvancedFilter({ filter, onChange, items, owners, linkedCompanie
         </Button>
         {open && count > 0 && <div className="col-span-2">{clearAll}</div>}
       </div>
-      {!open && chips.length > 0 && (
-        <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label={tx('Zapnuté filtre')}>
-          {chips.map(([label, clear]) => (
-            <li key={Object.keys(clear)[0]}>
-              <button type="button" className="inline-flex items-center gap-1 rounded-full border bg-surface px-3 py-1 text-sm hover:bg-muted" aria-label={tf('Zrušiť filter: {0}', label)} onClick={() => onChange(clear)}>
-                {label}
-                <X className="size-3.5 text-muted-foreground" aria-hidden />
-              </button>
-            </li>
-          ))}
-          <li>{clearAll}</li>
-        </ul>
+      {!open && (
+        <div className="mt-2 empty:hidden">
+          <FilterChips chips={chips} onClear={onChange}>
+            {clearAll}
+          </FilterChips>
+        </div>
       )}
       {open && (
         <div className="mt-3 grid gap-3 rounded-xl border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">

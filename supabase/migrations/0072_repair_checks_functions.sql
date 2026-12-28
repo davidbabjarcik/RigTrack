@@ -1892,7 +1892,7 @@ begin
   if to_regclass('public.order_items') is not null then
     begin
       execute $sql$alter table public.order_items drop constraint if exists order_items_mode_check$sql$;
-      execute $sql$alter table public.order_items add constraint order_items_mode_check CHECK ((mode = ANY (ARRAY['none'::text, 'separate'::text, 'bulk'::text, 'existing'::text, 'link'::text]))) not valid$sql$;
+      execute $sql$alter table public.order_items add constraint order_items_mode_check CHECK ((mode = ANY (ARRAY['none'::text, 'separate'::text, 'bulk'::text, 'existing'::text, 'link'::text, 'covered'::text, 'shipping'::text]))) not valid$sql$;
     exception when others then raise notice 'Kontrola order_items_mode_check: %', sqlerrm;
     end;
   end if;
@@ -3844,7 +3844,7 @@ begin
     raise exception 'Objednávka musí mať aspoň jednu položku' using errcode = 'check_violation';
   end if;
 
-  insert into public.orders (company_id, supplier, order_number, ordered_at, currency, note, source, seller)
+  insert into public.orders (company_id, supplier, order_number, ordered_at, currency, note, source, seller, document_total, discount)
   values (
     _company_id,
     trim(_order ->> 'supplier'),
@@ -3853,7 +3853,9 @@ begin
     coalesce(_order ->> 'currency', 'EUR'),
     coalesce(trim(_order ->> 'note'), ''),
     coalesce(nullif(_order ->> 'source', ''), 'shop'),
-    coalesce(trim(_order ->> 'seller'), '')
+    coalesce(trim(_order ->> 'seller'), ''),
+    (_order ->> 'document_total')::numeric,
+    coalesce((_order ->> 'discount')::numeric, 0)
   )
   returning id into _order_id;
 
@@ -3894,14 +3896,17 @@ begin
       insert into public.order_item_equipment (company_id, order_item_id, equipment_id, quantity)
       values (_company_id, _item_id, _equipment_id, _qty);
     elsif _mode = 'existing' then
-      update public.equipment set quantity = quantity + _qty
+      select e.unit_ids into _units from public.equipment e where e.company_id = _company_id and e.id = (_item ->> 'equipment_id')::uuid for update;
+      -- Pri kusoch s vlastnými číslami dostanú nové kusy ďalšie čísla, inak by sa počet nezvýšil.
+      _units := case when cardinality(_units) > 0 then array(select generate_series(m.top + 1, m.top + _qty) from (select max(u) as top from unnest(_units) u) m) else '{}' end;
+      update public.equipment set quantity = quantity + _qty, unit_ids = unit_ids || _units
       where company_id = _company_id and id = (_item ->> 'equipment_id')::uuid
       returning id into _equipment_id;
       if _equipment_id is null then
         raise exception 'Technika na doplnenie neexistuje' using errcode = 'no_data_found';
       end if;
-      insert into public.order_item_equipment (company_id, order_item_id, equipment_id, quantity)
-      values (_company_id, _item_id, _equipment_id, _qty);
+      insert into public.order_item_equipment (company_id, order_item_id, equipment_id, quantity, unit_numbers)
+      values (_company_id, _item_id, _equipment_id, _qty, _units);
     elsif _mode = 'link' then
       -- Technika už je v evidencii: len prepojenie (počet kusov sa nemení), prípadne s číslami kusov.
       select id into _equipment_id from public.equipment where company_id = _company_id and id = (_item ->> 'equipment_id')::uuid;
@@ -3911,7 +3916,7 @@ begin
       _units := coalesce((select array_agg(distinct value::integer order by value::integer) from jsonb_array_elements_text(coalesce(_item -> 'unit_numbers', '[]'::jsonb))), '{}');
       insert into public.order_item_equipment (company_id, order_item_id, equipment_id, quantity, unit_numbers)
       values (_company_id, _item_id, _equipment_id, _qty, _units);
-    elsif _mode <> 'none' then
+    elsif _mode not in ('none', 'covered', 'shipping') then
       raise exception 'Neznámy režim položky: %', _mode using errcode = 'check_violation';
     end if;
   end loop;
@@ -4763,7 +4768,7 @@ begin
   delete from public.order_item_equipment where order_item_id = _item_id and equipment_id = _equipment_id;
   insert into public.order_item_equipment (company_id, order_item_id, equipment_id, quantity, unit_numbers)
   values (_company, _item_id, _equipment_id, greatest(1, coalesce(nullif(cardinality(_units), 0), _qty)), _units);
-  update public.order_items set mode = 'link' where id = _item_id and mode = 'none';
+  update public.order_items set mode = 'link' where id = _item_id and mode in ('none', 'covered');
 end;
 $function$$repairfn$;
 exception when others then raise notice 'Funkcia link_order_item: %', sqlerrm;

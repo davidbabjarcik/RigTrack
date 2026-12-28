@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ExternalLink, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Pencil, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
 import { Button } from '@/components/ui/button'
@@ -10,10 +11,13 @@ import { PhotoThumb } from '@/features/equipment/PhotoThumb'
 import { usePhotoThumbs } from '@/features/equipment/usePhotoThumbs'
 import { formatDate, formatMoney } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { cn } from '@/lib/utils'
 import { deleteOrder, fetchOrder, orderKeys, unlinkOrderItem } from './api'
+import { LineForUs } from './LineForUs'
 import { LinkLineForm } from './LinkLineForm'
 import { describeUnitIds } from '@/features/equipment/model'
-import { SOURCE_LABELS, supplierProductUrl } from './model'
+import { orderTotal, othersOf, ourCost, SOURCE_LABELS, supplierProductUrl } from './model'
+import { OrderCredits } from './OrderCredits'
 import { OrderFlagsEditor } from './OrderFlagsEditor'
 import { OrderPhoto } from './OrderPhoto'
 import { SupplierBadge } from './SupplierBadge'
@@ -26,6 +30,7 @@ export function OrderDetailPage() {
   const allowed = can(company, 'orders.view')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(false)
 
   const order = useQuery({
     queryKey: orderKeys.detail(companyId, id),
@@ -81,6 +86,18 @@ export function OrderDetailPage() {
 
   const data = order.data
   const money = (amount: number) => formatMoney(amount, data.currency)
+  const canEdit = can(company, 'orders.edit')
+  // Z nákupu, ktorý nebol pre nás, môže odísť aj technika; na to treba právo ju upravovať aj mazať.
+  const canChangeStock = can(company, 'equipment.edit') && can(company, 'equipment.delete')
+  const rounding = Math.round((data.total - orderTotal(data.lines)) * 100) / 100
+  const others = othersOf(data).reduce((sum, share) => sum + share.amount, 0)
+  const sums = [
+    rounding !== 0 && { label: tx('Zaokrúhlenie cien za kus'), amount: rounding },
+    { label: tx('Spolu'), amount: data.total, strong: true },
+    Boolean(data.credited) && { label: tx('Vrátené dobropismi'), amount: -data.credited! },
+    data.forUs !== false && others > 0 && { label: tx('Nebolo pre nás'), amount: -others },
+    data.forUs !== false && (Boolean(data.credited) || others > 0) && { label: tx('Stálo nás'), amount: ourCost(data), strong: true },
+  ].filter((row) => row !== false)
   const equipmentName = (equipmentId: string) => equipment.data?.find((item) => item.id === equipmentId)?.name ?? 'Technika'
 
   return (
@@ -103,18 +120,25 @@ export function OrderDetailPage() {
             </p>
           </div>
         </div>
-        {can(company, 'orders.delete') && (
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={remove.isPending}
-            onClick={() => {
-              const message = tx('Naozaj odstrániť objednávku? Technika, ktorá z nej vznikla, ostane v evidencii aj s počtami kusov.')
-              if (window.confirm(message)) remove.mutate()
-            }}
-          >
-            <Trash2 className="size-4" aria-hidden />{tx('Odstrániť')}</Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {/* Bez migrácie 0060 objednávka nemá čo upravovať. */}
+          {canEdit && data.createdAt !== undefined && !editing && (
+            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+              <Pencil className="size-4" aria-hidden />{tx('Upraviť')}</Button>
+          )}
+          {can(company, 'orders.delete') && (
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={remove.isPending}
+              onClick={() => {
+                const message = tx('Naozaj odstrániť objednávku? Technika, ktorá z nej vznikla, ostane v evidencii aj s počtami kusov.')
+                if (window.confirm(message)) remove.mutate()
+              }}
+            >
+              <Trash2 className="size-4" aria-hidden />{tx('Odstrániť')}</Button>
+          )}
+        </div>
       </header>
 
       {remove.isError && (
@@ -122,10 +146,10 @@ export function OrderDetailPage() {
       )}
 
       <div className="mb-6">
-        <OrderPhoto companyId={companyId} orderId={data.id} name={data.supplier} photoPath={data.photoPath} canEdit={can(company, 'orders.edit')} />
+        <OrderPhoto companyId={companyId} orderId={data.id} name={data.supplier} photoPath={data.photoPath} canEdit={canEdit} />
       </div>
 
-      <OrderFlagsEditor companyId={companyId} order={data} canEdit={can(company, 'orders.edit')} />
+      <OrderFlagsEditor companyId={companyId} order={data} equipment={equipment.data ?? []} editing={editing} canChangeStock={canChangeStock} onClose={() => setEditing(false)} />
 
       {data.note && <p className="mb-6 rounded-xl border bg-surface p-4 whitespace-pre-wrap">{data.note}</p>}
 
@@ -173,7 +197,7 @@ export function OrderDetailPage() {
                             ? tf(' (+{0} ks)', link.quantity)
                             : ''}
                     </Link>
-                    {line.mode === 'link' && can(company, 'orders.edit') && (
+                    {line.mode === 'link' && canEdit && (
                       <button
                         type="button"
                         aria-label={tf('Zrušiť prepojenie s {0}', equipmentName(link.equipmentId))}
@@ -188,16 +212,26 @@ export function OrderDetailPage() {
                 ))}
               </p>
             )}
-            {can(company, 'orders.edit') && (line.mode === 'none' || line.mode === 'link') && (
+            {line.mode === 'covered' && <p className="mt-1 text-sm text-muted-foreground">{tx('Do techniky sa nepridalo: set, náhrada alebo platba vopred.')}</p>}
+            {canEdit && ['none', 'covered', 'link'].includes(line.mode) && line.forUs && (
               <LinkLineForm companyId={companyId} itemId={line.id} equipment={equipment.data ?? []} />
+            )}
+            {/* Bez migrácie 0231 sa položka označiť nedá; pri celom nákupe pre iných niet čo označovať. */}
+            {data.others !== undefined && (
+              <LineForUs companyId={companyId} orderId={data.id} line={line} equipment={equipment.data ?? []} editing={editing && data.forUs !== false} canChangeStock={canChangeStock} />
             )}
           </li>
         ))}
-        <li className="flex items-center justify-between gap-4 bg-muted px-4 py-3 font-semibold">
-          <span>{tx('Spolu')}</span>
-          <span>{money(data.total)}</span>
-        </li>
+        {sums.map((row) => (
+          <li key={row.label} className={cn('flex items-center justify-between gap-4 bg-muted px-4 py-2', row.strong ? 'font-semibold' : 'text-sm')}>
+            <span>{row.label}</span>
+            <span>{money(row.amount).replace('-', '−')}</span>
+          </li>
+        ))}
       </ul>
+      {Boolean(data.discount) && <p className="mt-2 text-sm text-muted-foreground">{tf('Zľava na doklade {0} je už v cenách odrátaná.', money(data.discount!))}</p>}
+
+      <OrderCredits companyId={companyId} order={data} equipment={equipment.data ?? []} canEdit={canEdit && data.others !== undefined} />
     </>
   )
 }

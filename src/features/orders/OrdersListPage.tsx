@@ -7,24 +7,39 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { OrdersTabs } from '@/components/layout/ModuleTabs'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/field'
+import { FilterChips } from '@/components/ui/FilterChips'
 import { memberName, useMembers } from '@/features/companies/useMembers'
 import { useCompany } from '@/features/companies/company-context'
 import { RestockList } from '@/features/equipment/RestockList'
 import { formatDate, formatMoney } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { useLinkedFilter } from '@/lib/useLinkedFilter'
 import { fetchOrders, orderKeys } from './api'
-import { filterOrders, formatTotals, NO_ORDER_FILTER, ORDER_SORT_LABELS, ORDER_SORTS, orderStats, SOURCE_LABELS, type OrderFilter } from './model'
+import {
+  filterOrders,
+  formatTotals,
+  itemsLabel,
+  netTotal,
+  NO_ORDER_FILTER,
+  ORDER_FLAG_LABELS,
+  ORDER_FLAGS,
+  ORDER_LINK_KEYS,
+  ORDER_SORT_LABELS,
+  ORDER_SORTS,
+  orderFilterFromLink,
+  orderStats,
+  othersOf,
+  SOURCE_LABELS,
+  supplierKey,
+  supplierNames,
+  type OrderFilter,
+  type OrderSummary,
+} from './model'
 import { OrderLineSearch } from './OrderLineSearch'
 import { SupplierBadge } from './SupplierBadge'
 import { PhotoThumb } from '@/features/equipment/PhotoThumb'
 import { usePhotoThumbs } from '@/features/equipment/usePhotoThumbs'
 import { tx, tf } from '@/lib/i18n'
-
-function itemsLabel(count: number) {
-  if (count === 1) return tx('1 položka')
-  if (count >= 2 && count <= 4) return tf('{0} položky', count)
-  return tf('{0} položiek', count)
-}
 
 const FILTER_KEY = 'rigtrack.orders.filter'
 
@@ -41,9 +56,9 @@ export function OrdersListPage() {
   const company = useCompany().active!
   const allowed = can(company, 'orders.view')
   const members = useMembers(company.companyId)
-  const [filter, setFilter] = useState<OrderFilter>(savedFilter)
+  const { filter, setFilter } = useLinkedFilter(orderFilterFromLink, savedFilter, ORDER_LINK_KEYS)
   const set = (patch: Partial<OrderFilter>) => setFilter((current) => ({ ...current, ...patch }))
-  const [more, setMore] = useState(() => [filter.orderedBy, filter.forWhom, filter.source, filter.year, filter.flag].some(Boolean))
+  const [more, setMore] = useState(false)
   useEffect(() => {
     try {
       sessionStorage.setItem(FILTER_KEY, JSON.stringify(filter))
@@ -63,10 +78,20 @@ export function OrdersListPage() {
 
   const all = orders.data ?? []
   const visible = filterOrders(all, filter)
+  const suppliers = supplierNames(all)
   const years = [...new Set(all.map((order) => order.orderedAt.slice(0, 4)))].sort().reverse()
   const orderers = [...new Set(all.map((order) => order.orderedBy).filter((id): id is string => Boolean(id)))]
   const filtered = JSON.stringify({ ...filter, sort: '' }) !== JSON.stringify({ ...NO_ORDER_FILTER, sort: '' })
-  const extra = [filter.orderedBy, filter.forWhom, filter.source, filter.year, filter.flag].filter(Boolean).length
+  const supplier = suppliers.find((name) => supplierKey(name) === supplierKey(filter.supplier)) ?? ''
+  // Čo je nastavené pod tlačidlom Filter.
+  const active: [string, Partial<OrderFilter>][] = [
+    ...(filter.orderedBy ? [[memberName(members.data, filter.orderedBy) || tx('bývalý člen'), { orderedBy: '' }]] : []),
+    ...(filter.forWhom ? [[tx(filter.forWhom === 'us' ? 'Pre nás' : 'Nie pre nás'), { forWhom: '' }]] : []),
+    ...(filter.supplier ? [[supplier || filter.supplier, { supplier: '' }]] : []),
+    ...(filter.source ? [[tx(SOURCE_LABELS[filter.source]), { source: '' }]] : []),
+    ...(filter.year ? [[filter.year, { year: '' }]] : []),
+    ...(filter.flag ? [[tx(ORDER_FLAG_LABELS[filter.flag]), { flag: '' }]] : []),
+  ] as [string, Partial<OrderFilter>][]
   const sums = orderStats(visible)
 
   if (!allowed) {
@@ -110,7 +135,7 @@ export function OrdersListPage() {
           />
           <div className="flex flex-wrap items-end gap-2">
             <Button variant="outline" size="sm" aria-expanded={more} onClick={() => setMore(!more)}>
-              <SlidersHorizontal className="size-4" aria-hidden />{tx('Filter')}{extra > 0 && ` (${extra})`}
+              <SlidersHorizontal className="size-4" aria-hidden />{tx('Filter')}{active.length > 0 && ` (${active.length})`}
             </Button>
             <SelectField label={tx('Triediť')} hideLabel className="w-60" value={filter.sort} onChange={(e) => set({ sort: e.target.value as OrderFilter['sort'] })}>
               {ORDER_SORTS.map((sort) => (
@@ -135,6 +160,14 @@ export function OrdersListPage() {
                 <option value="us">{tx('Pre nás')}</option>
                 <option value="others">{tx('Nie pre nás')}</option>
               </SelectField>
+              <SelectField label={tx('Obchod')} value={supplier} onChange={(e) => set({ supplier: e.target.value })}>
+                <option value="">{tx('Všetky obchody')}</option>
+                {suppliers.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </SelectField>
               <SelectField label={tx('Zdroj')} value={filter.source} onChange={(e) => set({ source: e.target.value as OrderFilter['source'] })}>
                 <option value="">{tx('Obchod aj bazár')}</option>
                 <option value="shop">{SOURCE_LABELS.shop}</option>
@@ -150,11 +183,15 @@ export function OrdersListPage() {
               </SelectField>
               <SelectField label={tx('Iné')} value={filter.flag} onChange={(e) => set({ flag: e.target.value as OrderFilter['flag'] })}>
                 <option value="">{tx('Bez ohľadu')}</option>
-                <option value="noInvoice">{tx('Bez faktúry')}</option>
-                <option value="noStock">{tx('Nepridané do techniky')}</option>
+                {ORDER_FLAGS.map((flag) => (
+                  <option key={flag} value={flag}>
+                    {tx(ORDER_FLAG_LABELS[flag])}
+                  </option>
+                ))}
               </SelectField>
             </div>
           )}
+          {!more && <FilterChips chips={active} onClear={set} />}
           <p className="text-sm text-muted-foreground">
             {visible.length} z {all.length}{' '}{tx('· pre nás')}{' '}{formatTotals(sums.totals)}
             {Object.keys(sums.forOthers).length > 0 && tf(' · nie pre nás {0}', formatTotals(sums.forOthers))}
@@ -172,7 +209,7 @@ export function OrdersListPage() {
       ) : all.length === 0 ? (
         <div className="rounded-xl border border-dashed bg-surface px-6 py-16 text-center">
           <p className="font-medium">{tx('Zatiaľ tu nie je žiadna objednávka')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{tx('Začnite tlačidlom Pridať.')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tx('Začnite tlačidlom Pridať. Faktúry a dobropisy z Thomannu sa dajú nahrať aj viaceré naraz.')}</p>
         </div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-surface">
@@ -193,18 +230,9 @@ export function OrdersListPage() {
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
-                  {(order.forUs === false || order.addToStock === false || order.hasInvoice === false) && (
-                    <span className="mt-1 flex flex-wrap gap-1">
-                      {order.forUs === false && (
-                        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">{tx('nie pre nás')}{order.forWhom && `: ${order.forWhom}`}
-                        </span>
-                      )}
-                      {order.addToStock === false && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{tx('nie do techniky')}</span>}
-                      {order.hasInvoice === false && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{tx('bez faktúry')}</span>}
-                    </span>
-                  )}
+                  <OrderLabels order={order} />
                 </span>
-                <span className="shrink-0 font-medium">{formatMoney(order.total, order.currency)}</span>
+                <span className="shrink-0 font-medium">{formatMoney(netTotal(order), order.currency)}</span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
@@ -212,5 +240,25 @@ export function OrdersListPage() {
         </ul>
       )}
     </>
+  )
+}
+
+/** Čím sa nákup líši od bežného: pre koho bol, čo sa z neho vrátilo, že nie je v technike alebo nemá faktúru. */
+function OrderLabels({ order }: { order: OrderSummary }) {
+  const others = othersOf(order)
+  if (others.length === 0 && !order.credited && order.addToStock !== false && order.hasInvoice !== false) return null
+  const names = others.map((share) => share.whom).filter(Boolean).join(', ')
+  return (
+    <span className="mt-1 flex flex-wrap gap-1">
+      {others.length > 0 && (
+        <span className="rounded-md bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">
+          {order.forUs === false ? tx('nie pre nás') : tx('časť nie pre nás')}
+          {names && `: ${names}`}
+        </span>
+      )}
+      {Boolean(order.credited) && <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{tf('dobropis −{0}', formatMoney(order.credited!, order.currency))}</span>}
+      {order.addToStock === false && <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{tx('nie do techniky')}</span>}
+      {order.hasInvoice === false && <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{tx('bez faktúry')}</span>}
+    </span>
   )
 }

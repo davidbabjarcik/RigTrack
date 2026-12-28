@@ -6,6 +6,7 @@ import { useCompany } from '@/features/companies/company-context'
 import { EventStatusBadge } from '@/features/events/EventStatusBadge'
 import { LoanStatusBadge } from '@/features/loans/LoanStatusBadge'
 import { loanPricing } from '@/features/loans/model'
+import { PartnerPurchases } from '@/features/orders/PartnerPurchases'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { usePartners } from './api'
@@ -129,6 +130,8 @@ export function PartnerDetailPage() {
           </ul>
         </section>
       )}
+
+      {can(company, 'orders.view') && <PartnerPurchases companyId={companyId} partnerId={partner.id} />}
     </>
   )
 }

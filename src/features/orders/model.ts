@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { EQUIPMENT_KINDS } from '@/features/equipment/model'
 import { formatMoney } from '@/lib/format'
-import { tf } from '@/lib/i18n'
+import { tf, tx } from '@/lib/i18n'
 
 export const CURRENCIES = ['EUR', 'CZK', 'USD', 'GBP'] as const
 
 // Zodpovedá režimom funkcie create_order v migráciách.
-export const ITEM_MODES = ['separate', 'bulk', 'existing', 'link', 'none'] as const
+export const ITEM_MODES = ['separate', 'bulk', 'existing', 'link', 'none', 'covered', 'shipping'] as const
 export type ItemMode = (typeof ITEM_MODES)[number]
 
 export const MODE_LABELS: Record<ItemMode, string> = {
@@ -15,7 +15,12 @@ export const MODE_LABELS: Record<ItemMode, string> = {
   existing: 'Pripočítať k existujúcej technike',
   link: 'Už to mám v technike – len prepojiť (faktúra ku kusom)',
   none: 'Nepridávať do techniky (len evidovať nákup)',
+  covered: 'Set, náhrada alebo platba vopred (technika je z iného riadku)',
+  shipping: 'Doprava, poštovné alebo poplatok',
 }
+
+/** Položky, z ktorých technika nevzniká nikdy, nech je pri nákupe nastavené čokoľvek. */
+export const NOTHING_ADDED: readonly ItemMode[] = ['link', 'covered', 'shipping']
 
 /** Najviac kusov, ktoré sa dajú naraz založiť ako samostatné položky. */
 export const MAX_SEPARATE = 200
@@ -89,13 +94,21 @@ export const orderSchema = z.object({
   /** Nie pre nás: kúpené pre klienta / kolegu – nezaráta sa do našich nákladov. */
   forUs: z.boolean().optional(),
   forWhom: text(120).optional(),
+  /** Firma z kontaktov, pre ktorú to bolo; meno ostáva v `forWhom`. */
+  forPartnerId: z.string().nullable().optional(),
   /** Vypnuté = žiadna položka sa nepridá do techniky. */
   addToStock: z.boolean().optional(),
   hasInvoice: z.boolean().optional(),
+  /** Suma podľa dokladu a zľava na ňom; vyplní ich načítanie z PDF. */
+  documentTotal: z.number().min(0).nullable().optional(),
+  discount: z.number().min(0).optional(),
 })
 
 export type OrderFormValues = z.infer<typeof orderSchema>
 export type OrderItemValues = OrderFormValues['items'][number]
+
+/** Údaje o nákupe, ktoré platia, kým ich človek nezmení. */
+export const newOrderFlags = (userId: string) => ({ orderedBy: userId, forUs: true, forWhom: '', forPartnerId: null, addToStock: true, hasInvoice: true })
 
 export const EMPTY_ITEM: OrderItemValues = {
   name: '',
@@ -119,6 +132,13 @@ export function supplierProductUrl(supplier: string, articleNumber: string) {
   return `https://www.thomann.de/intl/search_dir.html?sw=${encodeURIComponent(code)}`
 }
 
+/** „1 položka“, „3 položky“, „8 položiek“ */
+export function itemsLabel(count: number) {
+  if (count === 1) return tx('1 položka')
+  if (count >= 2 && count <= 4) return tf('{0} položky', count)
+  return tf('{0} položiek', count)
+}
+
 /** Súčet v centoch, aby sa nesčítavali chyby zaokrúhlenia desatinných čísel. */
 export function orderTotal(items: { quantity: number; unitPrice: number }[]) {
   const cents = items.reduce((sum, item) => {
@@ -126,6 +146,16 @@ export function orderTotal(items: { quantity: number; unitPrice: number }[]) {
     return sum + (Number.isFinite(line) ? line : 0)
   }, 0)
   return cents / 100
+}
+
+/**
+ * Suma podľa dokladu, kým sa od nej riadky líšia len zaokrúhlením cien za kus (najviac pol centa na kus).
+ * Keď človek riadky zmenil, suma dokladu už neplatí a ráta sa ich súčet.
+ */
+export function exactTotal(items: { quantity: number; unitPrice: number }[], documentTotal: number | null | undefined) {
+  if (documentTotal == null) return null
+  const pieces = items.reduce((sum, item) => sum + (Number.isFinite(item.quantity) ? item.quantity : 0), 0)
+  return Math.abs(orderTotal(items) - documentTotal) <= pieces * 0.005 + 0.02 ? documentTotal : null
 }
 
 /** Čo sa s tovarom daného kódu urobilo naposledy; predvolí sa to aj pri ďalšom importe. */
@@ -157,7 +187,34 @@ export type OrderSummary = {
   forWhom?: string
   addToStock?: boolean
   hasInvoice?: boolean
+  /** Z 0230: doprava a poplatky, zľava na doklade a vrátené dobropismi; bez migrácie nula. */
+  shipping?: number
+  discount?: number
+  credited?: number
+  forPartnerId?: string | null
+  /** Kto a kedy zmenil údaje nákupu po zapísaní (0231). */
+  editedAt?: string | null
+  editedByName?: string
+  /** Položky, ktoré neboli pre nás; undefined = databáza ich ešte nepozná (0231). */
+  others?: PurchaseShare[]
 }
+
+/** Časť nákupu pre niekoho iného. */
+export type PurchaseShare = { whom: string; partnerId: string | null; amount: number }
+
+const round = (amount: number) => Math.round(amount * 100) / 100
+
+/** Koľko nákup naozaj stál: suma dokladu bez dobropisov. */
+export const netTotal = (order: Pick<OrderSummary, 'total' | 'credited'>) => round(order.total - (order.credited ?? 0))
+
+/** Čo z nákupu nebolo pre nás a pre koho: celý nákup, alebo jeho jednotlivé položky. */
+export function othersOf(order: OrderSummary): PurchaseShare[] {
+  if (order.forUs === false) return [{ whom: order.forWhom ?? '', partnerId: order.forPartnerId ?? null, amount: netTotal(order) }]
+  return order.others ?? []
+}
+
+/** Koľko nákup stál nás: bez dobropisov a bez toho, čo bolo pre niekoho iného. */
+export const ourCost = (order: OrderSummary) => Math.max(0, round(netTotal(order) - othersOf(order).reduce((sum, share) => sum + share.amount, 0)))
 
 export const ORDER_SORTS = ['ordered_desc', 'ordered_asc', 'created_desc', 'created_asc', 'total_desc', 'total_asc'] as const
 export type OrderSort = (typeof ORDER_SORTS)[number]
@@ -170,6 +227,15 @@ export const ORDER_SORT_LABELS: Record<OrderSort, string> = {
   total_asc: 'Najnižšia cena',
 }
 
+export const ORDER_FLAGS = ['noInvoice', 'noStock', 'credited', 'shipping', 'discount'] as const
+export const ORDER_FLAG_LABELS: Record<(typeof ORDER_FLAGS)[number], string> = {
+  noInvoice: 'Bez faktúry',
+  noStock: 'Nepridané do techniky',
+  credited: 'S dobropisom',
+  shipping: 'S dopravou alebo poplatkom',
+  discount: 'So zľavou',
+}
+
 export type OrderFilter = {
   search: string
   orderedBy: string
@@ -177,12 +243,43 @@ export type OrderFilter = {
   forWhom: '' | 'us' | 'others'
   source: '' | OrderSource
   year: string
-  /** „noInvoice“ = bez faktúry, „noStock“ = nepridané do techniky. */
-  flag: '' | 'noInvoice' | 'noStock'
+  /** Názov obchodu či bazáru; veľkosť písmen nerozhoduje. */
+  supplier: string
+  /** „noInvoice“ = bez faktúry, „noStock“ = nepridané do techniky, „credited“ = s dobropisom, „shipping“ = s dopravou. */
+  flag: '' | (typeof ORDER_FLAGS)[number]
   sort: OrderSort
 }
 
-export const NO_ORDER_FILTER: OrderFilter = { search: '', orderedBy: '', forWhom: '', source: '', year: '', flag: '', sort: 'ordered_desc' }
+export const NO_ORDER_FILTER: OrderFilter = { search: '', orderedBy: '', forWhom: '', source: '', year: '', supplier: '', flag: '', sort: 'ordered_desc' }
+
+export const ORDER_LINK_KEYS = ['q', 'supplier', 'year', 'flag', 'for', 'by'] as const
+
+/** Filter z odkazu v štatistikách, napr. /orders?supplier=Thomann&year=2026; bez parametrov null. */
+export function orderFilterFromLink(params: URLSearchParams): OrderFilter | null {
+  if (!ORDER_LINK_KEYS.some((key) => params.has(key))) return null
+  return {
+    ...NO_ORDER_FILTER,
+    search: params.get('q') ?? '',
+    supplier: params.get('supplier') ?? '',
+    orderedBy: params.get('by') ?? '',
+    year: /^\d{4}$/.test(params.get('year') ?? '') ? params.get('year')! : '',
+    flag: ORDER_FLAGS.find((flag) => flag === params.get('flag')) ?? '',
+    forWhom: (['us', 'others'] as const).find((value) => value === params.get('for')) ?? '',
+  }
+}
+
+/** Odkaz na zoznam nákupov s nastaveným filtrom; prázdne hodnoty sa vynechajú. */
+export function ordersLink(filter: Partial<Record<(typeof ORDER_LINK_KEYS)[number], string>>) {
+  const params = new URLSearchParams(Object.entries(filter).filter(([, value]) => value))
+  return params.size > 0 ? `/orders?${params}` : '/orders'
+}
+
+/** Ten istý obchod napísaný rôzne („THOMANN“, „Thomann “) sa ráta spolu. */
+export const supplierKey = (name: string) => name.trim().toLowerCase()
+
+/** Obchody a bazáre, v ktorých firma nakupovala, podľa abecedy. */
+export const supplierNames = (orders: OrderSummary[]) =>
+  [...new Map(orders.map((order) => [supplierKey(order.supplier), order.supplier.trim()])).values()].sort((a, b) => a.localeCompare(b, 'sk'))
 
 const plainText = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -191,17 +288,19 @@ export function filterOrders(orders: OrderSummary[], filter: OrderFilter) {
   const found = orders.filter((order) => {
     if (filter.orderedBy && order.orderedBy !== filter.orderedBy) return false
     if (filter.forWhom === 'us' && order.forUs === false) return false
-    if (filter.forWhom === 'others' && order.forUs !== false) return false
+    if (filter.forWhom === 'others' && othersOf(order).length === 0) return false
     if (filter.source && order.source !== filter.source) return false
     if (filter.year && !order.orderedAt.startsWith(filter.year)) return false
+    if (filter.supplier && supplierKey(order.supplier) !== supplierKey(filter.supplier)) return false
     if (filter.flag === 'noInvoice' && order.hasInvoice !== false) return false
     if (filter.flag === 'noStock' && order.addToStock !== false) return false
-    const haystack = plainText([order.supplier, order.seller, order.orderNumber, order.note, order.forWhom].join(' '))
+    if ((filter.flag === 'credited' || filter.flag === 'shipping' || filter.flag === 'discount') && !order[filter.flag]) return false
+    const haystack = plainText([order.supplier, order.seller, order.orderNumber, order.note, ...othersOf(order).map((share) => share.whom)].join(' '))
     return words.every((word) => haystack.includes(word))
   })
   const [field, direction] = filter.sort.split('_') as ['ordered' | 'created' | 'total', 'asc' | 'desc']
   const sign = direction === 'asc' ? 1 : -1
-  const key = (order: OrderSummary) => (field === 'ordered' ? order.orderedAt : field === 'created' ? (order.createdAt ?? order.orderedAt) : order.total)
+  const key = (order: OrderSummary) => (field === 'ordered' ? order.orderedAt : field === 'created' ? (order.createdAt ?? order.orderedAt) : netTotal(order))
   return [...found].sort((a, b) => {
     const x = key(a)
     const y = key(b)
@@ -209,53 +308,86 @@ export function filterOrders(orders: OrderSummary[], filter: OrderFilter) {
   })
 }
 
-export type OrderStats = {
-  count: number
-  /** Súčty podľa meny (objednávky môžu byť v rôznych menách). */
-  totals: Record<string, number>
-  forOthers: Record<string, number>
-  byMonth: { month: string; totals: Record<string, number>; count: number }[]
-  bySupplier: { name: string; totals: Record<string, number>; count: number }[]
-  byOrderer: { id: string | null; totals: Record<string, number>; count: number }[]
+/** Súčty podľa meny – nákupy môžu byť v rôznych menách. */
+export type Totals = Record<string, number>
+type Group = { count: number; totals: Totals }
+type Extras = { shipping: Totals; credited: Totals; discount: Totals }
+
+export type PurchaseYear = Group & Extras & {
+  year: string
+  /** Obchod, v ktorom sa v tom roku minulo najviac. */
+  topSupplier: string
 }
 
-const addTo = (totals: Record<string, number>, currency: string, amount: number) => {
-  totals[currency] = Math.round(((totals[currency] ?? 0) + amount) * 100) / 100
+export type OrderStats = Extras & {
+  /** Nákupy pre nás, aj keď niektoré ich položky boli pre iných. */
+  oursCount: number
+  /** Minuté pre nás po odrátaní dobropisov. */
+  totals: Totals
+  /** Kúpené pre iných, spolu a podľa toho, pre koho. */
+  forOthers: Totals
+  byRecipient: (Group & { name: string; partnerId: string | null })[]
+  byYear: PurchaseYear[]
+  byMonth: (Group & { month: string })[]
+  bySupplier: (Group & { name: string })[]
+  byOrderer: (Group & { id: string | null })[]
 }
 
-/** Štatistiky objednávok: súčty (pre nás aj nie pre nás), po mesiacoch, dodávateľoch a objednávateľoch. */
-export function orderStats(orders: OrderSummary[]): OrderStats {
-  const stats: OrderStats = { count: orders.length, totals: {}, forOthers: {}, byMonth: [], bySupplier: [], byOrderer: [] }
-  const months = new Map<string, OrderStats['byMonth'][number]>()
-  const suppliers = new Map<string, OrderStats['bySupplier'][number]>()
-  const orderers = new Map<string | null, OrderStats['byOrderer'][number]>()
-  for (const order of orders) {
-    if (order.forUs === false) {
-      addTo(stats.forOthers, order.currency, order.total)
-      continue
-    }
-    addTo(stats.totals, order.currency, order.total)
-    const month = order.orderedAt.slice(0, 7)
-    const m = months.get(month) ?? { month, totals: {}, count: 0 }
-    addTo(m.totals, order.currency, order.total)
-    m.count += 1
-    months.set(month, m)
-    const supplierKey = order.supplier.trim().toLowerCase()
-    const s = suppliers.get(supplierKey) ?? { name: order.supplier.trim(), totals: {}, count: 0 }
-    addTo(s.totals, order.currency, order.total)
-    s.count += 1
-    suppliers.set(supplierKey, s)
-    const who = order.orderedBy ?? null
-    const o = orderers.get(who) ?? { id: who, totals: {}, count: 0 }
-    addTo(o.totals, order.currency, order.total)
-    o.count += 1
-    orderers.set(who, o)
+function sumUp(rows: { currency: string; amount: number }[]) {
+  const totals: Totals = {}
+  for (const { currency, amount } of rows) if (amount) totals[currency] = round((totals[currency] ?? 0) + amount)
+  return totals
+}
+
+function groupBy<T, K>(rows: T[], keyOf: (row: T) => K) {
+  const groups = new Map<K, T[]>()
+  for (const row of rows) {
+    const found = groups.get(keyOf(row))
+    if (found) found.push(row)
+    else groups.set(keyOf(row), [row])
   }
-  const main = (totals: Record<string, number>) => totals.EUR ?? Object.values(totals)[0] ?? 0
-  stats.byMonth = [...months.values()].sort((a, b) => b.month.localeCompare(a.month))
-  stats.bySupplier = [...suppliers.values()].sort((a, b) => main(b.totals) - main(a.totals))
-  stats.byOrderer = [...orderers.values()].sort((a, b) => main(b.totals) - main(a.totals))
-  return stats
+  return [...groups]
+}
+
+/** Suma, podľa ktorej sa radí: eurá, inak prvá mena. */
+export const mainAmount = (totals: Totals) => totals.EUR ?? Object.values(totals)[0] ?? 0
+const byAmount = (a: Group, b: Group) => mainAmount(b.totals) - mainAmount(a.totals)
+
+const sumOf = (orders: OrderSummary[], amountOf: (order: OrderSummary) => number) => sumUp(orders.map((order) => ({ currency: order.currency, amount: amountOf(order) })))
+const group = (orders: OrderSummary[]): Group => ({ count: orders.length, totals: sumOf(orders, ourCost) })
+const extras = (orders: OrderSummary[]): Extras => ({
+  shipping: sumOf(orders, (order) => order.shipping ?? 0),
+  credited: sumOf(orders, (order) => order.credited ?? 0),
+  discount: sumOf(orders, (order) => order.discount ?? 0),
+})
+const suppliersOf = (orders: OrderSummary[]) =>
+  groupBy(orders, (order) => supplierKey(order.supplier))
+    .map(([, found]) => ({ name: found[0].supplier.trim(), ...group(found) }))
+    .sort(byAmount)
+
+/** Štatistiky nákupov: súčty (pre nás aj pre iných), po rokoch, mesiacoch, obchodoch a objednávateľoch. */
+export function orderStats(orders: OrderSummary[]): OrderStats {
+  const ours = orders.filter((order) => order.forUs !== false)
+  const shares = orders.flatMap((order) => othersOf(order).map((share) => ({ ...share, currency: order.currency })))
+  return {
+    oursCount: ours.length,
+    totals: group(ours).totals,
+    ...extras(ours),
+    forOthers: sumUp(shares),
+    byRecipient: groupBy(shares, (share) => share.partnerId ?? plainText(share.whom).trim())
+      .map(([, found]) => ({ name: found[0].whom, partnerId: found[0].partnerId, count: found.length, totals: sumUp(found) }))
+      .sort(byAmount),
+    byYear: groupBy(ours, (order) => order.orderedAt.slice(0, 4))
+      .map(([year, found]) => ({ year, ...group(found), ...extras(found), topSupplier: suppliersOf(found)[0].name }))
+      .sort((a, b) => b.year.localeCompare(a.year)),
+    byMonth: groupBy(ours, (order) => order.orderedAt.slice(0, 7))
+      .map(([month, found]) => ({ month, ...group(found) }))
+      .sort((a, b) => b.month.localeCompare(a.month)),
+    bySupplier: suppliersOf(ours),
+    byOrderer: groupBy(ours, (order) => order.orderedBy ?? null)
+      .map(([id, found]) => ({ id, ...group(found) }))
+      .sort(byAmount),
+  }
 }
 
 export type OrderLine = {
@@ -268,9 +400,55 @@ export type OrderLine = {
   equipment: { equipmentId: string; quantity: number; unitNumbers: number[] }[]
   /** Ako položka súvisí s technikou (0083: „link“ = prepojená s existujúcou bez pripočítania). */
   mode: ItemMode
+  /** Dodatočne označená ako kúpená pre niekoho iného (0231). */
+  forUs: boolean
+  /** Koľko kusov preto odišlo z techniky. */
+  takenOut: number
+  forWhom: string
+  forPartnerId: string | null
+  editedAt: string | null
+  editedByName: string
 }
 
-export type OrderDetail = OrderSummary & { lines: OrderLine[] }
+export type StockEffect = { name: string; taken: number; left: number }
+
+/** Čo sa stane s technikou, keď položky neboli pre nás; `left` 0 = ide do koša. Prepojená technika ostáva. */
+export function stockEffects(lines: Pick<OrderLine, 'mode' | 'forUs' | 'equipment'>[], equipment: { id: string; name: string; quantity: number }[]): StockEffect[] {
+  const taken = new Map<string, number>()
+  for (const line of lines) {
+    if (!line.forUs || !['separate', 'bulk', 'existing'].includes(line.mode)) continue
+    for (const link of line.equipment) taken.set(link.equipmentId, (taken.get(link.equipmentId) ?? 0) + link.quantity)
+  }
+  const effects: StockEffect[] = []
+  for (const [id, count] of taken) {
+    const piece = equipment.find((item) => item.id === id)
+    if (!piece) continue
+    const effect = { name: piece.name, taken: Math.min(count, piece.quantity), left: Math.max(0, piece.quantity - count) }
+    // Kusy evidované zvlášť majú rovnaký názov, v zozname stačí ich počet.
+    const same = effect.left === 0 && effects.find((other) => other.name === effect.name && other.left === 0)
+    if (same) same.taken += effect.taken
+    else effects.push(effect)
+  }
+  return effects
+}
+
+/** Dobropis k nákupu: koľko sa vrátilo a za čo. Počet kusov v technike nemení. */
+export type OrderCredit = {
+  id: string
+  number: string
+  creditedOn: string
+  amount: number
+  /** Tovar sa vrátil dodávateľovi, alebo ostal u nás; null = neuvedené. */
+  goodsReturned: boolean | null
+  items: CreditItem[]
+  note: string
+}
+
+export type CreditItem = { name: string; articleNumber: string; quantity: number; amount: number }
+
+export type CreditValues = Omit<OrderCredit, 'id'>
+
+export type OrderDetail = OrderSummary & { lines: OrderLine[]; credits: OrderCredit[] }
 
 export type Purchase = {
   orderId: string

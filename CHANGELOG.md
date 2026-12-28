@@ -5,6 +5,26 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.16 – 28. 12. 2026
+
+- **Viac faktúr a dobropisov naraz.** Do novej objednávky pretiahnete viac PDF faktúr z Thomannu alebo celý priečinok.
+  Zoznam ukáže, čo je pripravené, čo treba skontrolovať a čo už v objednávkach je. Vybrané sa uloží naraz a dobropis sa
+  pripíše k svojej faktúre.
+- **Dobropisy pri nákupoch.** K objednávke pridáte dobropis z PDF alebo ručne. Cena nákupu sa o vrátenú sumu zníži,
+  počty v technike sa nezmenia.
+- **Nebolo pre nás.** Cez Upraviť môžete celý nákup alebo jednu položku aj po mesiacoch označiť, že nebola pre firmu.
+  Technika z nej odíde z evidencie, suma sa prestane rátať do nákladov a pri nákupe ostane, kto a kedy ho upravil. Omyl
+  sa dá vrátiť.
+- **Pre koho sa kupovalo.** Vyberiete člena firmy, firmu alebo osobu z kontaktov, prípadne napíšete meno. Firma
+  z kontaktov má nákupy pre ňu aj na svojej stránke.
+- **Štatistiky nákupov po rokoch:** koľko sa minulo, z ktorého obchodu najviac, koľko stála doprava, koľko sa vrátilo
+  dobropismi a ušetrilo zľavami. Súhrn je aj v Štatistikách a v ročnej správe. Klik na číslo otvorí nákupy, z ktorých je.
+- V zozname objednávok sa dá filtrovať podľa obchodu, dopravy, dobropisu a zľavy. Zapnuté filtre vidno aj pri zatvorenom
+  paneli.
+- Opravy: import faktúry už nevynechá žiadny riadok a suma sedí s dokladom na cent, aj keď je na ňom zľava. Nákup ďalších
+  kusov číslovanej techniky zvýši jej počet. Na vlastnom serveri (NAS) sa už načíta knižnica na čítanie PDF.
+- Databáza: migrácie 0230 a 0231.
+
 ### 14.15 – 28. 12. 2026
 
 - **Vlastnú techniku človeka už firma nezmaže úplne.** Keď admin alebo CEO zmaže techniku či case, ktorý patrí

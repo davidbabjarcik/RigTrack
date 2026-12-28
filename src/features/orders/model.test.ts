@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_ITEM, orderSchema, orderTotal, restockItems, supplierProductUrl } from './model'
+import { EMPTY_ITEM, exactTotal, orderSchema, orderTotal, restockItems, stockEffects, supplierProductUrl } from './model'
 
 const order = (items: object[]) => ({
   source: 'shop',
@@ -33,6 +33,33 @@ describe('orderTotal', () => {
 
   it('ignores rows that are still being typed', () => {
     expect(orderTotal([{ quantity: NaN, unitPrice: 5 }, { quantity: 2, unitPrice: 5 }])).toBe(10)
+  })
+})
+
+describe('exactTotal', () => {
+  it('trusts the document while the lines differ only by rounding', () => {
+    const lines = [{ quantity: 3, unitPrice: 33.33 }]
+    expect(exactTotal(lines, 100)).toBe(100)
+    expect(exactTotal([...lines, { quantity: 1, unitPrice: 5 }], 100)).toBeNull()
+    expect(exactTotal(lines, undefined)).toBeNull()
+  })
+})
+
+describe('stockEffects', () => {
+  const gear = [{ id: 'mic1', name: 'Mikrofón', quantity: 1 }, { id: 'mic2', name: 'Mikrofón', quantity: 1 }, { id: 'cable', name: 'Kábel', quantity: 10 }]
+  const line = (mode: 'separate' | 'bulk' | 'existing' | 'link', equipment: [string, number][], forUs = true) => ({ mode, forUs, equipment: equipment.map(([equipmentId, quantity]) => ({ equipmentId, quantity, unitNumbers: [] })) })
+
+  it('says what goes to the bin and what only loses pieces', () => {
+    expect(stockEffects([line('separate', [['mic1', 1], ['mic2', 1]]), line('bulk', [['cable', 4]]), line('existing', [['cable', 2]])], gear)).toEqual([
+      { name: 'Mikrofón', taken: 2, left: 0 },
+      { name: 'Kábel', taken: 6, left: 4 },
+    ])
+  })
+
+  it('leaves out linked gear, lines already marked and gear that is gone', () => {
+    expect(stockEffects([line('link', [['cable', 4]]), line('bulk', [['cable', 4]], false), line('separate', [['gone', 1]])], gear)).toEqual([])
+    // Kusov už je menej, než koľko sa kúpilo: odíde všetko, čo ostalo.
+    expect(stockEffects([line('bulk', [['cable', 12]])], gear)).toEqual([{ name: 'Kábel', taken: 10, left: 0 }])
   })
 })
 

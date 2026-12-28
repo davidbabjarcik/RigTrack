@@ -5,6 +5,27 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.16
+
+- **Several invoices and credit notes at once.** Drag several Thomann PDF invoices or a whole folder into a new order.
+  The list shows what is ready, what needs a check and what is already in your orders. The selected documents are saved
+  together and each credit note is added to its invoice.
+- **Credit notes on purchases.** Add a credit note to an order from a PDF or by hand. The cost of the purchase goes down
+  by the refunded amount; equipment quantities stay the same.
+- **It was not for us.** With Edit you can mark a whole purchase or a single item as not bought for the company, even
+  months later. Its gear leaves your equipment, the amount no longer counts towards your costs and the purchase keeps a
+  note of who edited it and when. A mistake can be undone.
+- **Who it was bought for.** Choose a company member, a company or a person from contacts, or type a name. A company from
+  contacts also shows the purchases made for it on its own page.
+- **Purchase statistics by year:** how much you spent, which shop you bought from most, what shipping cost, how much came
+  back through credit notes and how much discounts saved. A summary is also in Statistics and in the yearly report.
+  Clicking a number opens the purchases behind it.
+- The order list can be filtered by shop, shipping, credit note and discount. Active filters stay visible when the panel
+  is closed.
+- Fixes: invoice import no longer skips any line, and the total matches the document to the cent even with a discount.
+  Buying more pieces of numbered equipment raises its quantity. Self-hosted installs (NAS) now load the PDF reader.
+- Database: migrations 0230 and 0231.
+
 ### 14.15
 
 - **A company can no longer delete a person's own gear completely.** When an admin or CEO deletes equipment or a case

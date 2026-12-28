@@ -27,6 +27,8 @@ export const ENTITIES: Record<string, { label: string; path?: string }> = {
   cases: { label: 'case', path: '/cases' },
   loans: { label: 'výpožičku', path: '/loans' },
   orders: { label: 'objednávku', path: '/orders' },
+  order_credits: { label: 'dobropis' },
+  order_items: { label: 'položku nákupu' },
   vehicles: { label: 'vozidlo', path: '/vehicles' },
   service_records: { label: 'servisný záznam', path: '/service' },
   events: { label: 'event', path: '/events' },
@@ -76,10 +78,21 @@ const COLUMN_LABELS: Record<string, string> = {
   technician: 'technik',
   client: 'klient',
   venue: 'miesto',
+  ordered_by: 'kto objednal',
+  for_us: 'či bolo pre nás',
+  for_whom: 'pre koho',
+  for_partner_id: 'prepojený kontakt',
+  has_invoice: 'faktúra',
 }
 
+/** Kto a kedy zmenil, je v zázname aj tak. */
+const OWN_STAMPS = ['edited_at', 'edited_by_name']
+
 export function describeChanges(changed: string[]) {
-  return changed.map((column) => tx(COLUMN_LABELS[column]) ?? column).join(', ')
+  return changed
+    .filter((column) => !OWN_STAMPS.includes(column))
+    .map((column) => tx(COLUMN_LABELS[column]) ?? column)
+    .join(', ')
 }
 
 /** Odkaz na záznam, ak ešte existuje (zmazané záznamy odkaz nemajú). */

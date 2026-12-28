@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { useBlocker } from 'react-router-dom'
+import { LeaveGuard } from '@/components/feedback/LeaveGuard'
 import { Button } from '@/components/ui/button'
 import { tf, tx } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -69,17 +69,6 @@ function TextCell<T>({ column, value, label, cell, listId, invalid, onCommit, on
       }}
     />
   )
-}
-
-/** Odchod na inú stránku s neuloženými zmenami sa najprv potvrdí. */
-function LeaveGuard() {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname)
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return
-    if (window.confirm(tx('Zahodiť neuložené zmeny?'))) blocker.proceed()
-    else blocker.reset()
-  }, [blocker])
-  return null
 }
 
 /**
@@ -172,7 +161,7 @@ export function SheetEditor<T>({ label, columns, initial, next, pasted, isBlank,
 
   return (
     <div>
-      {dirty && !saving && <LeaveGuard />}
+      {dirty && !saving && <LeaveGuard question={tx('Zahodiť neuložené zmeny?')} />}
       {sizes && (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor={`${id}-size`} className="font-medium">{sizes.label}</label>

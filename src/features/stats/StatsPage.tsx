@@ -30,6 +30,8 @@ import { useEvents } from '@/features/events/useEvents'
 import { payback } from '@/features/equipment/payback'
 import { idleEquipment } from '@/features/equipment/idle'
 import { fetchEventRatings, ratingKeys, ratingSummary } from '@/features/events/ratingApi'
+import { fetchOrders, orderKeys } from '@/features/orders/api'
+import { formatTotals, orderStats, ordersLink } from '@/features/orders/model'
 import { fetchPayments, payoutKeys } from '@/features/payouts/api'
 import { can } from '@/lib/permissions'
 import { SelectField } from '@/components/ui/field'
@@ -222,6 +224,8 @@ export function StatsPage() {
   // Odmeny: databáza vráti všetky (s oprávnením) alebo len moje.
   const payments = useQuery({ queryKey: payoutKeys.list(companyId), queryFn: () => fetchPayments(companyId) })
   const income = useQuery({ queryKey: ['company', companyId, 'income'], queryFn: () => fetchCompanyIncome(companyId), enabled: canIncome })
+  const canOrders = can(company, 'orders.view')
+  const orders = useQuery({ queryKey: orderKeys.list(companyId), queryFn: () => fetchOrders(companyId), enabled: canOrders, retry: false })
   const events = useEvents(companyId)
   const ratings = useQuery({ queryKey: ratingKeys.list(companyId), queryFn: () => fetchEventRatings(companyId), retry: false })
   const members = useMembers(companyId)
@@ -291,7 +295,10 @@ export function StatsPage() {
   const incomeNet = sum(yearIncome.map((payment) => ({ amount: bothBases(payment).net ?? payment.amount })))
   const payoutTotal = sum(yearPayments)
   const payoutPaid = sum(yearPayments.filter((payment) => payment.paidAt))
-  const years = moneyYears([...allPayments.map((payment) => payment.happenedOn), ...(income.data ?? []).map((payment) => payment.receivedOn), todayIso()])
+  const allOrders = orders.data ?? []
+  const purchases = orderStats(allOrders.filter((order) => inYear(order.orderedAt, year)))
+  const linkYear = year === 'all' ? '' : year
+  const years = moneyYears([...allPayments.map((payment) => payment.happenedOn), ...(income.data ?? []).map((payment) => payment.receivedOn), ...allOrders.map((order) => order.orderedAt), todayIso()])
   const amounts = (list: { happenedOn: string; amount: number }[]) => list.map((payment) => ({ date: payment.happenedOn, amount: payment.amount }))
   const memberTotals = new Map<string, number>()
   for (const payment of yearPayments) memberTotals.set(payment.memberId, (memberTotals.get(payment.memberId) ?? 0) + payment.amount)
@@ -335,6 +342,24 @@ export function StatsPage() {
     'money.mineByMonth': <Ranking title={tx('Moje najlepšie mesiace')} rows={byMonth(amounts(myPayments))} format={money} empty={tx('Zatiaľ nemáte zapísané žiadne odmeny.')} />,
     'money.mineByYear': (
       <Ranking title={tx('Moje zárobky podľa rokov')} rows={byYear(amounts(allPayments.filter((payment) => payment.memberId === userId)))} format={money} empty={tx('Zatiaľ nemáte zapísané žiadne odmeny.')} />
+    ),
+    'money.purchases': <Tile label={tx('Nákupy')} value={formatTotals(purchases.totals)} hint={tf('objednávky: {0}, {1}', purchases.oursCount, period)} to={ordersLink({ year: linkYear, for: 'us' })} />,
+    'money.purchaseShipping': <Tile label={tx('Doprava pri nákupoch')} value={formatTotals(purchases.shipping)} hint={period} to={ordersLink({ year: linkYear, flag: 'shipping' })} />,
+    'money.purchasesByShop': (
+      <Ranking
+        title={tf('Nákupy podľa obchodov {0}', period)}
+        rows={purchases.bySupplier.filter((row) => (row.totals.EUR ?? 0) > 0).slice(0, 10).map((row) => ({ id: row.name, label: `${row.name} (${row.count}×)`, value: row.totals.EUR, to: ordersLink({ year: linkYear, supplier: row.name }) }))}
+        format={money}
+        empty={tx('Žiadne zapísané nákupy.')}
+      />
+    ),
+    'money.purchasesByYear': (
+      <Ranking
+        title={tx('Nákupy po rokoch')}
+        rows={orderStats(allOrders).byYear.map((row) => ({ id: row.year, label: `${row.year} (${row.count}×)`, value: row.totals.EUR ?? 0, to: ordersLink({ year: row.year, for: 'us' }) }))}
+        format={money}
+        empty={tx('Žiadne zapísané nákupy.')}
+      />
     ),
     'equipment.items': <Tile label={tx('Položiek')} value={String(stats.equipment.items)} hint={tf('{0} kusov', stats.equipment.pieces)} to={gearLink('/equipment?all=1')} />,
     'equipment.availability': (

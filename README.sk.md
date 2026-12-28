@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.15-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.16-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -22,8 +22,8 @@ cases a sklad, plánuje akcie s posádkou a pack listom a pripraví podklady, kt
 input list, stage plán, synoptiku, HF plán, site plán a harmonogram. Beží v prehliadači na počítači aj na mobile,
 dá sa pridať na plochu a jeden účet obslúži viac firiem – každá vidí len svoje dáta.
 
-Som Slovák, preto RigTrack vzniká aj v slovenčine: appka je po slovensky aj po anglicky (podľa jazyka prehliadača,
-dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
+Som Slovák, preto RigTrack vzniká aj v slovenčine: appka je po slovensky aj po anglicky (pri prvom otvorení sa opýta
+a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 ## Ako to vyzerá
 
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.16** | Viac faktúr a dobropisov naraz, štatistiky nákupov po rokoch, nákupy, ktoré neboli pre vás |
 | **14.15** | Vlastná technika človeku ostane, aj keď ju firma zmaže |
 | **14.14** | Technika požičaná od inej firmy v evente, aj v pack liste a nákladoch |
 | **14.13** | Dostupnosť techniky po dňoch |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.9** | Ochrana pred zahltením upozorneniami a e-mailmi |
 | **14.8** | Bezpečnosť: prísnejšie prístupy medzi firmami; aktualizácia databázy nevracia staré pravidlá |
 | **14.7** | Input list ponúkne len mikrofóny a stojany, ktoré ešte máte voľné; druhy stojanov |
-| **14.6** | Input list, výstupy a DMX patch ako tabuľka (veľká ako váš pult) s vkladaním z Excelu a Google tabuliek |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -137,7 +137,8 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 
 - Opravy a kontroly s prílohami a nákladmi, adresár servisov.
 - Vozidlá: STK, EK, diaľničná známka, poistky, tankovanie a nákladný priestor.
-- Nákupy s položkami, z ktorých vzniká technika; import faktúr z Thomannu, nákupy z bazárov.
+- Nákupy s položkami, z ktorých vzniká technika: import viacerých faktúr a dobropisov z Thomannu naraz, nákupy z bazárov,
+  nákupy pre niekoho iného a ročné štatistiky podľa obchodov, dopravy a zliav.
 
 ### Ponuky, zmluvy a faktúry
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CompanyEvent } from '@/features/events/model'
+import type { OrderSummary } from '@/features/orders/model'
 import { yearReport, yearReportYear } from './model'
 
 const event = (patch: Partial<CompanyEvent>) =>
@@ -23,6 +24,21 @@ describe('yearReport', () => {
     expect(report.events?.months[6].events).toBe(1)
     expect(report.money).toMatchObject({ income: 1000, payouts: 200, orders: undefined })
     expect(report.service).toBeUndefined()
+  })
+
+  it('counts purchases for us after credit notes, with shipping and the shop with the highest amount', () => {
+    const order = (patch: Partial<OrderSummary>) =>
+      ({ id: 'o', source: 'shop', supplier: 'Obchod A', orderedAt: '2026-05-01', currency: 'EUR', total: 0, forUs: true, shipping: 0, credited: 0, ...patch }) as OrderSummary
+    const { money } = yearReport({
+      year: '2026',
+      orders: [
+        order({ total: 300, shipping: 10, credited: 50 }),
+        order({ id: 'p', supplier: 'Obchod B', total: 400, others: [{ whom: 'Klient', partnerId: null, amount: 100 }] }),
+        order({ id: 'q', supplier: 'Obchod C', total: 900, forUs: false, others: [{ whom: 'Klient', partnerId: null, amount: 900 }] }),
+        order({ id: 'r', total: 5000, orderedAt: '2025-12-31' }),
+      ],
+    })
+    expect(money).toMatchObject({ orders: 550, shipping: 10, topSupplier: 'Obchod B' })
   })
 })
 

@@ -43,6 +43,7 @@ export const BACKUP_FILES: { file: string; tables: { table: string; sheet: strin
       { table: 'orders', sheet: 'Objednávky' },
       { table: 'order_items', sheet: 'Položky' },
       { table: 'order_item_equipment', sheet: 'Technika z položiek' },
+      { table: 'order_credits', sheet: 'Dobropisy' },
     ],
   },
   { file: 'Wantlist.xlsx', tables: [{ table: 'shopping_items', sheet: 'Wantlist' }] },

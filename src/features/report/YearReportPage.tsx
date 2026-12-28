@@ -22,11 +22,12 @@ import { tx, tf } from '@/lib/i18n'
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec']
 
-function Tile({ label, value }: { label: string; value: ReactNode }) {
+function Tile({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="rounded-xl border bg-surface p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
+      {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
     </div>
   )
 }
@@ -152,12 +153,18 @@ export function YearReportPage() {
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">{tx('Peniaze')}</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {report.money.income !== undefined && <Tile label={tx('Príjmy z akcií')} value={formatMoney(report.money.income, 'EUR')} />}
-              {report.money.orders !== undefined && <Tile label={tx('Nákupy techniky')} value={formatMoney(report.money.orders, 'EUR')} />}
+              {report.money.orders !== undefined && (
+                <Tile
+                  label={tx('Nákupy techniky')}
+                  value={formatMoney(report.money.orders, 'EUR')}
+                  hint={report.money.topSupplier && tf('najviac {0}, doprava {1}', report.money.topSupplier, formatMoney(report.money.shipping ?? 0, 'EUR'))}
+                />
+              )}
               {report.money.payouts !== undefined && <Tile label={tx('Odmeny ľuďom')} value={formatMoney(report.money.payouts, 'EUR')} />}
               {report.money.income !== undefined && <Tile label={tx('Príjmy − výdavky')} value={formatMoney(report.money.income - spent, 'EUR')} />}
               {report.incidents && <Tile label={tx('Náklady na škody')} value={formatMoney(report.incidents.cost, 'EUR')} />}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">{tx('Nákupy len v eurách a len tie „pre nás“. Výdavky zahŕňajú nákupy techniky a odmeny.')}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{tx('Nákupy len v eurách, len tie „pre nás“ a po odrátaní dobropisov. Výdavky zahŕňajú nákupy techniky a odmeny.')}</p>
           </section>
         )}
         {!money && <p className="text-sm text-muted-foreground">{tx('Peniaze v ročnej správe vidí len ten, komu ich admin povolí (Oprávnenia → Ročná správa).')}</p>}

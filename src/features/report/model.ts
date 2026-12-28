@@ -3,7 +3,7 @@ import { purchaseDates, isGone } from '@/features/equipment/model'
 import type { CompanyEvent } from '@/features/events/model'
 import type { Incident } from '@/features/incidents/api'
 import type { OfficePurchase } from '@/features/office/api'
-import type { OrderSummary } from '@/features/orders/model'
+import { orderStats, type OrderSummary } from '@/features/orders/model'
 import type { ServiceRecord } from '@/features/service/model'
 import type { Task } from '@/features/tasks/model'
 
@@ -51,7 +51,7 @@ export function yearReport(input: ReportInput) {
   const service = input.service?.filter((record) => inYear(record.happenedOn))
   const incidents = input.incidents?.filter((item) => inYear(item.occurredOn))
   const doneTasks = input.tasks?.filter((task) => task.status === 'done' && inYear(task.dueOn ?? task.createdAt ?? ''))
-  const ordersForUs = input.orders?.filter((order) => order.forUs !== false && inYear(order.orderedAt))
+  const purchases = input.orders && orderStats(input.orders.filter((order) => inYear(order.orderedAt)))
   const categories = new Map<string, number>()
   for (const task of doneTasks ?? []) categories.set(task.category || 'bez kategórie', (categories.get(task.category || 'bez kategórie') ?? 0) + 1)
 
@@ -76,7 +76,9 @@ export function yearReport(input: ReportInput) {
     tasks: doneTasks && { done: doneTasks.length, categories: [...categories.entries()].sort((a, b) => b[1] - a[1]) },
     money: {
       income: input.income && round(input.income.filter((item) => inYear(item.receivedOn)).reduce((sum, item) => sum + item.amount, 0)),
-      orders: ordersForUs && round(ordersForUs.filter((order) => order.currency === 'EUR').reduce((sum, order) => sum + order.total, 0)),
+      orders: purchases && (purchases.totals.EUR ?? 0),
+      shipping: purchases && (purchases.shipping.EUR ?? 0),
+      topSupplier: purchases?.bySupplier[0]?.name,
       office: input.office && round(input.office.filter((item) => inYear(item.boughtOn)).reduce((sum, item) => sum + item.price, 0)),
       payouts: input.payouts && round(input.payouts.filter((item) => inYear(item.happenedOn)).reduce((sum, item) => sum + item.amount, 0)),
     },

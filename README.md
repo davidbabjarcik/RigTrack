@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.15-f59e0b)
+![version](https://img.shields.io/badge/version-14.16-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ open and can be switched any time), while printed documents are in Slovak for no
 
 | Version | What's new |
 |---|---|
+| **14.16** | Several invoices and credit notes at once, purchase statistics by year, purchases that were not for you |
 | **14.15** | People keep their own gear even when a company deletes it |
 | **14.14** | Gear hired from another company on the event, with pack list and costs |
 | **14.13** | Availability of equipment day by day |
@@ -78,7 +79,6 @@ open and can be switched any time), while printed documents are in Slovak for no
 | **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
 | **14.7** | The input list only offers microphones and stands you still have free; stand types |
-| **14.6** | Input list, outputs and DMX patch editable as a table sized like your desk, paste from Excel and Google Sheets |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -141,7 +141,8 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 
 - Repairs and inspections with attachments and costs, directory of service companies.
 - Vehicles: roadworthiness and emission tests, motorway vignette, insurance, refuelling and cargo space.
-- Purchases with items that become equipment; import of Thomann invoices, second-hand purchases.
+- Purchases with items that become equipment: several Thomann invoices and credit notes imported at once, second-hand
+  purchases, purchases made for someone else, and yearly statistics by shop, shipping and discounts.
 
 ### Quotes, contracts and invoices
 
