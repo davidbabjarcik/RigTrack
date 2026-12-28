@@ -807,7 +807,7 @@ export function isSimpleKind(kind: EquipmentKind, category = '') {
   return kind === 'general' && /k[aá]bel|k[aá]bl|cable|spotreb|consum/.test(plainText(category))
 }
 
-const plainText = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+export const plainText = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 /** Zásoba klesla na nastavenú hranicu: treba dokúpiť. */
 export function needsRestock(item: Pick<Equipment, 'quantity' | 'minQuantity'>) {

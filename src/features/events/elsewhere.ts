@@ -9,6 +9,7 @@ export type BusyGear = { equipmentId: string; quantity: number; startsOn: string
 export const elsewhereKeys = {
   crew: (companyId: string, from: string, to: string) => ['company', companyId, 'elsewhere', 'crew', from, to] as const,
   gear: (companyId: string, from: string, to: string) => ['company', companyId, 'elsewhere', 'gear', from, to] as const,
+  periods: (companyId: string, from: string, to: string) => ['company', companyId, 'elsewhere', 'periods', from, to] as const,
 }
 
 export async function fetchCrewBusyElsewhere(companyId: string, from: string, to: string): Promise<BusyMember[]> {
@@ -30,4 +31,15 @@ export function useCrewBusyElsewhere(companyId: string, from: string, to: string
 
 export function useGearBusyElsewhere(companyId: string, from: string, to: string) {
   return useQuery({ queryKey: elsewhereKeys.gear(companyId, from, to), queryFn: () => fetchGearBusyElsewhere(companyId, from, to), retry: false, staleTime: 60_000 })
+}
+
+/** To isté po jednotlivých termínoch – pre prehľad dostupnosti po dňoch (0227). */
+export async function fetchGearPeriodsElsewhere(companyId: string, from: string, to: string): Promise<BusyGear[]> {
+  const { data, error } = await getSupabase().rpc('gear_busy_elsewhere_periods', { _company_id: companyId, _from: from, _to: to })
+  if (error) throw error
+  return (data as { equipment_id: string; quantity: number; starts_on: string; ends_on: string }[]).map((row) => ({ equipmentId: row.equipment_id, quantity: row.quantity, startsOn: row.starts_on, endsOn: row.ends_on }))
+}
+
+export function useGearPeriodsElsewhere(companyId: string, from: string, to: string) {
+  return useQuery({ queryKey: elsewhereKeys.periods(companyId, from, to), queryFn: () => fetchGearPeriodsElsewhere(companyId, from, to), retry: false, staleTime: 60_000 })
 }

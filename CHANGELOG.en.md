@@ -5,6 +5,13 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.13
+
+- **Availability by day.** Equipment has a new Availability button: a table shows how many pieces are free on each day
+  (2, 4 or 8 weeks), based on events, loans and service. Missing pieces are red, and clicking a number shows where the
+  gear is.
+- Database: migration 0227.
+
 ### 14.12
 
 - **Discounts for longer rentals.** A company sets its steps in Settings, for example 10% from 3 days. The discount is

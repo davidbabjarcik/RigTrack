@@ -36,6 +36,7 @@ const printBatch = lazyPage(() => import('@/features/print/PrintBatchPage').then
 const notes = lazyPage(() => import('@/features/notes/NotesPage').then((m) => m.NotesPage))
 const soldPrint = lazyPage(() => import('@/features/equipment/SoldPrintPage').then((m) => m.SoldPrintPage), 'equipment.edit')
 const ampPresets = lazyPage(() => import('@/features/equipment/AmpPresetsPrintPage').then((m) => m.AmpPresetsPrintPage), 'equipment.view')
+const availability = lazyPage(() => import('@/features/equipment/AvailabilityPage').then((m) => m.AvailabilityPage), 'equipment.view')
 const inventoryPoster = lazyPage(() => import('@/features/equipment/InventoryPosterPage').then((m) => m.InventoryPosterPage), 'equipment.view')
 const equipmentGroup = lazyPage(() => import('@/features/equipment/EquipmentGroupPage').then((m) => m.EquipmentGroupPage), 'equipment.view')
 const equipmentForm = lazyPage(() => import('@/features/equipment/EquipmentFormPage').then((m) => m.EquipmentFormPage), 'equipment.view')
@@ -234,6 +235,7 @@ export const routes: RouteObject[] = [
               { path: 'equipment/faults', lazy: eventFaults },
               { path: 'equipment/group', lazy: equipmentGroup },
               { path: 'equipment/poster', lazy: inventoryPoster },
+              { path: 'equipment/availability', lazy: availability },
               { path: 'notes', lazy: notes },
               { path: 'print', lazy: printQueue },
               { path: 'print/batch', lazy: printBatch },

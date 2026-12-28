@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.13 – 28. 12. 2026
+
+- **Dostupnosť techniky po dňoch.** V Technike pribudlo tlačidlo Dostupnosť: tabuľka ukazuje, koľko kusov je voľných
+  v jednotlivé dni (2, 4 alebo 8 týždňov) podľa eventov, výpožičiek a servisu. Chýbajúce kusy sú červené a po kliknutí
+  na číslo vidno, kde technika je.
+- Databáza: migrácia 0227.
+
 ### 14.12 – 28. 12. 2026
 
 - **Zľavy za dlhší prenájom.** V Nastaveniach si firma zadá stupne, napríklad od 3 dní 10 %. Zľava sa podľa počtu dní

@@ -35,6 +35,14 @@ describe('conflicts across companies', () => {
     expect(await t.as('other', `select * from public.gear_busy_elsewhere($1, '2026-11-12', '2026-11-15')`, [b])).toEqual([])
   })
 
+  it('lists the same gear per term for the day overview, only to members who may see events', async () => {
+    const q = `select equipment_id, quantity, starts_on::text as s, ends_on::text as e from public.gear_busy_elsewhere_periods($1, '2026-11-01', '2026-11-30')`
+    expect(await t.as('boss', q, [a])).toEqual([{ equipment_id: mine, quantity: 2, s: '2026-11-10', e: '2026-11-12' }])
+    expect(await t.as('other', q, [a])).toEqual([])
+    expect(await t.as('boss', `select * from public.gear_busy_elsewhere_periods($1, '2026-01-01', '2028-01-01')`, [a])).toEqual([])
+    await expect(t.as(null, q, [a])).rejects.toThrow(/permission denied/)
+  })
+
   it('ignores sample events of a demo company', async () => {
     const demo = (await t.as('jano', 'select public.create_demo_company() as id'))[0]?.id
     expect(demo).toBeTruthy()
