@@ -7,6 +7,8 @@ import { tf } from '@/lib/i18n'
 
 /** Riadok ceny v časti: technika zo skladu (cena z cenníka prenájmu) alebo vlastná položka (napr. doprava). */
 export type OfferLine = { id: string; equipmentId: string | null; label: string; quantity: number; days: number; unitPrice: number; /** Zľava za dlhší prenájom v %. */ discountPct?: number }
+/** Od koho je požičaný riadok ceny. Ukladá sa mimo častí ponuky, aby ho klient cez odkaz nedostal. */
+export type HiredFrom = { partnerId: string | null; supplier: string }
 /** Ako sa ráta cena časti: napísaná ručne, alebo súčet riadkov (technika a vlastné položky). */
 export type PriceMode = 'manual' | 'lines'
 
@@ -67,6 +69,8 @@ export type Offer = {
   serviceDates: string
   issuedOn: string
   sections: OfferPart[]
+  /** Požičané riadky ceny podľa ich id. */
+  hired: Record<string, HiredFrom>
   vatMode: VatMode
   vatPct: number
   totalOverride: number | null
@@ -151,8 +155,18 @@ export function sumPrices(sections: OfferPart[]) {
   return Math.round(summaryRows(sections).reduce((sum, row) => sum + (row.price ?? 0), 0) * 100) / 100
 }
 
+/** Riadky ceny zo všetkých častí a podčastí, ktoré sa naozaj rátajú. */
+export const pricedLines = (sections: OfferPart[]) =>
+  sections.flatMap((section) => [section, ...section.parts]).filter((part) => part.priceMode === 'lines').flatMap((part) => part.lines)
+
+/** Dodávatelia len pre riadky, ktoré v ponuke ešte sú. */
+export function keepHired(sections: OfferPart[], hired: Record<string, HiredFrom>) {
+  const ids = new Set(sections.flatMap((section) => [section, ...section.parts]).flatMap((part) => part.lines.map((line) => line.id)))
+  return Object.fromEntries(Object.entries(hired).filter(([id]) => ids.has(id)))
+}
+
 /** Riadky „6 × Názov“ z techniky eventu (voliteľne len vybrané druhy), zoskupené podľa názvu. */
-export function itemsFromEquipment(lines: EventEquipment[], equipment: Equipment[], kinds?: string[]) {
+export function itemsFromEquipment(lines: EventEquipment[], equipment: Equipment[], kinds?: string[], hired: { name: string; quantity: number }[] = []) {
   const counts = new Map<string, number>()
   for (const line of lines) {
     const item = equipment.find((candidate) => candidate.id === line.equipmentId)
@@ -160,6 +174,7 @@ export function itemsFromEquipment(lines: EventEquipment[], equipment: Equipment
     const name = [item.manufacturer, item.model].filter(Boolean).join(' ') || item.name
     counts.set(name, (counts.get(name) ?? 0) + line.quantity)
   }
+  for (const item of hired) counts.set(item.name, (counts.get(item.name) ?? 0) + item.quantity)
   return [...counts]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'sk'))
     .map(([name, count]) => `${count} × ${name}`)

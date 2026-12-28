@@ -10,6 +10,7 @@ import { useCompany } from '@/features/companies/company-context'
 import { useCompanyProfile } from '@/features/companies/profile'
 import { memberName, useMembers } from '@/features/companies/useMembers'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
+import { useHiredGear } from '@/features/events/hired'
 import { eventDates } from '@/features/events/plan'
 import { useEvents } from '@/features/events/useEvents'
 import { fetchTemplates as fetchEventTemplates, templateKeys as eventTemplateKeys } from '@/features/events/templates'
@@ -35,7 +36,9 @@ import {
   type OfferPart,
   type OfferStatus,
   type VatMode,
+  pricedLines,
 } from './model'
+import type { HireContext } from './HiredGearForm'
 import { OfferActions } from './OfferActions'
 import { PartEditor } from './PartEditor'
 import { tx, tf } from '@/lib/i18n'
@@ -69,6 +72,7 @@ export function OfferEditorPage() {
     const event = events.data?.find((item) => item.id === params.get('event'))
     const today = todayIso()
     initial = {
+      hired: {},
       eventId: event?.id ?? null,
       number: numberFromDate(today),
       status: 'draft',
@@ -143,16 +147,25 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
   const keepTemplate = useMutation({ mutationFn: (part: OfferPart) => saveTemplate(companyId, part), onSettled: () => queryClient.invalidateQueries({ queryKey: offerKeys.templates(companyId) }) })
 
   const event = events.data?.find((item) => item.id === draft.eventId)
+  const hiredGear = useHiredGear(companyId, draft.eventId ?? '')
   const days = event ? eventDates(event.startsOn, event.endsOn).length : 1
   const tiers = discountTiers(prefs.data?.rentalDiscounts)
   // Technika zo šablóny eventu (napr. Ukážková svadba), keď ponuka nie je k eventu alebo event techniku nemá.
   const eventTemplate = eventTemplates.data?.find((item) => item.id === templateId)
+  const eventHired = hiredGear.data ?? []
   const eventItems =
-    event && equipment.data && event.equipment.length > 0
-      ? itemsFromEquipment(event.equipment, equipment.data)
+    event && equipment.data && (event.equipment.length > 0 || eventHired.length > 0)
+      ? itemsFromEquipment(event.equipment, equipment.data, undefined, eventHired)
       : eventTemplate && equipment.data
         ? itemsFromEquipment(eventTemplate.data.equipment, equipment.data) || undefined
         : undefined
+  const lines = pricedLines(draft.sections)
+  const hire: HireContext = {
+    from: draft.hired,
+    onFrom: (lineId, from) => setDraft((current) => ({ ...current, hired: { ...current.hired, [lineId]: from } })),
+    suggestions: eventHired.filter((item) => !lines.some((line) => line.label === item.name && draft.hired[line.id]?.supplier === item.supplier)),
+    partners: partners.data ?? [],
+  }
   const sum = sumPrices(draft.sections)
   const total = draft.totalOverride ?? sum
   const remaining = draft.budget === null ? null : Math.round((draft.budget - sum) * 100) / 100
@@ -262,7 +275,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
               ))}
             </SelectField>
           )}
-          {templateId && !(event && event.equipment.length > 0) && (
+          {templateId && !(event && (event.equipment.length > 0 || eventHired.length > 0)) && (
             <p className="self-end pb-2 text-sm text-muted-foreground sm:col-span-2">{tx('Techniku zo šablóny doplníte v časti ponuky tlačidlom „Pridať techniku z eventu“.')}</p>
           )}
           <Field label={tx('Podujatie')} className="sm:col-span-2" maxLength={200} value={draft.title} onChange={(e) => set({ title: e.target.value })} />
@@ -390,6 +403,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
               tiers={tiers}
               remaining={remaining}
               eventItems={eventItems}
+              hire={hire}
               onChange={(next) => setSections(draft.sections.map((item) => (item.id === part.id ? next : item)))}
               onRemove={() => setSections(draft.sections.filter((item) => item.id !== part.id))}
               onMove={(direction) => move(index, direction)}

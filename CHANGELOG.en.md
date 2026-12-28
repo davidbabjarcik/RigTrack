@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.18
+
+- **Assigning codes in bulk.** In Equipment, Assign codes lets you pick several kinds of gear, for example cables, and
+  assign tags or barcodes to them one after another. Move to the next kind with the arrow or by scanning its QR label.
+- **Gear from another company in a quote.** Add hired gear to the price, by hand or from the event. The client does not
+  see the supplier in the quote. When you create an event from the quote, the hired gear is added there too.
+- **Fix:** when the camera did not start, the button for taking a photo of a QR code was invisible in light mode.
+
 ### 14.17
 
 - **Barcodes and RFID tags.** Assign a code or tag that is already on the equipment, a single piece or a case. The

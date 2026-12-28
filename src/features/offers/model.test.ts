@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bulletLines, emptyPart, itemsFromEquipment, numberFromDate, partCode, priceLabel, sumPrices, summaryRows } from './model'
+import { bulletLines, emptyPart, itemsFromEquipment, keepHired, newLine, numberFromDate, partCode, pricedLines, priceLabel, sumPrices, summaryRows } from './model'
 
 describe('offers', () => {
   it('codes parts A, B and sub-parts A1, A2', () => {
@@ -53,5 +53,22 @@ describe('offer price modes', () => {
     expect(partPrice(part)).toBe(229.82)
     expect(partDiscount(part)).toBe(19.98)
     expect(partDiscount({ ...part, priceMode: 'manual' })).toBe(0)
+  })
+})
+
+describe('technika od inej firmy', () => {
+  const line = newLine({ label: 'Subwoofer', quantity: 2, unitPrice: 40 })
+  const sections = [{ ...emptyPart('Zvuk'), priceMode: 'lines' as const, parts: [{ ...emptyPart('Basy'), priceMode: 'lines' as const, lines: [line] }] }]
+  const from = { partnerId: null, supplier: 'Ukážková požičovňa' }
+
+  it('dodávateľ ostane len pri riadkoch, ktoré v ponuke sú', () => {
+    expect(keepHired(sections, { [line.id]: from, zmazany: from })).toEqual({ [line.id]: from })
+  })
+  it('rátajú sa riadky z podčastí, nie z častí s ručnou cenou', () => {
+    expect(pricedLines(sections)).toEqual([line])
+    expect(pricedLines([{ ...sections[0].parts[0], priceMode: 'manual' }])).toEqual([])
+  })
+  it('zoznam z eventu obsahuje aj požičané', () => {
+    expect(itemsFromEquipment([], [], undefined, [{ name: 'Subwoofer', quantity: 2 }])).toBe('2 × Subwoofer')
   })
 })

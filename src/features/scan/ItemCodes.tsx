@@ -1,41 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Barcode, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { useCases } from '@/features/cases/useCases'
-import { caseTitle } from '@/features/cases/model'
-import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
-import type { Equipment } from '@/features/equipment/model'
 import { tf, tx } from '@/lib/i18n'
-import { isProductCode, isUsableCode, nextUnitWithoutCode, normalizeCode, type ItemCode } from './codes'
-import { units } from './inventory'
-import { addItemCode, codeKeys, deleteItemCode, useItemCodes } from './codesApi'
-import { parseQr } from './qr'
+import { codesByUnit, useAssignCode, type CodeTarget } from './assignCode'
+import type { ItemCode } from './codes'
+import { codeKeys, deleteItemCode } from './codesApi'
 
 const LiveScanner = lazy(() => import('./LiveScanner').then((module) => ({ default: module.LiveScanner })))
 
 type Props = {
   companyId: string
   canEdit: boolean
-  /** Technika (prípadne jeden jej kus), alebo case. */
-  target: { equipment: Equipment; unit: number | null } | { caseId: string }
+  target: CodeTarget
 }
 
 /** Čiarové kódy a RFID čipy nalepené na technike alebo case. Pri technike po kusoch dostane každý kus svoj. */
 export function ItemCodes({ companyId, canEdit, target }: Props) {
   const queryClient = useQueryClient()
   const [scanning, setScanning] = useState(false)
-  const codes = useItemCodes(companyId)
-  const cases = useCases(companyId)
-  // Na meno veci, ktorá už kód má.
-  const all = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: scanning })
-  // Čipy z RFID čítačky prichádzajú rýchlo za sebou, zoznam z databázy by nestíhal.
-  const added = useRef<ItemCode[]>([])
+  const { codes, assign, forget } = useAssignCode(companyId, scanning)
   const remove = useMutation({
     mutationFn: deleteItemCode,
-    onSuccess: (_, id) => {
-      added.current = added.current.filter((item) => item.id !== id)
-    },
+    onSuccess: (_, id) => forget(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: codeKeys.list(companyId) }),
   })
 
@@ -43,42 +30,12 @@ export function ItemCodes({ companyId, canEdit, target }: Props) {
   const focusUnit = 'equipment' in target ? target.unit : null
   const caseId = 'caseId' in target ? target.caseId : null
   const isMine = (item: ItemCode) => (equipment ? item.equipmentId === equipment.id : item.caseId === caseId)
-  const byUnit = Boolean(equipment?.trackUnits && equipment.quantity > 1)
+  const byUnit = equipment !== null && codesByUnit(equipment)
   const mine = (codes.data ?? [])
     .filter((item) => isMine(item) && (focusUnit === null || item.unit === null || item.unit === focusUnit))
     .sort((a, b) => (a.unit ?? 0) - (b.unit ?? 0) || a.code.localeCompare(b.code))
 
-  const nameOf = (item: ItemCode) => {
-    if (item.caseId) {
-      const box = cases.data?.find((candidate) => candidate.id === item.caseId)
-      return box ? caseTitle(box) : tx('case v koši')
-    }
-    const name = all.data?.find((candidate) => candidate.id === item.equipmentId)?.name ?? tx('technika v koši')
-    return item.unit ? `${name} #${item.unit}` : name
-  }
-
-  const assign = async (text: string): Promise<string> => {
-    if (parseQr(text)) return tx('✗ Toto je QR štítok z RigTracku, ten sa priraďovať nemusí.')
-    const code = normalizeCode(text)
-    if (!isUsableCode(code)) return tx('✗ Kód musí mať 3 až 200 znakov.')
-    const saved = codes.data ?? []
-    const known = [...saved, ...added.current.filter((item) => !saved.some((other) => other.id === item.id))]
-    const holder = known.find((item) => item.code === code)
-    if (holder) return tf(isMine(holder) ? 'Tento kód už je uložený: {0}' : '✗ Tento kód už má {0}.', nameOf(holder))
-    // Kód výrobku z obalu majú všetky kusy rovnaký, preto patrí celej položke.
-    const product = isProductCode(code)
-    let unit: number | null = null
-    if (equipment && byUnit && !product) {
-      unit = focusUnit ?? nextUnitWithoutCode(units(equipment), known.filter(isMine))
-      if (unit === null) return tx('✗ Každý kus už svoj kód má.')
-    }
-    try {
-      added.current.push(await addItemCode(companyId, { code, equipmentId: equipment?.id ?? null, unit, caseId }))
-    } catch (error) {
-      return (error as { code?: string }).code === '23505' ? tx('✗ Tento kód už má iná technika alebo case, možno v koši.') : tx('✗ Kód sa neuložil. Skúste to znova.')
-    }
-    return unit ? tf('✓ Kus #{0} má kód {1}', unit, code) : tf('✓ Uložené: {0}', code)
-  }
+  const scan = (text: string) => assign(text, equipment ? { equipment, unit: focusUnit } : { caseId: caseId! })
 
   if (codes.isError || (mine.length === 0 && !canEdit)) return null
   const hint = !equipment
@@ -123,7 +80,7 @@ export function ItemCodes({ companyId, canEdit, target }: Props) {
           <LiveScanner
             title={tx('Priradiť kód')}
             hint={hint}
-            onResult={assign}
+            onResult={scan}
             onClose={() => {
               setScanning(false)
               void queryClient.invalidateQueries({ queryKey: codeKeys.list(companyId) })

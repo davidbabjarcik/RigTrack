@@ -1,7 +1,7 @@
 // Cenové ponuky, vystavovatelia a šablóny častí (0096).
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
-import { EMPTY_CLIENT, EMPTY_ISSUER, normalizePart, type Offer, type OfferClient, type OfferIssuer, type OfferPart, type OfferStatus, type VatMode } from './model'
+import { EMPTY_CLIENT, EMPTY_ISSUER, keepHired, normalizePart, type HiredFrom, type Offer, type OfferClient, type OfferIssuer, type OfferPart, type OfferStatus, type VatMode } from './model'
 
 export const offerKeys = {
   list: (companyId: string) => ['company', companyId, 'offers'] as const,
@@ -33,12 +33,19 @@ type Row = {
   share_token?: string | null
   responded_at?: string | null
   response_note?: string
+  hired?: Record<string, HiredFrom> | null
 }
 const BASE_COLUMNS = 'id, event_id, number, status, client, issuer_id, issuer, budget, title, place, service_dates, issued_on, sections, vat_mode, vat_pct, total_override, notes, author_name, updated_at'
 // Odkaz pre klienta (0097); bez migrácie sa ponuky načítajú bez neho.
 let hasShare = true
-const columns = () => (hasShare ? `${BASE_COLUMNS}, share_token, responded_at, response_note` : BASE_COLUMNS)
-const missingShare = (error: { message?: string } | null) => {
+// Technika od inej firmy v ponuke (0233); bez migrácie sa dodávateľ nenačíta ani neuloží.
+let hasHired = true
+const columns = () => `${BASE_COLUMNS}${hasShare ? ', share_token, responded_at, response_note' : ''}${hasHired ? ', hired' : ''}`
+const missingColumn = (error: { message?: string } | null) => {
+  if (hasHired && error && /\bhired\b/.test(error.message ?? '')) {
+    hasHired = false
+    return true
+  }
   if (hasShare && error && /share_token|responded_at|response_note/.test(error.message ?? '')) {
     hasShare = false
     return true
@@ -61,6 +68,7 @@ const toOffer = (row: Row): Offer => ({
   serviceDates: row.service_dates,
   issuedOn: row.issued_on,
   sections: (row.sections ?? []).map(normalizePart),
+  hired: row.hired ?? {},
   vatMode: row.vat_mode,
   vatPct: Number(row.vat_pct),
   totalOverride: num(row.total_override),
@@ -74,7 +82,7 @@ const toOffer = (row: Row): Offer => ({
 
 export async function fetchOffers(companyId: string): Promise<Offer[]> {
   const { data, error } = await getSupabase().from('quotes').select(columns()).eq('company_id', companyId).order('issued_on', { ascending: false }).order('updated_at', { ascending: false })
-  if (missingShare(error)) return fetchOffers(companyId)
+  if (missingColumn(error)) return fetchOffers(companyId)
   if (error) throw error
   return (data as unknown as Row[]).map(toOffer)
 }
@@ -85,7 +93,7 @@ export function useOffers(companyId: string) {
 
 export async function fetchOffer(companyId: string, id: string): Promise<Offer | null> {
   const { data, error } = await getSupabase().from('quotes').select(columns()).eq('company_id', companyId).eq('id', id).maybeSingle()
-  if (missingShare(error)) return fetchOffer(companyId, id)
+  if (missingColumn(error)) return fetchOffer(companyId, id)
   if (error) throw error
   return data ? toOffer(data as unknown as Row) : null
 }
@@ -110,6 +118,7 @@ export async function saveOffer(companyId: string, id: string | null, offer: Off
     service_dates: offer.serviceDates.trim(),
     issued_on: offer.issuedOn,
     sections: offer.sections,
+    ...(hasHired && { hired: keepHired(offer.sections, offer.hired) }),
     vat_mode: offer.vatMode,
     vat_pct: offer.vatPct,
     total_override: offer.totalOverride,
@@ -119,6 +128,7 @@ export async function saveOffer(companyId: string, id: string | null, offer: Off
   }
   const table = getSupabase().from('quotes')
   const { data, error } = id ? await table.update(row).eq('company_id', companyId).eq('id', id).select('id').single() : await table.insert({ ...row, company_id: companyId }).select('id').single()
+  if (missingColumn(error)) return saveOffer(companyId, id, offer)
   if (error) throw error
   return (data as { id: string }).id
 }
@@ -238,6 +248,7 @@ export async function fetchSharedOffer(token: string): Promise<SharedOffer | nul
     serviceDates: String(row.serviceDates ?? ''),
     issuedOn: String(row.issuedOn ?? ''),
     sections: ((row.sections as Partial<OfferPart>[]) ?? []).map(normalizePart),
+    hired: {},
     vatMode: row.vatMode as VatMode,
     vatPct: Number(row.vatPct ?? 23),
     totalOverride: row.totalOverride === null || row.totalOverride === undefined ? null : Number(row.totalOverride),

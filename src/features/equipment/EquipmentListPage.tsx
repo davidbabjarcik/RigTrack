@@ -1,6 +1,6 @@
 import { LicensesSection } from '@/features/licenses/LicensesPage'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarRange, ChevronDown, ChevronRight, Cpu, ListChecks, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
+import { Barcode, CalendarRange, ChevronDown, ChevronRight, Cpu, ListChecks, Plus, Presentation, Search, TriangleAlert } from 'lucide-react'
 import { openEventFaults, useServiceRequests } from '@/features/requests/api'
 import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -309,6 +309,10 @@ export function EquipmentListPage() {
               {/* Na mobile kratší nápis, aby sa tlačidlá zmestili do jedného riadka. */}
               <span className="sm:hidden" aria-hidden>{tx('Plagát')}</span>
               <span className="max-sm:sr-only">{tx('Plagát inventára')}</span></LinkButton>
+            {canWrite && (
+              <LinkButton to="/codes" variant="outline">
+                <Barcode className="size-4" aria-hidden />{tx('Priradiť kódy')}</LinkButton>
+            )}
             {canWrite && (
               <LinkButton to="/equipment/new">
                 <Plus className="size-4" aria-hidden />{tx('Pridať')}</LinkButton>

@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.18 – 28. 12. 2026
+
+- **Hromadné priradenie kódov.** V Technike cez Priradiť kódy vyberiete viac druhov techniky, napríklad káblov, a čipy
+  alebo čiarové kódy im priraďujete za sebou. Na ďalší druh prejdete šípkou alebo naskenovaním jeho QR štítka.
+- **Technika od inej firmy v cenovej ponuke.** Do ceny pridáte aj požičanú techniku, ručne alebo z eventu. Klient
+  dodávateľa v ponuke neuvidí. Keď z ponuky vytvoríte event, požičaná technika sa zapíše aj tam.
+- **Oprava:** keď sa kamera nespustila, tlačidlo Odfotiť QR kód nebolo v svetlom režime vidieť.
+- Technicky: migrácia 0233 (stĺpec hired v tabuľke quotes).
+
 ### 14.17 – 28. 12. 2026
 
 - **Čiarové kódy a RFID čipy.** Ku technike, jednotlivému kusu alebo case priradíte kód či čip, ktorý už na nich je.

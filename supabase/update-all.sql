@@ -1,4 +1,4 @@
--- RigTrack: aktualizácia databázy – opravné 0071 a 0072 a migrácie 0086 až 0232 v jednom súbore.
+-- RigTrack: aktualizácia databázy – opravné 0071 a 0072 a migrácie 0086 až 0233 v jednom súbore.
 -- Vložte celý súbor do Supabase → SQL Editor a stlačte Run. Spustiť sa dá aj znova (napr. po ďalšej verzii).
 -- Súbor sa generuje príkazom npm run db:update – neupravujte ho ručne.
 
@@ -21862,5 +21862,14 @@ create policy mfa_required on public.item_codes as restrictive for all to authen
 revoke all on public.item_codes from anon, authenticated;
 grant select, delete on public.item_codes to authenticated;
 grant insert (company_id, code, equipment_id, unit_number, case_id) on public.item_codes to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===== 0233_offer_hired_gear.sql =====
+-- Technika požičaná od inej firmy v cenovej ponuke. Dodávateľ je mimo sections, lebo tie vidí klient cez odkaz.
+-- Kľúč = id riadku ceny, hodnota = { partnerId, supplier }.
+alter table public.quotes add column if not exists hired jsonb not null default '{}'::jsonb;
+alter table public.quotes drop constraint if exists quotes_hired_check;
+alter table public.quotes add constraint quotes_hired_check check (jsonb_typeof(hired) = 'object' and char_length(hired::text) <= 50000);
 
 notify pgrst, 'reload schema';

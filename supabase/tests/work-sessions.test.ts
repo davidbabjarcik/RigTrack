@@ -29,6 +29,8 @@ describe('work sessions', () => {
     // Príchod posunieme (ako vedúci) do minulosti, aby mal odchod neskorší čas.
     await t.as('admin', `update public.work_sessions set started_at = now() - interval '3 hours'`)
     await t.as('jano', `update public.work_sessions set paused_at = now(), pause_kind = 'break', break_minutes = 999`)
+    // Bez čakania by pauza mohla skončiť v tej istej milisekunde, teda s nulovou dĺžkou.
+    await new Promise((resolve) => setTimeout(resolve, 20))
     await t.as('jano', `update public.work_sessions set paused_at = null`)
     await t.as('jano', `update public.work_sessions set started_at = now() - interval '9 hours', ended_at = '2020-01-01'`)
     const [row] = await t.as('jano', `select ended_at is not null as done, break_minutes, extract(epoch from (ended_at - started_at))::int / 3600 as hours, edited_by_name from public.work_sessions`)

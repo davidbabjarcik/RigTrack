@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.17-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.18-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.18** | Kódy a RFID čipy priradíte viacerým druhom techniky naraz; požičaná technika v cenovej ponuke |
 | **14.17** | Čiarové kódy a RFID čipy: priradíte ich k technike a skenujete kamerou alebo čítačkou |
 | **14.16** | Viac faktúr a dobropisov naraz, štatistiky nákupov po rokoch, nákupy, ktoré neboli pre vás |
 | **14.15** | Vlastná technika človeku ostane, aj keď ju firma zmaže |
@@ -75,7 +76,6 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.13** | Dostupnosť techniky po dňoch |
 | **14.12** | Zľavy za dlhší prenájom a faktúra za nevrátené veci |
 | **14.11** | Pri prvom otvorení sa appka opýta, či ju chcete po slovensky alebo po anglicky |
-| **14.10** | Anglické snímky; DJ hranie sa v mesačnom kalendári už neukazuje dvakrát; ďalšie preklady do angličtiny |
 | **14.9** | Ochrana pred zahltením upozorneniami a e-mailmi |
 | **14.8** | Bezpečnosť: prísnejšie prístupy medzi firmami; aktualizácia databázy nevracia staré pravidlá |
 

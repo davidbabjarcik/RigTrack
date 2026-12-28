@@ -5,8 +5,11 @@ import { useNavigate } from 'react-router-dom'
 import { Button, LinkButton } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { addEventEquipment, eventKeys, saveEvent, setEventEquipmentQuantity } from '@/features/events/api'
+import { addHiredGear } from '@/features/events/hired'
+import { usePartners } from '@/features/partners/api'
 import { formatDate, todayIso } from '@/lib/format'
 import { offerKeys, saveOffer, shareOffer, sharedOfferUrl, unshareOffer, useOffer, type OfferFields } from './api'
+import { pricedLines } from './model'
 import { tx, tf } from '@/lib/i18n'
 
 /** Pri uloženej ponuke: odkaz pre klienta (potvrdí / odmietne) a vytvorenie eventu z ponuky aj s technikou. */
@@ -14,6 +17,7 @@ export function OfferActions({ companyId, id, draft, canEdit }: { companyId: str
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const offer = useOffer(companyId, id)
+  const partners = usePartners(companyId)
   const [copied, setCopied] = useState(false)
   const [eventForm, setEventForm] = useState<{ startsOn: string; endsOn: string } | null>(null)
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: offerKeys.detail(companyId, id) }), queryClient.invalidateQueries({ queryKey: offerKeys.list(companyId) })])
@@ -46,13 +50,16 @@ export function OfferActions({ companyId, id, draft, canEdit }: { companyId: str
       })
       // Technika z riadkov ceny (zo skladu) ide rovno na event.
       const gear = new Map<string, number>()
-      for (const part of draft.sections.flatMap((section) => [section, ...section.parts])) {
-        if (part.priceMode !== 'lines') continue
-        for (const line of part.lines) if (line.equipmentId && line.quantity > 0) gear.set(line.equipmentId, (gear.get(line.equipmentId) ?? 0) + line.quantity)
-      }
+      const lines = pricedLines(draft.sections)
+      for (const line of lines) if (line.equipmentId && line.quantity > 0) gear.set(line.equipmentId, (gear.get(line.equipmentId) ?? 0) + line.quantity)
       for (const [equipmentId, quantity] of gear) {
         await addEventEquipment(companyId, eventId, equipmentId)
         if (quantity > 1) await setEventEquipmentQuantity(eventId, equipmentId, quantity)
+      }
+      for (const line of lines) {
+        const from = draft.hired[line.id]
+        const quantity = Math.min(10000, Math.round(line.quantity))
+        if (from && quantity > 0 && line.label.trim()) await addHiredGear(companyId, eventId, { partnerId: partners.data?.some((item) => item.id === from.partnerId) ? from.partnerId : null, supplier: from.supplier, name: line.label.trim().slice(0, 120), quantity, note: '' })
       }
       await saveOffer(companyId, id, { ...draft, eventId })
       return eventId
@@ -129,7 +136,7 @@ export function OfferActions({ companyId, id, draft, canEdit }: { companyId: str
             {createEvent.isPending ? tx('Vytváram…') : tx('Vytvoriť event')}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setEventForm(null)}>{tx('Zrušiť')}</Button>
-          <p className="w-full text-xs text-muted-foreground">{tx('Event dostane názov, miesto a klienta z ponuky; technika vybraná zo skladu v cenách sa pridá na event.')}</p>
+          <p className="w-full text-xs text-muted-foreground">{tx('Event dostane názov, miesto a klienta z ponuky; technika v cenách (zo skladu aj od iných firiem) sa pridá na event.')}</p>
         </div>
       )}
       {(share.isError || unshare.isError || createEvent.isError) && <p className="text-sm text-destructive">{tx('Nepodarilo sa. Táto časť databázy ešte nemusí byť pripravená (migrácia 0097).')}</p>}

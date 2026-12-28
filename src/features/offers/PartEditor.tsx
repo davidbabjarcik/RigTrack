@@ -7,6 +7,7 @@ import type { Equipment } from '@/features/equipment/model'
 import { discountFor, withDiscount, type DiscountTier } from '@/features/rental/discounts'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { HiredGearForm, type HireContext, type HiredLine } from './HiredGearForm'
 import { emptyPart, itemsFromLines, lineTotal, newLine, partCode, partPrice, type OfferLine, type OfferPart, type PriceMode } from './model'
 import { tx, tf } from '@/lib/i18n'
 
@@ -22,6 +23,8 @@ type Props = {
   remaining: number | null
   /** Riadky „6 × Názov“ z techniky eventu (ak je ponuka k eventu). */
   eventItems?: string
+  /** Technika od iných firiem. */
+  hire: HireContext
   onChange: (part: OfferPart) => void
   onRemove: () => void
   onMove: (direction: -1 | 1) => void
@@ -35,7 +38,7 @@ const MODES: { id: PriceMode; label: string }[] = [
 ]
 
 /** Jedna časť ponuky (A, B… alebo A1, A2): texty, cena ručne alebo zo zoznamu techniky a vlastných položiek. */
-export function PartEditor({ part, index, subIndex, equipment, defaultDays, tiers, remaining, eventItems, onChange, onRemove, onMove, onSaveTemplate }: Props) {
+export function PartEditor({ part, index, subIndex, equipment, defaultDays, tiers, remaining, eventItems, hire, onChange, onRemove, onMove, onSaveTemplate }: Props) {
   const [search, setSearch] = useState('')
   const [itemSearch, setItemSearch] = useState('')
   const set = (patch: Partial<OfferPart>) => onChange({ ...part, ...patch })
@@ -59,6 +62,11 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
     if (existing) setLine(existing.id, { quantity: existing.quantity + 1 })
     else set({ lines: [...part.lines, newLine({ equipmentId: item.id, label: [item.manufacturer, item.model].filter(Boolean).join(' ') || item.name, days: defaultDays, unitPrice: item.rentalPrice ?? 0, discountPct: discountFor(tiers, defaultDays) || undefined })] })
     setSearch('')
+  }
+  const addHired = (item: HiredLine) => {
+    const line = newLine({ label: item.name, quantity: item.quantity, days: defaultDays, unitPrice: item.unitPrice })
+    hire.onFrom(line.id, item.from)
+    set({ lines: [...part.lines, line] })
   }
   const isSub = subIndex !== undefined
   // Zoznam (odrážky) sa dá klikať z vlastnej techniky: „2 × Názov“, ďalší klik pridá kus.
@@ -182,9 +190,10 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
                   </thead>
                   <tbody>
                     {part.lines.map((line) => (
-                      <tr key={line.id}>
+                      <tr key={line.id} className="align-top">
                         <td className="pr-1 pb-1">
                           <input aria-label={tx('Položka')} className="h-8 w-full rounded-md border bg-background px-2" value={line.label} maxLength={160} onChange={(e) => setLine(line.id, { label: e.target.value })} />
+                          {hire.from[line.id] && <span className="block px-2 pt-0.5 text-xs text-muted-foreground">{tf('od: {0}', hire.from[line.id].supplier)}</span>}
                         </td>
                         <td className="pr-1 pb-1">
                           <input aria-label={tx('Kusov')} type="number" min={0} className="h-8 w-full rounded-md border bg-background px-1.5 text-right" value={line.quantity} onChange={(e) => setLine(line.id, { quantity: Math.max(0, Number(e.target.value) || 0) })} />
@@ -200,7 +209,7 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
                             <input aria-label={tx('Zľava v %')} type="number" min={0} max={100} step="0.01" className="h-8 w-full rounded-md border bg-background px-1.5 text-right" value={line.discountPct ?? ''} onChange={(e) => setLine(line.id, { discountPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)) || undefined })} />
                           </td>
                         )}
-                        <td className="pb-1 text-right tabular-nums">{money(lineTotal(line))}</td>
+                        <td className="pt-1.5 pb-1 text-right tabular-nums">{money(lineTotal(line))}</td>
                         <td className="pb-1 text-right">
                           <button type="button" aria-label={tf('Odobrať {0}', line.label)} className="rounded p-1 text-muted-foreground hover:bg-muted" onClick={() => set({ lines: part.lines.filter((item) => item.id !== line.id) })}>
                             <X className="size-4" aria-hidden />
@@ -237,6 +246,7 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
             )}
             <Button variant="outline" size="sm" className="self-start" onClick={() => set({ lines: [...part.lines, newLine({ days: 1 })] })}>
               <Plus className="size-4" aria-hidden />{tx('Vlastná položka (doprava, technik…)')}</Button>
+            <HiredGearForm hire={hire} onAdd={addHired} />
           </div>
         )}
       </div>
@@ -250,6 +260,7 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
           tiers={tiers}
           remaining={remaining}
           eventItems={eventItems}
+          hire={hire}
           onChange={(parts) => set({ parts })}
         />
       )}
@@ -258,7 +269,7 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
 }
 
 /** Podčasti A1, A2… s tlačidlom na pridanie. */
-function PartChildren({ part, index, equipment, defaultDays, tiers, remaining, eventItems, onChange }: { part: OfferPart; index: number; equipment: Equipment[]; defaultDays: number; tiers: DiscountTier[]; remaining: number | null; eventItems?: string; onChange: (parts: OfferPart[]) => void }) {
+function PartChildren({ part, index, equipment, defaultDays, tiers, remaining, eventItems, hire, onChange }: { part: OfferPart; index: number; equipment: Equipment[]; defaultDays: number; tiers: DiscountTier[]; remaining: number | null; eventItems?: string; hire: HireContext; onChange: (parts: OfferPart[]) => void }) {
   const move = (from: number, direction: -1 | 1) => {
     const to = from + direction
     if (to < 0 || to >= part.parts.length) return
@@ -279,6 +290,7 @@ function PartChildren({ part, index, equipment, defaultDays, tiers, remaining, e
           tiers={tiers}
           remaining={remaining}
           eventItems={eventItems}
+          hire={hire}
           onChange={(next) => onChange(part.parts.map((item) => (item.id === child.id ? next : item)))}
           onRemove={() => onChange(part.parts.filter((item) => item.id !== child.id))}
           onMove={(direction) => move(subIndex, direction)}

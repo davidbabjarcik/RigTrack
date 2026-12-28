@@ -114,6 +114,7 @@ const offerPrint = lazyPage(() => import('@/features/offers/OfferPrintPage').the
 const attendance = lazyPage(() => import('@/features/attendance/AttendancePage').then((m) => m.AttendancePage))
 const inventory = lazyPage(() => import('@/features/scan/InventoryPage').then((m) => m.InventoryPage), 'equipment.view')
 const bulkMove = lazyPage(() => import('@/features/scan/BulkMovePage').then((m) => m.BulkMovePage))
+const bulkCodes = lazyPage(() => import('@/features/scan/BulkCodesPage').then((m) => m.BulkCodesPage), 'equipment.edit')
 const qrLabels = lazyPage(() => import('@/features/scan/QrLabelsPage').then((m) => m.QrLabelsPage), 'equipment.view')
 const crewSheet = lazyPage(() => import('@/features/events/CrewSheetPage').then((m) => m.CrewSheetPage), 'events.view')
 const dmxPrint = lazyPage(() => import('@/features/patch/DmxPrintPage').then((m) => m.DmxPrintPage), 'events.view')
@@ -275,6 +276,7 @@ export const routes: RouteObject[] = [
               { path: 'shopping', lazy: shopping },
               { path: 'calendar', lazy: calendar },
               { path: 'move', lazy: bulkMove },
+              { path: 'codes', lazy: bulkCodes },
               { path: 'inventory', lazy: inventory },
               { path: 'suggestions', lazy: suggestions },
               { path: 'notifications', lazy: notifications },

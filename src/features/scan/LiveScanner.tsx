@@ -1,5 +1,5 @@
 import { Flashlight, FlashlightOff, Volume2, VolumeX, X } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { QrScanButton } from '@/features/networks/QrScanButton'
@@ -72,6 +72,8 @@ type Props = {
   onResult: (text: string) => string | void | Promise<string | void>
   /** Čo urobiť, kým sa nič nenaskenovalo. */
   hint?: string
+  /** Ovládanie pod obrazom; `busy` = naskenované kódy sa ešte spracúvajú. */
+  footer?: (busy: boolean) => ReactNode
   onClose: () => void
 }
 
@@ -79,7 +81,7 @@ type Props = {
  * Celoobrazovkové skenovanie: QR a čiarové kódy zadnou kamerou, čiarové kódy aj RFID čipy čítačkou, ktorá píše
  * ako klávesnica, alebo ručne. Ten istý kód z kamery sa znova spracuje až po chvíli.
  */
-export function LiveScanner({ title, hint, onResult, onClose }: Props) {
+export function LiveScanner({ title, hint, footer, onResult, onClose }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const [message, setMessage] = useState('')
   const [failed, setFailed] = useState(false)
@@ -93,7 +95,9 @@ export function LiveScanner({ title, hint, onResult, onClose }: Props) {
   const [typed, setTyped] = useState('')
   // Kódy idú po jednom: čítačka RFID ich pošle desiatky naraz a každý musí vidieť zoznam aj s predošlými.
   const queue = useRef(Promise.resolve())
+  const [waiting, setWaiting] = useState(0)
   const respond = useCallback((text: string) => {
+    setWaiting((count) => count + 1)
     queue.current = queue.current.then(async () => {
       let result: string | void
       try {
@@ -104,6 +108,7 @@ export function LiveScanner({ title, hint, onResult, onClose }: Props) {
       }
       scanFeedback(scanOutcome(result), soundRef.current)
       if (result) setMessage(result)
+      setWaiting((count) => count - 1)
     })
   }, [])
   useReaderInput(respond)
@@ -206,10 +211,9 @@ export function LiveScanner({ title, hint, onResult, onClose }: Props) {
       {failed ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
           <p>{tx('Kamera sa nespustila (chýba povolenie alebo ju používa iná appka). QR kód môžete aj odfotiť, čiarový kód naskenovať čítačkou alebo napísať:')}</p>
-          <QrScanButton
-            label={tx('Odfotiť QR kód')}
-            onText={respond}
-          />
+          <div className="text-foreground">
+            <QrScanButton label={tx('Odfotiť QR kód')} onText={respond} />
+          </div>
         </div>
       ) : (
         <div className="relative flex-1 overflow-hidden">
@@ -222,6 +226,7 @@ export function LiveScanner({ title, hint, onResult, onClose }: Props) {
       <p className="min-h-14 p-4 text-center text-lg" aria-live="polite">
         {message || hint || tx('Namierte kameru na QR alebo čiarový kód.')}
       </p>
+      {footer?.(waiting > 0)}
       <form
         className="mx-auto flex w-full max-w-md items-end gap-2 p-4 pt-0"
         onSubmit={(event) => {

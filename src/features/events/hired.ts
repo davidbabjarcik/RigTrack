@@ -67,7 +67,7 @@ export async function fetchHiredGear(companyId: string, eventId: string): Promis
 }
 
 export function useHiredGear(companyId: string, eventId: string) {
-  return useQuery({ queryKey: hiredKeys.ofEvent(companyId, eventId), queryFn: () => fetchHiredGear(companyId, eventId), retry: false, refetchInterval: 15_000 })
+  return useQuery({ enabled: eventId !== '', queryKey: hiredKeys.ofEvent(companyId, eventId), queryFn: () => fetchHiredGear(companyId, eventId), retry: false, refetchInterval: 15_000 })
 }
 
 export async function addHiredGear(companyId: string, eventId: string, item: NewHiredGear) {

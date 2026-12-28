@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.17-f59e0b)
+![version](https://img.shields.io/badge/version-14.18-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ open and can be switched any time), while printed documents are in Slovak for no
 
 | Version | What's new |
 |---|---|
+| **14.18** | Assign barcodes and RFID tags to many kinds of gear in one go; hired gear in quotes |
 | **14.17** | Barcodes and RFID tags: assign them to equipment and scan them with a camera or a reader |
 | **14.16** | Several invoices and credit notes at once, purchase statistics by year, purchases that were not for you |
 | **14.15** | People keep their own gear even when a company deletes it |
@@ -76,7 +77,6 @@ open and can be switched any time), while printed documents are in Slovak for no
 | **14.13** | Availability of equipment day by day |
 | **14.12** | Discounts for longer rentals; invoice for items that did not come back |
 | **14.11** | Asks on first open whether you want Slovak or English |
-| **14.10** | English screenshots; DJ gigs no longer doubled in the month calendar; more of the app translated |
 | **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
 
