@@ -5,6 +5,12 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.20
+
+- **Tidy up purchased equipment.** In Orders, go through the equipment you bought item by item and confirm whether you
+  have it, have less of it, no longer have it or it was not for you. The app shows the purchases and the pieces on a credit
+  note. You can undo the last choice and continue any time later, on another device too.
+
 ### 14.19
 
 - **Barcode labels.** On the QR label page for equipment and cases you can switch between QR code and Barcode. The app

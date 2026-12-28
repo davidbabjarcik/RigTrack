@@ -5,6 +5,13 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.20 – 28. 12. 2026
+
+- **Upratať techniku z nákupov.** V Objednávkach prejdete kúpenú techniku po jednej a potvrdíte, či ju máte, máte jej
+  menej, už ju nemáte alebo nebola pre vás. Appka ukáže nákupy aj kusy, ktoré sú na dobropise. Poslednú voľbu môžete
+  vrátiť späť a pokračovať môžete kedykoľvek neskôr, aj na inom zariadení.
+- Technicky: migrácia 0234 (tabuľka equipment_reviews).
+
 ### 14.19 – 28. 12. 2026
 
 - **Štítky s čiarovým kódom.** Na stránke s QR štítkami techniky a cases si prepnete QR kód alebo Čiarový kód. Appka

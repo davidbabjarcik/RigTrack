@@ -113,6 +113,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0231', label: 'nákupy, ktoré neboli pre nás', table: 'order_items', column: 'for_us' },
   { migration: '0232', label: 'čiarové kódy a RFID čipy', table: 'item_codes', column: 'id' },
   { migration: '0233', label: 'technika od inej firmy v ponuke', table: 'quotes', column: 'hired' },
+  { migration: '0234', label: 'upratanie techniky z nákupov', table: 'equipment_reviews', column: 'equipment_id' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

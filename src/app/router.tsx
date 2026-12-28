@@ -57,6 +57,7 @@ const calculators = lazyPage(() => import('@/features/calculators/CalculatorsPag
 const led = lazyPage(() => import('@/features/led/LedCalculatorPage').then((m) => m.LedCalculatorPage))
 const office = lazyPage(() => import('@/features/office/OfficePage').then((m) => m.OfficePage))
 const incidents = lazyPage(() => import('@/features/incidents/IncidentsPage').then((m) => m.IncidentsPage))
+const orderReview = lazyPage(() => import('@/features/orders/ReviewPage').then((m) => m.ReviewPage), 'equipment.edit')
 const orderStats = lazyPage(() => import('@/features/orders/OrderStatsPage').then((m) => m.OrderStatsPage), 'orders.view')
 const cableSet = lazyPage(() => import('@/features/equipment/CableSetPage').then((m) => m.CableSetPage), 'equipment.view')
 const casesList = lazyPage(() => import('@/features/cases/CasesListPage').then((m) => m.CasesListPage), 'cases.view')
@@ -325,6 +326,7 @@ export const routes: RouteObject[] = [
               { path: 'orders', lazy: ordersList },
               { path: 'orders/new', lazy: orderForm },
               { path: 'orders/stats', lazy: orderStats },
+              { path: 'orders/review', lazy: orderReview },
               { path: 'orders/:id', lazy: orderDetail },
               { path: 'more', element: <MorePage /> },
               { path: 'more/customize', lazy: customizeMenu },

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChartColumn, ChevronRight, Plus, SlidersHorizontal } from 'lucide-react'
+import { ChartColumn, ChevronRight, ListChecks, Plus, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
@@ -113,6 +113,10 @@ export function OrdersListPage() {
           <div className="flex flex-wrap justify-end gap-2">
             <LinkButton to="/orders/stats" variant="outline">
               <ChartColumn className="size-4" aria-hidden />{tx('Štatistiky')}</LinkButton>
+            {can(company, 'equipment.edit') && (orders.data?.length ?? 0) > 0 && (
+              <LinkButton to="/orders/review" variant="outline">
+                <ListChecks className="size-4" aria-hidden />{tx('Upratať techniku')}</LinkButton>
+            )}
             <LinkButton to="/orders/new">
               <Plus className="size-4" aria-hidden />{tx('Pridať')}</LinkButton>
           </div>

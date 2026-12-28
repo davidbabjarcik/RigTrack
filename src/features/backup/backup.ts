@@ -21,6 +21,7 @@ export const BACKUP_FILES: { file: string; tables: { table: string; sheet: strin
       { table: 'mic_capsules', sheet: 'Kapsule' },
       { table: 'software_licenses', sheet: 'Licencie programov' },
       { table: 'item_codes', sheet: 'Čiarové kódy a RFID' },
+      { table: 'equipment_reviews', sheet: 'Prejdená technika' },
     ],
   },
   {
