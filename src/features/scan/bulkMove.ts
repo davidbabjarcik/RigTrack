@@ -4,7 +4,7 @@ import { autoCell, rackBays, type PlacedCase, type Spot } from '@/features/wareh
 import type { QrTarget } from './qr'
 
 /** Naskenovaný case alebo technika; pri technike po kusoch čísla kusov, inak počet naskenovaní. */
-export type Scanned = { kind: 'case' | 'equipment'; id: string; units: number[]; count: number }
+export type Scanned = { kind: 'case' | 'equipment'; id: string; units: number[]; count: number; codes?: string[] }
 
 /** Pridá sken do zoznamu. Vráti nový zoznam a či šlo o nový záznam (ten istý case / kus druhýkrát nie). */
 export function addScan(list: Scanned[], target: QrTarget): { list: Scanned[]; added: boolean } {
@@ -16,9 +16,11 @@ export function addScan(list: Scanned[], target: QrTarget): { list: Scanned[]; a
       if (existing.units.includes(target.unit)) return { list, added: false }
       return { list: list.map((item) => (item === existing ? { ...item, units: [...item.units, target.unit!].sort((a, b) => a - b), count: item.count + 1 } : item)), added: true }
     }
-    return { list: list.map((item) => (item === existing ? { ...item, count: item.count + 1 } : item)), added: true }
+    // Ten istý čip alebo čiarový kód je ten istý kus, druhýkrát sa neráta.
+    if (target.code && existing.codes?.includes(target.code)) return { list, added: false }
+    return { list: list.map((item) => (item === existing ? { ...item, count: item.count + 1, ...(target.code ? { codes: [...(item.codes ?? []), target.code] } : {}) } : item)), added: true }
   }
-  return { list: [...list, { kind: 'equipment', id: target.id, units: target.unit !== undefined ? [target.unit] : [], count: 1 }], added: true }
+  return { list: [...list, { kind: 'equipment', id: target.id, units: target.unit !== undefined ? [target.unit] : [], count: 1, ...(target.code && target.unit === undefined ? { codes: [target.code] } : {}) }], added: true }
 }
 
 type Piece = { id: string; caseId: string | null; quantity: number }

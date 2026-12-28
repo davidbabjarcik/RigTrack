@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.16-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.17-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.17** | Čiarové kódy a RFID čipy: priradíte ich k technike a skenujete kamerou alebo čítačkou |
 | **14.16** | Viac faktúr a dobropisov naraz, štatistiky nákupov po rokoch, nákupy, ktoré neboli pre vás |
 | **14.15** | Vlastná technika človeku ostane, aj keď ju firma zmaže |
 | **14.14** | Technika požičaná od inej firmy v evente, aj v pack liste a nákladoch |
@@ -77,7 +78,6 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.10** | Anglické snímky; DJ hranie sa v mesačnom kalendári už neukazuje dvakrát; ďalšie preklady do angličtiny |
 | **14.9** | Ochrana pred zahltením upozorneniami a e-mailmi |
 | **14.8** | Bezpečnosť: prísnejšie prístupy medzi firmami; aktualizácia databázy nevracia staré pravidlá |
-| **14.7** | Input list ponúkne len mikrofóny a stojany, ktoré ešte máte voľné; druhy stojanov |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -103,7 +103,7 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 - Obsah, hmotnosť, rozmery, umiestnenie a kontroly obsahu po položkách (kto a kedy).
 - Šablóny cases, štítok case a hárok s obsahom (aj podľa rozloženia, s fotkami), tlač naraz ako ZIP.
 - Rozloženie v case – šuplíky a priehradky, čo leží v ktorej; rovnaké rozloženie pre celú sadu.
-- Inventúra skenovaním QR kódov – čo chýba, čo je vonku a čo je navyše.
+- Inventúra skenovaním QR kódov, čiarových kódov alebo RFID čipov – čo chýba, čo je vonku a čo je navyše.
 - Plán skladu – regály s policami a paletami, palety na zemi, hliník v stohoch, kde ktorý case leží.
 
 ### Akcie a výpožičky

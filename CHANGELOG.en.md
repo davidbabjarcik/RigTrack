@@ -5,6 +5,14 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.17
+
+- **Barcodes and RFID tags.** Assign a code or tag that is already on the equipment, a single piece or a case. The
+  scanner then recognises it just like a QR label when searching, packing, moving, doing a stocktake or in the warehouse.
+- **Scanning with a reader.** A barcode or RFID reader that types like a keyboard works as soon as the scanner opens.
+  The camera reads QR codes and barcodes, and you can type a code too. A phone alone cannot read RFID tags, you need a reader.
+- **Serial numbers.** The scanner also finds equipment by its serial or inventory number if only one item has it.
+
 ### 14.16
 
 - **Several invoices and credit notes at once.** Drag several Thomann PDF invoices or a whole folder into a new order.

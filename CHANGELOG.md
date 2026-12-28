@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.17 – 28. 12. 2026
+
+- **Čiarové kódy a RFID čipy.** Ku technike, jednotlivému kusu alebo case priradíte kód či čip, ktorý už na nich je.
+  Skener ho potom spozná rovnako ako QR štítok pri hľadaní, balení, presune, inventúre aj v sklade.
+- **Skenovanie čítačkou.** Čítačka čiarových kódov alebo RFID, ktorá píše ako klávesnica, funguje hneď po otvorení
+  skenera. Kamera číta QR aj čiarové kódy a kód môžete aj napísať. RFID čipy samotný mobil neprečíta, treba na ne čítačku.
+- **Sériové čísla.** Skener nájde techniku aj podľa sériového alebo inventárneho čísla, ak ho má len jedna.
+- Technicky: migrácia 0232 (tabuľka item_codes).
+
 ### 14.16 – 28. 12. 2026
 
 - **Viac faktúr a dobropisov naraz.** Do novej objednávky pretiahnete viac PDF faktúr z Thomannu alebo celý priečinok.

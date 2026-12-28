@@ -3,12 +3,12 @@
 
 export type ScanOutcome = 'ok' | 'error' | 'info'
 
-/** Výsledok podľa správy: ✓ = v poriadku, ✗ alebo cudzí QR = chyba, inak informácia. */
-export function scanOutcome(message: string | void, notOurs: string): ScanOutcome {
+/** Výsledok podľa správy: ✓ = v poriadku, ✗ = chyba, inak informácia. */
+export function scanOutcome(message: string | void): ScanOutcome {
   const text = (message ?? '').trim()
   if (!text) return 'ok'
   if (text.startsWith('✓')) return 'ok'
-  if (text.startsWith('✗') || text === notOurs) return 'error'
+  if (text.startsWith('✗')) return 'error'
   return 'info'
 }
 

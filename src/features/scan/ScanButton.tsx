@@ -2,17 +2,17 @@ import { ScanLine } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { parseQr, qrPath } from './qr'
+import { useCompany } from '@/features/companies/company-context'
 import { useT, tx } from '@/lib/i18n'
+import { useScanTarget } from './codesApi'
+import { qrPath } from './qr'
 
 // Skener (kamera, dekódovanie QR) sa načíta až po ťuknutí na Skenovať.
 const LiveScanner = lazy(() => import('./LiveScanner').then((module) => ({ default: module.LiveScanner })))
 
-/** „Skenovať“: QR zo štítku otvorí detail techniky alebo case. */
+/** „Skenovať“: QR, čiarový kód alebo čip otvorí detail techniky alebo case. */
 export function ScanButton({ label = tx('Skenovať'), compact = false }: { label?: string; compact?: boolean }) {
   const [open, setOpen] = useState(false)
-  const navigate = useNavigate()
-  const t = useT()
   return (
     <>
       <Button variant="outline" className={compact ? 'max-sm:px-3' : undefined} onClick={() => setOpen(true)}>
@@ -22,18 +22,28 @@ export function ScanButton({ label = tx('Skenovať'), compact = false }: { label
       </Button>
       {open && (
         <Suspense fallback={null}>
-        <LiveScanner
-          title={t('Skenovať štítok', 'Scan a label')}
-          onClose={() => setOpen(false)}
-          onResult={(text) => {
-            const target = parseQr(text)
-            if (!target) return t('Tento QR kód nie je z RigTracku.', 'This QR code is not from RigTrack.')
-            setOpen(false)
-            navigate(qrPath(target))
-          }}
-        />
+          <OpenScanner onClose={() => setOpen(false)} />
         </Suspense>
       )}
     </>
+  )
+}
+
+/** Kódy firmy sa načítajú až po otvorení skenera. */
+function OpenScanner({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate()
+  const t = useT()
+  const scan = useScanTarget(useCompany().active!.companyId)
+  return (
+    <LiveScanner
+      title={t('Skenovať štítok', 'Scan a label')}
+      onClose={onClose}
+      onResult={(text) => {
+        const target = scan.resolve(text)
+        if (!target) return scan.unknown
+        onClose()
+        navigate(qrPath(target))
+      }}
+    />
   )
 }

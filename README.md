@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.16-f59e0b)
+![version](https://img.shields.io/badge/version-14.17-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ open and can be switched any time), while printed documents are in Slovak for no
 
 | Version | What's new |
 |---|---|
+| **14.17** | Barcodes and RFID tags: assign them to equipment and scan them with a camera or a reader |
 | **14.16** | Several invoices and credit notes at once, purchase statistics by year, purchases that were not for you |
 | **14.15** | People keep their own gear even when a company deletes it |
 | **14.14** | Gear hired from another company on the event, with pack list and costs |
@@ -78,7 +79,6 @@ open and can be switched any time), while printed documents are in Slovak for no
 | **14.10** | English screenshots; DJ gigs no longer doubled in the month calendar; more of the app translated |
 | **14.9** | Protection against flooding with notifications and e-mails |
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
-| **14.7** | The input list only offers microphones and stands you still have free; stand types |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -105,7 +105,7 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 - Contents, weight, dimensions, location and item-by-item content checks (who and when).
 - Case templates, case labels and contents sheets (also by layout, with photos), printed all at once as a ZIP.
 - Case layout – drawers and compartments and what lies where; one layout for a whole set.
-- Stocktake by scanning QR codes – what is missing, what is out and what is extra.
+- Stocktake by scanning QR codes, barcodes or RFID tags – what is missing, what is out and what is extra.
 - Warehouse plan – racking with shelves and pallets, pallets on the floor, truss in stacks, where each case is.
 
 ### Events and loans

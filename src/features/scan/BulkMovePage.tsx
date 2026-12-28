@@ -22,7 +22,7 @@ import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { addScan, eventAdditions, placements, type Scanned } from './bulkMove'
 import { LiveScanner } from './LiveScanner'
-import { parseQr } from './qr'
+import { useScanTarget } from './codesApi'
 
 type Target = 'warehouse' | 'event' | 'service'
 
@@ -47,6 +47,7 @@ export function BulkMovePage() {
   const [problem, setProblem] = useState('')
 
   const cases = useCases(companyId)
+  const scan = useScanTarget(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
   const plan = useQuery({ queryKey: warehouseKeys.plan(companyId), queryFn: () => fetchWarehouse(companyId), enabled: target === 'warehouse', retry: false })
   const bays = useQuery({ queryKey: warehouseKeys.bays(companyId), queryFn: () => fetchCaseBays(companyId), enabled: target === 'warehouse' })
@@ -67,8 +68,8 @@ export function BulkMovePage() {
   const scannedPieces = scanned.filter((item) => item.kind === 'equipment')
 
   const onScan = (text: string): string | void => {
-    const qr = parseQr(text)
-    if (!qr) return tx('Tento QR kód nie je z RigTracku.')
+    const qr = scan.resolve(text)
+    if (!qr) return scan.unknown
     if (qr.kind === 'spot') {
       const place = spots.find((candidate) => candidate.id === qr.id)
       if (!place) return tx('Toto miesto v pláne skladu nie je.')

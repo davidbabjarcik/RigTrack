@@ -7,7 +7,7 @@ type PieceLike = { id: string; caseId: string | null; status: string; kind: stri
 export type Expected = { key: string; kind: 'case' | 'equipment'; id: string; unit: number | null }
 
 const gone = (status: string) => status === 'sold' || status === 'retired'
-const units = (piece: PieceLike) => (piece.unitIds.length > 0 ? piece.unitIds : Array.from({ length: piece.quantity }, (_, index) => index + 1))
+export const units = (piece: Pick<PieceLike, 'unitIds' | 'quantity'>) => (piece.unitIds.length > 0 ? piece.unitIds : Array.from({ length: piece.quantity }, (_, index) => index + 1))
 
 /**
  * Čo sa má pri inventúre nájsť. Celý sklad: všetky cases a technika mimo cases (bez predanej, vyradenej a spotrebného

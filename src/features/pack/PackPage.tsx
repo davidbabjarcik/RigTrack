@@ -11,7 +11,7 @@ import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { hiredKeys, setHiredMark, useHiredGear } from '@/features/events/hired'
 import { useEvents } from '@/features/events/useEvents'
 import { LiveScanner } from '@/features/scan/LiveScanner'
-import { parseQr } from '@/features/scan/qr'
+import { useScanTarget } from '@/features/scan/codesApi'
 import { PackRackCables } from '@/features/racks/PackRackCables'
 import { formatDate } from '@/lib/format'
 import { can } from '@/lib/permissions'
@@ -53,6 +53,7 @@ export function PackPage() {
     ])
   const [phase, setPhase] = useState<PackPhase>('out')
   const [scanning, setScanning] = useState(false)
+  const scan = useScanTarget(companyId)
   // Odškrtnutia idú najprv do fronty v telefóne a odošlú sa hneď, alebo keď sa chytí sieť.
   const [queue, setQueueState] = useState<PendingTick[]>(() => readQueue(id))
   const [failed, setFailed] = useState(false)
@@ -167,7 +168,7 @@ export function PackPage() {
 
       {canTick && rows.length > 0 && (
         <Button variant="outline" className="mb-3 w-full" onClick={() => setScanning(true)}>
-          <ScanLine className="size-4" aria-hidden />{tx('Skenovať QR štítky (')}{tx(PHASE_LABELS[phase]).toLowerCase()})
+          <ScanLine className="size-4" aria-hidden />{tx('Skenovať štítky (')}{tx(PHASE_LABELS[phase]).toLowerCase()})
         </Button>
       )}
       {scanning && (
@@ -175,8 +176,8 @@ export function PackPage() {
           title={`Pack list – ${tx(PHASE_LABELS[phase]).toLowerCase()}`}
           onClose={() => setScanning(false)}
           onResult={(text) => {
-            const target = parseQr(text)
-            if (!target) return tx('Tento QR kód nie je z RigTracku.')
+            const target = scan.resolve(text)
+            if (!target) return scan.unknown
             const row = rows.find((candidate) => (target.kind === 'case' ? candidate.caseId : candidate.equipmentId) === target.id)
             const piece = target.kind === 'equipment' ? equipment.data?.find((item) => item.id === target.id) : undefined
             // Kus v case, ktorý je v pack liste ako celý case: stačí naskenovať case.
@@ -202,6 +203,8 @@ export function PackPage() {
               return tf('✗ {0} nie je v pack liste eventu.', name ?? 'Toto')
             }
             if (checkOf(row, all, phase)) return tf('✓ {0} už je odškrtnuté.', row.name)
+            // Čip na jednom kuse z viacerých: celá položka sa ním neodškrtne, kusy treba spočítať.
+            if (target.code && !target.unit && row.equipmentId && row.quantity > 1) return tf('{0}: naskenovaný 1 kus z {1}. Spočítajte ich a odškrtnite v zozname.', row.name, row.quantity)
             tick(row, true)
             // Vrátený case: obsah (napr. káblovku) treba ešte spočítať – svieti v Kontrolách, kým sa neskontroluje.
             if (phase === 'back' && row.caseId) return tf('✓ {0} vrátený – spočítajte a skontrolujte obsah', row.name)

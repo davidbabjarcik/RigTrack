@@ -13,7 +13,7 @@ import { useCompany } from '@/features/companies/company-context'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { useEquipmentLookups } from '@/features/equipment/useEquipmentLookups'
 import { LiveScanner } from '@/features/scan/LiveScanner'
-import { parseQr } from '@/features/scan/qr'
+import { useScanTarget } from '@/features/scan/codesApi'
 import { caseTitle } from '@/features/cases/model'
 import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
@@ -69,6 +69,7 @@ export function WarehousePage() {
   const [addLevel, setAddLevel] = useState(1)
   // Skenovanie: „find“ ukáže, kde case / technika leží; „place“ ukladá naskenované cases na vybrané miesto.
   const [scanning, setScanning] = useState<'find' | 'place' | null>(null)
+  const scan = useScanTarget(companyId)
   const [found, setFound] = useState<{ text: string; to?: string } | null>(null)
   // Pohľad spredu na regál: vybraná polica (pole, polica zdola) a úprava polí.
   const [cell, setCell] = useState<RackCell | null>(null)
@@ -161,8 +162,8 @@ export function WarehousePage() {
 
   /** Naskenovaný štítok: ukáže, kde leží (case, technika v case, miesto), alebo ho uloží na vybrané miesto. */
   const onScan = (text: string): string | void => {
-    const target = parseQr(text)
-    if (!target) return tx('Tento QR kód nie je z RigTracku.')
+    const target = scan.resolve(text)
+    if (!target) return scan.unknown
     if (scanning === 'place' && selected) {
       if (target.kind !== 'case') return tx('Na miesto sa ukladajú cases – naskenujte štítok case.')
       const item = cases.data.find((candidate) => candidate.id === target.id)

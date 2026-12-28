@@ -129,7 +129,7 @@ export default defineConfig({
         // Čítanie PDF sa sťahuje až pri importe faktúry; do offline shellu nepatrí.
         // Snímky úvodnej stránky do offline shellu nepatria.
         // Zoznam noviniek (veľký, mení sa pri každej verzii) sa stiahne až pri otvorení.
-        globIgnores: ['**/pdf-*.js', 'home/**', '**/ChangelogPage-*.js', 'tesseract/**', '**/tesseract-*.js'],
+        globIgnores: ['**/pdf-*.js', 'home/**', '**/ChangelogPage-*.js', 'tesseract/**', '**/tesseract-*.js', '**/barcodeWorker-*.js'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         // Push upozornenia (public/push-sw.js): zobrazenie a otvorenie appky po ťuknutí.

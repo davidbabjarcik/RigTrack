@@ -30,6 +30,7 @@ import { CasePhoto } from './CasePhoto'
 import { formatWeight } from './label'
 import { caseTitle, formatDimensions, kindLabel } from './model'
 import { useCases } from './useCases'
+import { ItemCodes } from '@/features/scan/ItemCodes'
 import { tx, tf } from '@/lib/i18n'
 
 // Pri veľkom sklade nemá zmysel vykresliť tisíce riadkov; používateľ zúži výber hľadaním.
@@ -211,6 +212,7 @@ export function CaseDetailPage() {
 
       <CaseLayoutSection companyId={companyId} caseId={id} content={content} canEdit={false} />
 
+      <ItemCodes companyId={companyId} canEdit={canEdit} target={{ caseId: id }} />
       <CaseChecks companyId={companyId} caseId={id} canCheck={can(company, 'cases.check') || canEdit} content={content} />
 
       <div className="mb-6">

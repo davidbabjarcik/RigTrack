@@ -1,8 +1,8 @@
 // QR kódy na štítkoch: obyčajný odkaz do appky (…/equipment/<id>, …/cases/<id>, …/warehouse?spot=<id>).
 // Fotoaparát v mobile ho otvorí aj bez RigTracku; skener v appke z neho vyčíta, čo to je.
 
-/** `unit` = číslo kusu (#7) pri technike evidovanej po kusoch – každý kus má vlastný QR. */
-export type QrTarget = { kind: 'equipment' | 'case' | 'spot'; id: string; unit?: number }
+/** `unit` = číslo kusu (#7) pri technike evidovanej po kusoch – každý kus má vlastný QR. `code` = čiarový kód alebo čip jednej veci. */
+export type QrTarget = { kind: 'equipment' | 'case' | 'spot'; id: string; unit?: number; code?: string }
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const PATTERN = new RegExp(`/(equipment|cases)/(${UUID})(?:[/?#]|$)`, 'i')

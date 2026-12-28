@@ -40,6 +40,7 @@ import { QuantityStepper } from './QuantityStepper'
 import { StatusBadge } from './StatusBadge'
 import { useEquipmentLookups } from './useEquipmentLookups'
 import { equipmentValue } from './value'
+import { ItemCodes } from '@/features/scan/ItemCodes'
 import { tx, tf, useT } from '@/lib/i18n'
 import { ampsText, compatibleAmps, findCatalogEntry, thomannUrl, useCatalog } from './catalog'
 
@@ -358,6 +359,7 @@ export function EquipmentDetailPage() {
 
       {equipment.trackUnits && equipment.quantity > 1 && <UnitsOverview companyId={company.companyId} equipment={equipment} showInvoices={can(company, 'orders.view')} only={focusUnit} />}
 
+      <ItemCodes companyId={company.companyId} canEdit={can(company, 'equipment.edit')} target={{ equipment, unit: focusUnit }} />
       <AmpPresetsInfo companyId={company.companyId} equipment={equipment} />
       {!simple && <OperatingHours companyId={company.companyId} equipment={equipment} canEdit={can(company, 'equipment.edit')} only={focusUnit} />}
       <EquipmentMaintenance companyId={company.companyId} items={[equipment]} only={focusUnit} />

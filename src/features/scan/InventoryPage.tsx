@@ -18,7 +18,7 @@ import { tf, tx } from '@/lib/i18n'
 import { addScan, type Scanned } from './bulkMove'
 import { expectedItems, inventoryReport, outNow, scannedKeys, type Expected } from './inventory'
 import { LiveScanner } from './LiveScanner'
-import { parseQr } from './qr'
+import { useScanTarget } from './codesApi'
 
 type Saved = { spotId: string; scanned: Scanned[]; startedOn: string }
 
@@ -54,6 +54,7 @@ export function InventoryPage() {
   }
 
   const cases = useCases(companyId)
+  const scan = useScanTarget(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
   const plan = useQuery({ queryKey: warehouseKeys.plan(companyId), queryFn: () => fetchWarehouse(companyId), retry: false })
   const events = useEvents(companyId)
@@ -80,8 +81,8 @@ export function InventoryPage() {
   const linkOf = (item: Expected) => (item.kind === 'case' ? `/cases/${item.id}` : `/equipment/${item.id}${item.unit !== null ? `?unit=${item.unit}` : ''}`)
 
   const onScan = (text: string): string | void => {
-    const qr = parseQr(text)
-    if (!qr) return tx('Tento QR kód nie je z RigTracku.')
+    const qr = scan.resolve(text)
+    if (!qr) return scan.unknown
     if (qr.kind === 'spot') {
       const place = spots.find((candidate) => candidate.id === qr.id)
       if (!place) return tx('Toto miesto v pláne skladu nie je.')
