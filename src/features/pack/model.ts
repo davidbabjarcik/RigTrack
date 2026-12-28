@@ -1,5 +1,6 @@
 import { caseTitle, type Case } from '@/features/cases/model'
 import type { Equipment } from '@/features/equipment/model'
+import type { HiredGear } from '@/features/events/hired'
 import type { EventEquipment } from '@/features/events/model'
 import type { PackCheck, PackPhase } from './api'
 import { tf } from '@/lib/i18n'
@@ -9,6 +10,8 @@ export type PackRow = {
   key: string
   equipmentId?: string
   caseId?: string
+  /** Riadok techniky požičanej od inej firmy. */
+  hiredId?: string
   name: string
   detail: string
   quantity: number
@@ -58,9 +61,26 @@ export function packRows(lines: EventEquipment[], equipment: Equipment[], cases:
   return [...caseRows.sort(byName), ...loose.sort(byName)]
 }
 
+/** Požičaná technika ako riadky pack listu (za vlastnou). */
+export function hiredRows(hired: HiredGear[]): PackRow[] {
+  return hired.map((item) => ({ key: `h:${item.id}`, hiredId: item.id, name: item.name, detail: tf('požičané od {0}', item.supplier), quantity: item.quantity }))
+}
+
+/** Odškrtnutia požičanej techniky sú zapísané priamo pri nej, v pack liste vyzerajú ako ostatné. */
+export function hiredChecks(hired: HiredGear[]): PackCheck[] {
+  return hired.flatMap((item) =>
+    (
+      [
+        ['out', item.outAt, item.outByName],
+        ['back', item.backAt, item.backByName],
+      ] as const
+    ).flatMap(([phase, at, by]) => (at ? [{ id: `${phase}:${item.id}`, equipmentId: null, caseId: null, hiredId: item.id, phase, checkedByName: by, checkedAt: at }] : [])),
+  )
+}
+
 /** Odškrtnutie riadku v danej fáze, ak existuje. */
 export function checkOf(row: PackRow, checks: PackCheck[], phase: PackPhase) {
-  return checks.find((check) => check.phase === phase && (row.caseId ? check.caseId === row.caseId : check.equipmentId === row.equipmentId))
+  return checks.find((check) => check.phase === phase && (row.hiredId ? check.hiredId === row.hiredId : row.caseId ? check.caseId === row.caseId : check.equipmentId === row.equipmentId))
 }
 
 export function packProgress(rows: PackRow[], checks: PackCheck[], phase: PackPhase) {

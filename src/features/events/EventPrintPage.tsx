@@ -14,6 +14,7 @@ import { PHOTO_URL_STALE_MS } from '@/features/equipment/photo'
 import { describeContent, groupByCase } from '@/features/loans/model'
 import { formatDate, todayIso } from '@/lib/format'
 import { eventKeys, eventPhotoUrls, fetchEventDocuments } from './api'
+import { useHiredGear } from './hired'
 import { describeTimes, EVENT_STATUS_LABELS, POWER_LABELS, SETTING_LABELS } from './model'
 import { useEvents } from './useEvents'
 import { inSlovak } from '@/lib/i18n'
@@ -52,6 +53,7 @@ export function EventPrintPage() {
     staleTime: PHOTO_URL_STALE_MS,
   })
   const logo = useCompanyLogo(companyId)
+  const hired = useHiredGear(companyId, id)
 
   const event = events.data?.find((candidate) => candidate.id === id)
   // Názov karty sa ponúkne ako názov PDF súboru.
@@ -72,8 +74,8 @@ export function EventPrintPage() {
     </Link>
   )
 
-  if (events.isPending || equipment.isPending || cases.isPending || documents.isPending) return <LoadingBlock />
-  if (events.isError || equipment.isError) {
+  if (events.isPending || equipment.isPending || cases.isPending || documents.isPending || hired.isPending) return <LoadingBlock />
+  if (events.isError || equipment.isError || hired.isError) {
     return (
       <div className="mx-auto max-w-3xl p-4">
         <ErrorBlock message="Prehľad eventu sa nepodarilo pripraviť." onRetry={() => void events.refetch()} />
@@ -114,6 +116,12 @@ export function EventPrintPage() {
         quantity: `${item.quantity} ks`,
       }
     }),
+    ...(hired.data ?? []).map((item) => ({
+      key: item.id,
+      name: item.name,
+      detail: [`požičané od ${item.supplier}`, item.note].filter(Boolean).join(' · '),
+      quantity: `${item.quantity} ks`,
+    })),
   ]
   const when = event.startsOn === event.endsOn ? formatDate(event.startsOn) : `${formatDate(event.startsOn)} – ${formatDate(event.endsOn)}`
   const times = inSlovak(() => describeTimes(event))

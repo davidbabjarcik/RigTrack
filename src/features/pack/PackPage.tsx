@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useCases } from '@/features/cases/useCases'
 import { useCompany } from '@/features/companies/company-context'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
+import { hiredKeys, setHiredMark, useHiredGear } from '@/features/events/hired'
 import { useEvents } from '@/features/events/useEvents'
 import { LiveScanner } from '@/features/scan/LiveScanner'
 import { parseQr } from '@/features/scan/qr'
@@ -18,7 +19,7 @@ import { cn } from '@/lib/utils'
 import { addPackUnit, fetchPackChecks, packKeys, packUnitKeys, setPackCheck, usePackChecks, usePackUnits, type PackPhase } from './api'
 import { caseTitle } from '@/features/cases/model'
 import { enqueue, enqueueUnit, isNetworkError, mergeChecks, readQueue, readSnapshot, readUnitQueue, writeQueue, writeSnapshot, writeUnitQueue, type PendingTick, type PendingUnit } from './offline'
-import { checkOf, packProgress, packRows, type PackRow } from './model'
+import { checkOf, hiredChecks, hiredRows, packProgress, packRows, type PackRow } from './model'
 import { tx, tf } from '@/lib/i18n'
 
 const PHASE_LABELS: Record<PackPhase, string> = { out: 'Nakladanie', back: 'Návrat' }
@@ -34,6 +35,7 @@ export function PackPage() {
   const cases = useCases(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: can(company, 'equipment.view') })
   const checks = usePackChecks(companyId, id)
+  const hired = useHiredGear(companyId, id)
   const units = usePackUnits(companyId, id)
   // Naskenované kusy čakajúce na odoslanie (fronta v telefóne – funguje aj bez signálu).
   const [unitQueue, setUnitQueueState] = useState<PendingUnit[]>(() => readUnitQueue(id))
@@ -84,7 +86,9 @@ export function PackPage() {
       for (const tick of [...pending]) {
         const existing = server.find((check) => check.phase === tick.phase && (tick.caseId ? check.caseId === tick.caseId : check.equipmentId === tick.equipmentId))
         try {
-          if (tick.checked !== Boolean(existing)) await setPackCheck(companyId, id, { equipmentId: tick.equipmentId, caseId: tick.caseId }, tick.phase, tick.checked, existing?.id)
+          // Požičaná technika sa odškrtáva priamo pri svojom zázname.
+          if (tick.hiredId) await setHiredMark(tick.hiredId, tick.phase, tick.checked)
+          else if (tick.checked !== Boolean(existing)) await setPackCheck(companyId, id, { equipmentId: tick.equipmentId, caseId: tick.caseId }, tick.phase, tick.checked, existing?.id)
         } catch (error) {
           if (isNetworkError(error)) break
           setFailed(true)
@@ -97,6 +101,7 @@ export function PackPage() {
     } finally {
       flushing.current = false
       void queryClient.invalidateQueries({ queryKey: packKeys.ofEvent(companyId, id) })
+      void queryClient.invalidateQueries({ queryKey: hiredKeys.ofEvent(companyId, id) })
     }
   }, [companyId, id, queryClient, setQueue, setUnitQueue])
   useEffect(() => {
@@ -110,16 +115,21 @@ export function PackPage() {
   }, [flush])
   const tick = (row: PackRow, checked: boolean) => {
     setFailed(false)
-    setQueue(enqueue(readQueue(id), { rowKey: row.key, equipmentId: row.equipmentId, caseId: row.caseId, phase, checked, at: new Date().toISOString() }))
+    setQueue(enqueue(readQueue(id), { rowKey: row.key, equipmentId: row.equipmentId, caseId: row.caseId, hiredId: row.hiredId, phase, checked, at: new Date().toISOString() }))
     void flush()
   }
 
   // Posledný načítaný pack list sa pamätá – offline sa otvorí z telefónu.
   const event = events.data?.find((item) => item.id === id)
-  const liveRows = event ? packRows(event.equipment, equipment.data ?? [], cases.data ?? []) : null
+  // Kým sa požičaná technika nenačíta (bez signálu), berie sa z naposledy uloženého pack listu.
+  const cached = hired.data ? null : readSnapshot(id)
+  const borrowedRows = hired.data ? hiredRows(hired.data) : (cached?.rows.filter((row) => row.hiredId) ?? [])
+  const borrowedChecks = hired.data ? hiredChecks(hired.data) : (cached?.checks.filter((check) => check.hiredId) ?? [])
+  const liveRows = event ? [...packRows(event.equipment, equipment.data ?? [], cases.data ?? []), ...borrowedRows] : null
   const liveCanTick = event ? can(company, 'events.edit') || event.crew.some((person) => person.memberId === userId) : false
   useEffect(() => {
-    if (event && liveRows && checks.data) writeSnapshot(id, { eventName: event.name, startsOn: event.startsOn, rows: liveRows, checks: checks.data, canTick: liveCanTick, savedAt: new Date().toISOString() })
+    if (event && liveRows && checks.data && hired.data)
+      writeSnapshot(id, { eventName: event.name, startsOn: event.startsOn, rows: liveRows, checks: [...checks.data, ...borrowedChecks], canTick: liveCanTick, savedAt: new Date().toISOString() })
   })
   const snapshot = !event || checks.isError ? readSnapshot(id) : null
 
@@ -130,7 +140,7 @@ export function PackPage() {
   const eventName = event?.name ?? snapshot!.eventName
   const startsOn = event?.startsOn ?? snapshot!.startsOn
   const rows = liveRows ?? snapshot!.rows
-  const all = mergeChecks(checks.data ?? snapshot?.checks ?? [], queue)
+  const all = mergeChecks([...(checks.data ?? snapshot?.checks.filter((check) => !check.hiredId) ?? []), ...borrowedChecks], queue)
   const canTick = event ? liveCanTick : snapshot!.canTick
   const progress = packProgress(rows, all, phase)
   const missingBack = rows.filter((row) => checkOf(row, all, 'out') && !checkOf(row, all, 'back'))

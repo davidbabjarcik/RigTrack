@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Case } from '@/features/cases/model'
 import type { Equipment } from '@/features/equipment/model'
 import type { PackCheck } from './api'
-import { checkOf, packProgress, packRows } from './model'
+import { checkOf, hiredChecks, hiredRows, packProgress, packRows } from './model'
 
 const equipment = [
   { id: 'sm58', name: 'Shure SM58', manufacturer: 'Shure', inventoryNumber: '', caseId: 'mics', quantity: 4, attributes: {} },
@@ -36,5 +36,19 @@ describe('pack list', () => {
     expect(checkOf(rows[0], checks, 'out')?.checkedByName).toBe('Jano')
     expect(checkOf(rows[0], checks, 'back')).toBeUndefined()
     expect(packProgress(rows, checks, 'out')).toEqual({ done: 1, total: 3 })
+  })
+})
+
+describe('hired gear in the pack list', () => {
+  const hired = [{ id: 'h1', partnerId: null, supplier: 'Dodávateľ', name: 'LED PAR', quantity: 4, note: '', outAt: '2026-11-01T10:00:00Z', outByName: 'Ján', backAt: null, backByName: '', returnedAt: null, returnedByName: '' }]
+
+  it('adds a row per hired item and reads its ticks from that item only', () => {
+    const rows = hiredRows(hired)
+    expect(rows).toEqual([{ key: 'h:h1', hiredId: 'h1', name: 'LED PAR', detail: 'požičané od Dodávateľ', quantity: 4 }])
+    const own: PackCheck = { id: 'c1', equipmentId: 'cable', caseId: null, phase: 'back', checkedByName: 'Eva', checkedAt: '2026-11-02T10:00:00Z' }
+    const checks = [own, ...hiredChecks(hired)]
+    expect(checkOf(rows[0], checks, 'out')?.checkedByName).toBe('Ján')
+    expect(checkOf(rows[0], checks, 'back')).toBeUndefined()
+    expect(packProgress(rows, checks, 'out')).toEqual({ done: 1, total: 1 })
   })
 })

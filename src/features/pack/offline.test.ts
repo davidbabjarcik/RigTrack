@@ -20,6 +20,15 @@ describe('offline pack list', () => {
   })
 })
 
+describe('pending ticks of hired gear', () => {
+  it('does not mix them with own items', () => {
+    const hired = tick({ rowKey: 'h:h1', equipmentId: undefined, hiredId: 'h1' })
+    expect(mergeChecks([check({})], [hired])).toEqual([check({}), expect.objectContaining({ id: 'pending', hiredId: 'h1' })])
+    const stored = check({ id: 'out:h1', equipmentId: null, hiredId: 'h1' })
+    expect(mergeChecks([stored, check({})], [{ ...hired, checked: false }])).toEqual([check({})])
+  })
+})
+
 describe('pending pieces', () => {
   it('keeps each scanned piece once per phase', () => {
     const one = { equipmentId: 'b', unit: 7, phase: 'out' as const }

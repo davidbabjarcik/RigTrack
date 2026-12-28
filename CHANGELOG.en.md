@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.14
+
+- **Gear hired from another company, right on the event.** Events have a new Hired from other companies part: from
+  whom, what, how many pieces and optionally the price, which is added to the event costs. When your own gear is not
+  enough, a button next to the warning fills in the missing pieces.
+- Hired items appear in the pack list, the return check, the printed sheet and the contract. After the event you tick
+  off that they went back to the supplier.
+- Fix: on phones, buttons no longer overlap section headings.
+- Database: migration 0228.
+
 ### 14.13
 
 - **Availability by day.** Equipment has a new Availability button: a table shows how many pieces are free on each day

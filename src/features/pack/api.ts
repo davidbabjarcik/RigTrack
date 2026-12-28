@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
 
 export type PackPhase = 'out' | 'back'
-export type PackCheck = { id: string; equipmentId: string | null; caseId: string | null; phase: PackPhase; checkedByName: string; checkedAt: string }
+export type PackCheck = { id: string; equipmentId: string | null; caseId: string | null; hiredId?: string; phase: PackPhase; checkedByName: string; checkedAt: string }
 
 export const packKeys = { ofEvent: (companyId: string, eventId: string) => ['company', companyId, 'events', eventId, 'pack'] as const }
 

@@ -19,6 +19,8 @@ import { describeContent, groupByCase } from '@/features/loans/model'
 import { useLoans } from '@/features/loans/useLoans'
 import { formatDate, todayIso } from '@/lib/format'
 import { addEventCase, addEventEquipment, eventKeys, removeEventCase, removeEventEquipment, setEventEquipmentQuantity } from './api'
+import { EventHiredGear, type HireDraft } from './EventHiredGear'
+import { useHiredGear } from './hired'
 import { EventReminders } from './EventReminders'
 import { useGearBusyElsewhere } from './elsewhere'
 import { PackagePicker } from '@/features/packages/PackagePicker'
@@ -37,6 +39,9 @@ type Props = { companyId: string; event: CompanyEvent; events: CompanyEvent[]; c
 export function EventEquipmentSection({ companyId, event, events, canEdit }: Props) {
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
+  // Formulár požičanej techniky; otvára sa aj z upozornenia, že vlastná technika nestačí.
+  const [hire, setHire] = useState<HireDraft | null>(null)
+  const hiredCount = useHiredGear(companyId, event.id).data?.length ?? 0
   const today = todayIso()
 
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
@@ -120,7 +125,7 @@ export function EventEquipmentSection({ companyId, event, events, canEdit }: Pro
   const onEvent = new Set(event.equipment.map((line) => line.equipmentId))
 
   return (
-    <CollapsibleSection id="event.equipment" title={<>{tx('Technika (')}{grouped.cases.length + grouped.single.length})</>} actions={
+    <CollapsibleSection id="event.equipment" title={<>{tx('Technika (')}{grouped.cases.length + grouped.single.length + hiredCount})</>} actions={
         <>
         {canEdit && (
           <div className="flex flex-wrap justify-end gap-2">
@@ -167,7 +172,8 @@ export function EventEquipmentSection({ companyId, event, events, canEdit }: Pro
       ) : equipment.isError ? (
         <ErrorBlock message={tx('Techniku sa nepodarilo načítať.')} onRetry={() => void equipment.refetch()} />
       ) : event.equipment.length === 0 ? (
-        <p className="rounded-xl border border-dashed bg-surface px-6 py-8 text-center text-sm text-muted-foreground">{tx('Na event zatiaľ nie je naplánovaná žiadna technika.')}</p>
+        // Keď je na evente len požičaná technika, hláška o prázdnom zozname by mýlila.
+        hiredCount === 0 && <p className="rounded-xl border border-dashed bg-surface px-6 py-8 text-center text-sm text-muted-foreground">{tx('Na event zatiaľ nie je naplánovaná žiadna technika.')}</p>
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-surface">
           {grouped.cases.map(({ caseId, content }) => {
@@ -282,6 +288,11 @@ export function EventEquipmentSection({ companyId, event, events, canEdit }: Pro
                     onSubstitute={(equipmentId, count) => addCount.mutate({ equipmentId, count })}
                     missingCount={item.quantity - Math.max(free, 0)}
                     busy={busy}
+                    onHire={
+                      canEdit
+                        ? () => setHire({ name: piece.name, quantity: item.quantity - Math.max(free, 0), replace: { equipmentId: item.equipmentId, planned: item.quantity, free: Math.max(free, 0) } })
+                        : undefined
+                    }
                   />
                 )}
                 {otherCompany(item.equipmentId) > 0 && (
@@ -298,6 +309,16 @@ export function EventEquipmentSection({ companyId, event, events, canEdit }: Pro
       {mutations.some((mutation) => mutation.isError) && (
         <p role="alert" className="mt-2 text-sm text-destructive">{tx('Zmena sa nepodarila.')}</p>
       )}
+
+      <EventHiredGear
+        companyId={companyId}
+        event={event}
+        canEdit={canEdit}
+        draft={hire}
+        onDraft={setHire}
+        names={[...new Set(lendable.map((item) => item.name))]}
+        onGearChanged={refresh}
+      />
 
       <ArchivedRequests
         companyId={companyId}
@@ -331,7 +352,7 @@ export function EventEquipmentSection({ companyId, event, events, canEdit }: Pro
 }
 
 /** Prečo technika nestačí: kde je v termíne, koľko je v servise a kto z prepojených firiem ju má. */
-function Shortage({ title, missing, where, inService, partners, substitutes, onSubstitute, missingCount, busy }: {
+function Shortage({ title, missing, where, inService, partners, substitutes, onSubstitute, missingCount, busy, onHire }: {
   title?: string
   missing: number
   where: ReturnType<typeof whereBusy>
@@ -341,6 +362,7 @@ function Shortage({ title, missing, where, inService, partners, substitutes, onS
   onSubstitute: (equipmentId: string, count: number) => void
   missingCount: number
   busy: boolean
+  onHire?: () => void
 }) {
   const term = (from: string, to: string) => (from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`)
   return (
@@ -378,6 +400,13 @@ function Shortage({ title, missing, where, inService, partners, substitutes, onS
               {tf('{0} ({1} voľné)', item.name, free)}
             </Button>
           ))}
+        </div>
+      )}
+      {onHire && (
+        <div className="mt-2 pl-6">
+          <Button size="sm" variant="outline" disabled={busy} onClick={onHire}>
+            <Plus className="size-4" aria-hidden />{tf('Požičať chýbajúce kusy ({0})', missingCount)}
+          </Button>
         </div>
       )}
     </div>

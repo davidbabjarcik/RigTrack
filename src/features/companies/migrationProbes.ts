@@ -107,6 +107,7 @@ export const MIGRATION_PROBES: { migration: string; label: string; table: string
   { migration: '0220', label: 'komu ukázať odkazy na recenzie', table: 'companies', column: 'review_links_min_stars' },
   { migration: '0223', label: 'mikrofón textom v input liste', table: 'event_patch', column: 'mic_text' },
   { migration: '0226', label: 'zľavy za dlhší prenájom', table: 'loans', column: 'discount_pct' },
+  { migration: '0228', label: 'požičaná technika v evente', table: 'event_hired_gear', column: 'returned_at' },
 ]
 
 /** Ktoré migrácie v databáze chýbajú (tabuľka alebo stĺpec neexistuje). Prístup cez RLS nevadí – prázdny výsledok nie je chyba. */

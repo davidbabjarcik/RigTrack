@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.13-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.14-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.14** | Technika požičaná od inej firmy v evente, aj v pack liste a nákladoch |
 | **14.13** | Dostupnosť techniky po dňoch |
 | **14.12** | Zľavy za dlhší prenájom a faktúra za nevrátené veci |
 | **14.11** | Pri prvom otvorení sa appka opýta, či ju chcete po slovensky alebo po anglicky |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.7** | Input list ponúkne len mikrofóny a stojany, ktoré ešte máte voľné; druhy stojanov |
 | **14.6** | Input list, výstupy a DMX patch ako tabuľka (veľká ako váš pult) s vkladaním z Excelu a Google tabuliek |
 | **14.5** | Angličtina v celej appke aj na stránkach cez odkaz a anglický README |
-| **14.4** | Vianočný pozdrav od 20. do 26. decembra, každý rok |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -112,6 +112,7 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 - Zľavy za dlhší prenájom (od N dní −X %) a faktúra za veci, ktoré sa nevrátili.
 - Akcia: technika aj celé cases, posádka, viacdňový program, organizátor, doprava, fotky a dokumenty.
 - Pack list s pripomienkami (4 repráky → 4 káble NL4), balíky a šablóny akcií, náhrada zo skladu.
+- Technika požičaná od iných firiem priamo v akcii: doplní chýbajúce kusy, je v pack liste, vrátení aj nákladoch.
 - Interiér / exteriér, elektrina, predpoveď počasia pri akcii vonku.
 - Import z Capture (Equipment Report), opakované akcie podľa minulého ročníka.
 - Externista potvrdí termín cez odkaz, DJ hrania, hodnotenie od klienta a zisk z akcie.

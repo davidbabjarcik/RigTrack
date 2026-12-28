@@ -5,6 +5,16 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.14 – 28. 12. 2026
+
+- **Technika požičaná od inej firmy priamo v evente.** V evente pribudla časť Požičané od iných firiem: od koho,
+  čo, koľko kusov a prípadne cena, ktorá sa pridá do nákladov eventu. Keď vlastná technika nestačí, tlačidlo pri
+  upozornení chýbajúce kusy predvyplní.
+- Požičané veci sú v pack liste, vo vrátení po evente, na vytlačenom hárku aj v zmluve. Po akcii si odškrtnete,
+  že ste ich vrátili dodávateľovi.
+- Oprava: na mobile sa už tlačidlá neprekrývajú s nadpisom sekcie.
+- Databáza: migrácia 0228.
+
 ### 14.13 – 28. 12. 2026
 
 - **Dostupnosť techniky po dňoch.** V Technike pribudlo tlačidlo Dostupnosť: tabuľka ukazuje, koľko kusov je voľných

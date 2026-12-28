@@ -12,11 +12,12 @@ import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { uploadAttachment } from '@/features/attachments/api'
 import { incidentKeys, saveIncident, useIncidents, type IncidentKind } from '@/features/incidents/api'
 import { usePackChecks } from '@/features/pack/api'
-import { checkOf, packRows, type PackRow } from '@/features/pack/model'
+import { checkOf, hiredChecks, hiredRows, packRows, type PackRow } from '@/features/pack/model'
 import { closeEventReturn, reopenEventReturn, returnKeys, useEventReturns } from '@/features/pack/returns'
 import type { Membership } from '@/features/companies/company-context'
 import { formatDate, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
+import { useHiredGear } from './hired'
 import type { CompanyEvent } from './model'
 import { tx, tf } from '@/lib/i18n'
 
@@ -31,6 +32,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
   const userId = useAuth().session?.user.id
   const queryClient = useQueryClient()
   const checks = usePackChecks(companyId, event.id)
+  const hired = useHiredGear(companyId, event.id)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: can(company, 'equipment.view') })
   const cases = useCases(companyId)
   const returns = useEventReturns(companyId, can(company, 'events.view'))
@@ -84,11 +86,11 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
     onSettled: () => queryClient.invalidateQueries({ queryKey: returnKeys.closed(companyId) }),
   })
 
-  const all = checks.data ?? []
+  const all = [...(checks.data ?? []), ...hiredChecks(hired.data ?? [])]
   // Sekcia má zmysel, až keď sa niečo naložilo (pack list) a event už začal.
   if (event.status === 'cancelled' || event.startsOn > todayIso() || !all.some((check) => check.phase === 'out')) return null
 
-  const rows = packRows(event.equipment, equipment.data ?? [], cases.data ?? [])
+  const rows = [...packRows(event.equipment, equipment.data ?? [], cases.data ?? []), ...hiredRows(hired.data ?? [])]
   const missing = rows.filter((row) => checkOf(row, all, 'out') && !checkOf(row, all, 'back'))
   const closed = returns.data?.find((item) => item.eventId === event.id)
   const canClose = can(company, 'events.edit') || event.crew.some((person) => person.memberId === userId)
@@ -109,7 +111,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                 .map((line) => ({ name: equipment.data?.find((item) => item.id === line.equipmentId)?.name ?? 'Technika', quantity: line.quantity, price: priceOf(line.equipmentId) })),
               { name: `Case ${row.name}`, quantity: 1, price: 0 },
             ]
-          : [{ name: row.name, quantity: row.quantity, price: priceOf(row.equipmentId!) }],
+          : [{ name: row.name, quantity: row.quantity, price: row.equipmentId ? priceOf(row.equipmentId) : 0 }],
       ),
       eventId: event.id,
       reference: `Event „${event.name}“, ${formatDate(event.startsOn)}.`,
@@ -167,12 +169,20 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                       return (
                         <li key={row.key} className="px-3 py-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="min-w-0 flex-1">
-                              <Link to={row.caseId ? `/cases/${row.caseId}` : `/equipment/${row.equipmentId}`} className="font-medium break-words hover:underline">
-                                {row.quantity > 1 ? `${row.quantity}× ` : ''}
-                                {row.name}
-                              </Link>
+                            <span className="min-w-40 flex-1">
+                              {row.hiredId ? (
+                                <span className="font-medium break-words">
+                                  {row.quantity > 1 ? `${row.quantity}× ` : ''}
+                                  {row.name}
+                                </span>
+                              ) : (
+                                <Link to={row.caseId ? `/cases/${row.caseId}` : `/equipment/${row.equipmentId}`} className="font-medium break-words hover:underline">
+                                  {row.quantity > 1 ? `${row.quantity}× ` : ''}
+                                  {row.name}
+                                </Link>
+                              )}
                               {row.caseId && <span className="text-sm text-muted-foreground">{' '}{tx('· case')}</span>}
+                              {row.hiredId && <span className="block text-sm text-muted-foreground">{row.detail}</span>}
                             </span>
                             {done ? (
                               <Link to="/incidents" className="text-sm text-accent hover:underline">{tx('nahlásené (')}{done.kind === 'loss' ? 'strata' : tx('poškodené')})

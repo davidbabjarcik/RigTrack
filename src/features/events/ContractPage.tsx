@@ -29,6 +29,7 @@ import {
 } from './contract'
 import { contractKeys, contractLink, deleteContract, saveContract, shareContract, signContract, useContracts, type SavedContract } from './contractApi'
 import { ContractDocument } from './ContractDocument'
+import { useHiredGear } from './hired'
 import { describeTimes, POWER_LABELS, type CompanyEvent } from './model'
 import { useEvents } from './useEvents'
 
@@ -81,6 +82,8 @@ function ContractForm({ event, issuers, partners, offers, organizerId, canSave, 
   const sheet = useRef<HTMLDivElement>(null)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: can(company, 'equipment.view') })
   const fromOffer = offerPrice(offers, event.id)
+  // Aj technika požičaná od inej firmy patrí k tomu, čo klient dostane (bez mena dodávateľa).
+  const hired = useHiredGear(companyId, event.id)
   const [supplier, setSupplier] = useState<ContractParty>(() => fromIssuer(issuers[0]))
   const [client, setClient] = useState<ContractParty>(() => fromPartner(partners.find((partner) => partner.id === organizerId), event.organizer || event.client))
   const [terms, setTerms] = useState<ContractTerms>(() => ({ ...DEFAULT_TERMS, price: fromOffer?.price ?? null, vat: fromOffer?.vat ?? DEFAULT_TERMS.vat }))
@@ -88,7 +91,7 @@ function ContractForm({ event, issuers, partners, offers, organizerId, canSave, 
   const [depositText, setDepositText] = useState('')
   const update = (patch: Partial<ContractTerms>) => setTerms({ ...terms, ...patch })
 
-  const gear = (equipment.data ?? []).length
+  const own = (equipment.data ?? []).length
     ? event.equipment
         .map((line) => {
           const item = equipment.data!.find((candidate) => candidate.id === line.equipmentId)
@@ -96,6 +99,7 @@ function ContractForm({ event, issuers, partners, offers, organizerId, canSave, 
         })
         .filter((line): line is string => Boolean(line))
     : []
+  const gear = [...own, ...(hired.data ?? []).map((item) => `${item.quantity}× ${item.name}`)]
   const snapshot: ContractSnapshot = {
     supplier,
     client,
@@ -209,8 +213,9 @@ function ContractForm({ event, issuers, partners, offers, organizerId, canSave, 
           )}
           <span className="flex-1" />
           <PrintButton sheet={sheet} fileName={`zmluva-${event.name}`} marginMm={18} variant="outline" />
+          {/* Zmluva sa neuloží, kým nie je načítaná aj požičaná technika. */}
           {canSave && (
-            <Button disabled={save.isPending} onClick={() => save.mutate()}>
+            <Button disabled={save.isPending || hired.isPending} onClick={() => save.mutate()}>
               <Save className="size-4" aria-hidden />
               {save.isPending ? tx('Ukladám…') : tx('Uložiť zmluvu')}
             </Button>

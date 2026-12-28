@@ -76,6 +76,7 @@ export const BACKUP_FILES: { file: string; tables: { table: string; sheet: strin
       { table: 'event_expenses', sheet: 'Výdavky' },
       { table: 'event_costs', sheet: 'Náklady eventov' },
       { table: 'event_pack_checks', sheet: 'Pack list' },
+      { table: 'event_hired_gear', sheet: 'Požičaná technika' },
       { table: 'event_meetings', sheet: 'Stretávky' },
       { table: 'event_attendance', sheet: 'Dochádzka' },
       { table: 'event_duties', sheet: 'Kto čo robil' },
