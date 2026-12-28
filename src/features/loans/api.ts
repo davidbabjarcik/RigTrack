@@ -12,6 +12,7 @@ type LoanRow = {
   borrower_ico: string
   borrower_address: string
   billed_days: number | null
+  discount_pct?: number | string | null
   price: number | string | null
   deposit: number | string | null
   starts_on: string
@@ -29,12 +30,15 @@ const toNumber = (value: number | string | null) => (value === null ? null : Num
 /** Všetky výpožičky firmy aj s položkami. Dva dotazy, aby nezáviselo od vnárania cez zložené kľúče. */
 export async function fetchLoans(companyId: string): Promise<Loan[]> {
   const db = getSupabase()
+  const columns = 'id, borrower, contact, borrower_ico, borrower_address, billed_days, price, deposit, starts_on, ends_on, status, note, issued_at, returned_at, issued_by_name, returned_by_name'
+  const list = async () => {
+    const select = (extra: string) => db.from('loans').select(columns + extra).eq('company_id', companyId).order('starts_on', { ascending: false })
+    const withDiscount = await select(', discount_pct')
+    // Bez migrácie 0226 stĺpec zľavy ešte nie je.
+    return withDiscount.error?.code === '42703' ? select('') : withDiscount
+  }
   const [loans, items] = await Promise.all([
-    db
-      .from('loans')
-      .select('id, borrower, contact, borrower_ico, borrower_address, billed_days, price, deposit, starts_on, ends_on, status, note, issued_at, returned_at, issued_by_name, returned_by_name')
-      .eq('company_id', companyId)
-      .order('starts_on', { ascending: false }),
+    list(),
     db.from('loan_items').select('loan_id, equipment_id, quantity, damaged, case_id, unit_numbers, damaged_units, damaged_quantity, unit_price').eq('company_id', companyId),
   ])
   const error = loans.error ?? items.error
@@ -51,7 +55,7 @@ export async function fetchLoans(companyId: string): Promise<Loan[]> {
     damaged_quantity: number
     unit_price: number | string | null
   }[]
-  return (loans.data as LoanRow[]).map((row) => ({
+  return (loans.data as unknown as LoanRow[]).map((row) => ({
     id: row.id,
     borrower: row.borrower,
     contact: row.contact,
@@ -59,6 +63,7 @@ export async function fetchLoans(companyId: string): Promise<Loan[]> {
     borrowerAddress: row.borrower_address,
     billedDays: row.billed_days,
     price: toNumber(row.price),
+    discountPct: Number(row.discount_pct ?? 0),
     deposit: toNumber(row.deposit),
     startsOn: row.starts_on,
     endsOn: row.ends_on,
@@ -92,6 +97,7 @@ function loanPayload(values: LoanFormValues) {
       borrower_address: values.borrowerAddress,
       billed_days: values.billedDays ?? null,
       price: values.price ?? null,
+      discount_pct: values.discountPct ?? 0,
       deposit: values.deposit ?? null,
       starts_on: values.startsOn,
       ends_on: values.endsOn,

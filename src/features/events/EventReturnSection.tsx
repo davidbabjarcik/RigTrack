@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, PackageX, ScanLine, Wrench } from 'lucide-react'
+import { Camera, Check, PackageX, Receipt, ScanLine, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
 import { Button, LinkButton } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { useCases } from '@/features/cases/useCases'
+import { damageClient, damageDraft, type MissingItem } from '@/features/invoices/damage'
+import { usePartners } from '@/features/partners/api'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { uploadAttachment } from '@/features/attachments/api'
 import { incidentKeys, saveIncident, useIncidents, type IncidentKind } from '@/features/incidents/api'
@@ -33,6 +35,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
   const cases = useCases(companyId)
   const returns = useEventReturns(companyId, can(company, 'events.view'))
   const incidents = useIncidents(companyId)
+  const partners = usePartners(companyId)
   const [reporting, setReporting] = useState<{ key: string; kind: 'loss' | 'damage' } | null>(null)
   const [note, setNote] = useState('')
   // Fotky poškodenia – uložia sa ako prílohy k nahlásenej škode.
@@ -93,6 +96,29 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
   // Čo už je nahlásené v Škodách k tomuto eventu (podľa názvu).
   const reported = (row: PackRow) => (incidents.data ?? []).find((item) => item.eventId === event.id && item.title.endsWith(`: ${row.name}`))
   const error = report.error ?? close.error ?? reopen.error
+  // Faktúra za nevrátené veci. Pri case sa rozpíše, čo z neho na evente bolo; samotný case má cenu na doplnenie.
+  const priceOf = (equipmentId: string) => (can(company, 'equipment.edit') ? (equipment.data?.find((item) => item.id === equipmentId)?.attributes.purchasePrice ?? 0) : 0)
+  const unreturnedInvoice = () =>
+    damageDraft({
+      client: damageClient(event.client || event.organizer, partners.data ?? []),
+      items: missing.flatMap((row): MissingItem[] =>
+        row.caseId
+          ? [
+              ...event.equipment
+                .filter((line) => line.caseId === row.caseId)
+                .map((line) => ({ name: equipment.data?.find((item) => item.id === line.equipmentId)?.name ?? 'Technika', quantity: line.quantity, price: priceOf(line.equipmentId) })),
+              { name: `Case ${row.name}`, quantity: 1, price: 0 },
+            ]
+          : [{ name: row.name, quantity: row.quantity, price: priceOf(row.equipmentId!) }],
+      ),
+      eventId: event.id,
+      reference: `Event „${event.name}“, ${formatDate(event.startsOn)}.`,
+      today: todayIso(),
+    })
+  const invoiceButton = can(company, 'offers.edit') && missing.length > 0 && (
+    <LinkButton to="/invoices/new" state={{ damage: unreturnedInvoice() }} size="sm" variant="outline">
+      <Receipt className="size-4" aria-hidden />{tx('Faktúra za nevrátené veci')}</LinkButton>
+  )
 
   return (
     <div id="vratenie">
@@ -119,6 +145,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                   <span className="mt-1 block text-muted-foreground">{tx('Všetko sa vrátilo.')}</span>
                 )}
               </p>
+              {invoiceButton}
               {can(company, 'events.edit') && (
                 <Button size="sm" variant="ghost" disabled={reopen.isPending} onClick={() => reopen.mutate()}>{tx('Znova otvoriť')}</Button>
               )}
@@ -206,6 +233,7 @@ export function EventReturnSection({ company, event }: { company: Membership; ev
                       )
                     })}
                   </ul>
+                  {invoiceButton && <div className="mt-3">{invoiceButton}</div>}
                 </>
               )}
               {canClose && (ended || missing.length === 0) && (

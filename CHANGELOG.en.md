@@ -5,6 +5,18 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.12
+
+- **Discounts for longer rentals.** A company sets its steps in Settings, for example 10% from 3 days. The discount is
+  filled in by the number of days into new loans, quote lines and the quick quote, and can be overridden. Changing the
+  steps later does not change saved documents.
+- **Invoice for items that did not come back.** One button on a loan or on the event return opens a prefilled invoice
+  with the customer's details and purchase prices, where they are filled in. From a loan it lists everything lent
+  (delete what came back), from an event only what is missing. It has no VAT as compensation for damage – check that
+  with your accountant.
+- Fix: the quote editor no longer stretches sideways on phones.
+- Database: migration 0226.
+
 ### 14.11
 
 - **Choose the language on first open.** Visitors who are not signed in and have not chosen a language yet are asked

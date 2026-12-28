@@ -13,6 +13,8 @@ import type { Case } from '@/features/cases/model'
 import { useCases } from '@/features/cases/useCases'
 import { useCompany } from '@/features/companies/company-context'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
+import { useCompanyPrefs } from '@/features/print/api'
+import { discountFor, discountTiers, formatPct, type DiscountTier } from '@/features/rental/discounts'
 import { asOptionalNumber, unitIdsOf, type Equipment } from '@/features/equipment/model'
 import { PhotoThumb } from '@/features/equipment/PhotoThumb'
 import { UnitPicker } from '@/features/equipment/UnitPicker'
@@ -39,9 +41,11 @@ type FormProps = {
   /** Ostatné výpožičky (bez upravovanej), proti ktorým sa ráta obsadenosť. */
   loans: Loan[]
   events: CompanyEvent[]
+  /** Stupne zliav za dlhší prenájom z nastavení firmy. */
+  tiers: DiscountTier[]
 }
 
-function LoanForm({ companyId, current, equipment, cases, loans, events }: FormProps) {
+function LoanForm({ companyId, current, equipment, cases, loans, events, tiers }: FormProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { categories } = useEquipmentLookups(companyId)
@@ -66,6 +70,8 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
           endsOn: current.endsOn,
           billedDays: current.billedDays ?? undefined,
           price: current.price ?? undefined,
+          // Prázdne pole = zľava podľa počtu dní. Iná uložená zľava (ručná alebo zo starších stupňov) ostáva.
+          discountPct: (current.discountPct ?? 0) === discountFor(tiers, current.billedDays ?? loanDays(current.startsOn, current.endsOn)) ? undefined : (current.discountPct ?? 0),
           deposit: current.deposit ?? undefined,
           note: current.note,
           items: current.items.map((item) => ({
@@ -86,12 +92,16 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
   const liveItems = useWatch({ control, name: 'items' })
   const billedDays = useWatch({ control, name: 'billedDays' })
   const agreedPrice = useWatch({ control, name: 'price' })
+  const typedDiscount = useWatch({ control, name: 'discountPct' })
   const calendarDays = datesValid ? loanDays(startsOn, endsOn) : 1
+  const days = Number.isFinite(billedDays) ? billedDays! : calendarDays
+  const autoDiscount = discountFor(tiers, days)
   const pricing = loanPricing({
     startsOn,
     endsOn,
-    billedDays: Number.isFinite(billedDays) ? billedDays : calendarDays,
+    billedDays: days,
     price: Number.isFinite(agreedPrice) ? agreedPrice : null,
+    discountPct: Number.isFinite(typedDiscount) ? typedDiscount : autoDiscount,
     items: liveItems,
   })
 
@@ -102,7 +112,8 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
     (datesValid ? busyQuantity(loans, item.id, startsOn, endsOn, today) + plannedOnEvents(events, item.id, startsOn, endsOn) : 0)
 
   const save = useMutation({
-    mutationFn: async (values: LoanFormValues) => {
+    mutationFn: async (input: LoanFormValues) => {
+      const values = { ...input, discountPct: input.discountPct ?? discountFor(tiers, input.billedDays ?? loanDays(input.startsOn, input.endsOn)) }
       if (!current) return createLoan(companyId, values)
       await updateLoan(current.id, values)
       return current.id
@@ -326,7 +337,7 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
       <section aria-labelledby="loan-price-heading" className="rounded-xl border bg-surface p-4">
         <h2 id="loan-price-heading" className="mb-1 font-medium">{tx('Cena')}</h2>
         <p className="mb-3 text-sm text-muted-foreground">{tx('Ceny položiek sa predvyplnia z cenníka techniky a dajú sa prepísať. Všetko je nepovinné.')}</p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={tx('Účtované dni')}
             type="number"
@@ -336,6 +347,17 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
             placeholder={tf('{0} (podľa termínu)', calendarDays)}
             error={errors.billedDays?.message}
             {...register('billedDays', asOptionalNumber)}
+          />
+          <Field
+            label={tx('Zľava (%)')}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={100}
+            step="0.01"
+            placeholder={tiers.length > 0 ? tf('{0} (podľa dní)', autoDiscount) : tx('nepovinné')}
+            error={errors.discountPct?.message}
+            {...register('discountPct', asOptionalNumber)}
           />
           <Field
             label={tx('Dohodnutá cena (€)')}
@@ -359,10 +381,16 @@ function LoanForm({ companyId, current, equipment, cases, loans, events }: FormP
         </div>
         <dl className="mt-4 flex flex-col gap-1 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">{tx('Vypočítaná cena (')}{formatMoney(pricing.perDay, 'EUR')} × {pricing.days} {pricing.days === 1 ? tx('deň') : pricing.days < 5 ? 'dni' : tx('dní')})
+            <dt className="text-muted-foreground">{tx('Vypočítaná cena (')}{formatMoney(pricing.perDay, 'EUR')} × {pricing.days} {pricing.days === 1 ? tx('deň') : pricing.days < 5 ? tx('dni') : tx('dní')})
             </dt>
-            <dd className="tabular-nums">{formatMoney(pricing.calculated, 'EUR')}</dd>
+            <dd className="tabular-nums">{formatMoney(pricing.full, 'EUR')}</dd>
           </div>
+          {pricing.discount > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{tf('Zľava {0}', formatPct(pricing.discountPct))}</dt>
+              <dd className="tabular-nums">−{formatMoney(pricing.discount, 'EUR')}</dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4 text-base font-semibold">
             <dt>{tx('Cena výpožičky')}</dt>
             <dd className="tabular-nums">{formatMoney(pricing.total, 'EUR')}</dd>
@@ -395,6 +423,7 @@ export function LoanFormPage() {
   const loans = useLoans(company.companyId)
   const events = useEvents(company.companyId)
   const cases = useCases(company.companyId)
+  const prefs = useCompanyPrefs(company.companyId)
   const equipment = useQuery({
     queryKey: equipmentKeys.list(company.companyId),
     queryFn: () => fetchEquipmentList(company.companyId),
@@ -404,7 +433,7 @@ export function LoanFormPage() {
   let body
   if (!allowed) {
     body = <ErrorBlock message={tx('Na vytváranie výpožičiek nemáte oprávnenie.')} />
-  } else if (loans.isPending || equipment.isPending || events.isPending || cases.isPending) {
+  } else if (loans.isPending || equipment.isPending || events.isPending || cases.isPending || prefs.isPending) {
     body = <LoadingBlock />
   } else if (loans.isError || equipment.isError || events.isError || cases.isError) {
     body = <ErrorBlock message={tx('Údaje sa nepodarilo načítať.')} onRetry={() => void equipment.refetch()} />
@@ -424,6 +453,7 @@ export function LoanFormPage() {
           cases={cases.data}
           loans={loans.data.filter((loan) => loan.id !== id)}
           events={events.data}
+          tiers={discountTiers(prefs.data?.rentalDiscounts)}
         />
       )
     }

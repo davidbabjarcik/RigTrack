@@ -2,12 +2,13 @@ import type { CompanyEvent } from '@/features/events/model'
 import { loanDays, loanPricing, type Loan } from '@/features/loans/model'
 import type { Equipment } from './model'
 import { equipmentValue } from './value'
+import { withDiscount } from '@/features/rental/discounts'
 
 const round = (value: number) => Math.round(value * 100) / 100
 
 type Item = Pick<Equipment, 'id' | 'rentalPrice' | 'quantity' | 'attributes'>
 type Gig = Pick<CompanyEvent, 'id' | 'startsOn' | 'endsOn' | 'status' | 'equipment'>
-type Lend = Pick<Loan, 'id' | 'startsOn' | 'endsOn' | 'billedDays' | 'price' | 'status' | 'items'>
+type Lend = Pick<Loan, 'id' | 'startsOn' | 'endsOn' | 'billedDays' | 'price' | 'discountPct' | 'status' | 'items'>
 
 /**
  * Návratnosť techniky: koľko odhadom zarobila na odohraných eventoch (cena prenájmu × kusy × dni) a na výpožičkách
@@ -34,8 +35,8 @@ export function payback(item: Item, events: Gig[], loans: Lend[], today: string)
     const pricing = loanPricing(loan)
     const days = pricing.days
     const mine = lines.reduce((sum, line) => sum + (line.unitPrice ?? item.rentalPrice ?? 0) * line.quantity * days, 0)
-    // Dohodnutá cena výpožičky sa rozdelí podľa podielu riadkov na vypočítanej cene.
-    const share = loan.price !== null && pricing.calculated > 0 ? (mine / pricing.calculated) * loan.price : mine
+    // Dohodnutá cena výpožičky sa rozdelí podľa podielu riadkov na cene bez zľavy; bez nej platí zľava.
+    const share = loan.price !== null && pricing.full > 0 ? (mine / pricing.full) * loan.price : withDiscount(mine, loan.discountPct)
     if (share > 0) income.push({ on: loan.endsOn, amount: share })
   }
   income.sort((a, b) => a.on.localeCompare(b.on))

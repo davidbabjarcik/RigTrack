@@ -46,4 +46,12 @@ describe('offer price modes', () => {
     expect(normalizePart({ title: 'Stará' })).toMatchObject({ title: 'Stará', priceMode: 'manual', lines: [], parts: [] })
     expect(sumPrices([part, { ...emptyPart('B'), price: 80 }])).toBe(400)
   })
+
+  it('takes the long-rental discount off a line and reports how much it was', async () => {
+    const { newLine, partDiscount, partPrice } = await import('./model')
+    const part = { ...emptyPart('Svetlá'), priceMode: 'lines' as const, lines: [newLine({ label: 'PAR', quantity: 4, days: 5, unitPrice: 9.99, discountPct: 10 }), newLine({ label: 'Doprava', unitPrice: 50 })] }
+    expect(partPrice(part)).toBe(229.82)
+    expect(partDiscount(part)).toBe(19.98)
+    expect(partDiscount({ ...part, priceMode: 'manual' })).toBe(0)
+  })
 })

@@ -136,9 +136,15 @@ describe('loan pricing', () => {
 
   it('multiplies the daily sum by the days and lets an agreed price win', () => {
     const base = { startsOn: '2026-11-01', endsOn: '2026-11-03', items }
-    expect(loanPricing(base)).toEqual({ days: 3, perDay: 80, calculated: 240, total: 240, priced: true })
+    expect(loanPricing(base)).toEqual({ days: 3, perDay: 80, full: 240, discountPct: 0, discount: 0, calculated: 240, total: 240, priced: true })
     expect(loanPricing({ ...base, billedDays: 2 })).toMatchObject({ days: 2, calculated: 160, total: 160 })
     expect(loanPricing({ ...base, price: 200 })).toMatchObject({ calculated: 240, total: 200 })
+  })
+
+  it('takes the long-rental discount off the calculated price but not off an agreed one', () => {
+    const base = { startsOn: '2026-11-01', endsOn: '2026-11-03', items, discountPct: 12.5 }
+    expect(loanPricing(base)).toMatchObject({ full: 240, discount: 30, calculated: 210, total: 210 })
+    expect(loanPricing({ ...base, price: 200 })).toMatchObject({ calculated: 210, total: 200 })
   })
 
   it('knows a loan without any prices', () => {

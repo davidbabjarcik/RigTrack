@@ -1,6 +1,6 @@
 import { formatDate, formatMoney } from '@/lib/format'
 import { statutoryLabel } from '@/features/partners/legalForms'
-import { splitContact, bulletLines, partCode, priceLabel, sumPrices, summaryRows, type Offer, type OfferPart } from './model'
+import { splitContact, bulletLines, partCode, partDiscount, priceLabel, sumPrices, summaryRows, type Offer, type OfferPart } from './model'
 import { inSlovak } from '@/lib/i18n'
 
 // Rozloženie ako bežná firemná ponuka: nadpis s číslom, vpravo dodávateľ, „Ponuka pre“, údaje o podujatí,
@@ -11,6 +11,7 @@ const vatText = (offer: Pick<Offer, 'vatMode' | 'vatPct'>) =>
 function PartBlock({ part, code, offer, sub }: { part: OfferPart; code: string; offer: Offer; sub?: boolean }) {
   const items = bulletLines(part.items)
   const price = inSlovak(() => priceLabel(part, offer.vatMode, offer.vatPct))
+  const discount = partDiscount(part)
   return (
     <section className={sub ? 'mt-3 break-inside-avoid' : 'mt-6 break-inside-avoid'}>
       <h2 className={sub ? 'text-[13px] font-bold' : 'text-[15px] font-bold'}>
@@ -34,6 +35,7 @@ function PartBlock({ part, code, offer, sub }: { part: OfferPart; code: string; 
           Cena za časť {code}: {price}
         </p>
       )}
+      {discount > 0 && <p>V cene je zarátaná zľava za dlhší prenájom {formatMoney(discount, 'EUR')}.</p>}
     </section>
   )
 }

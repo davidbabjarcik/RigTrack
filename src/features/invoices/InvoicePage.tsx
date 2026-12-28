@@ -40,7 +40,9 @@ export function InvoicePage() {
   const totals = invoiceTotals(invoice.lines)
   const payer = invoice.issuer.vatPayer
   const money = (value: number) => formatMoney(value, 'EUR')
-  const title = invoice.kind === 'advance' ? 'Zálohová faktúra' : payer ? 'Faktúra – daňový doklad' : 'Faktúra'
+  // Náhrada škody nie je predmetom DPH, preto sa nenazýva daňový doklad. Iné nulové sadzby (prenesenie povinnosti) áno.
+  const damage = invoice.note.includes('nie je predmetom DPH') && invoice.lines.every((line) => line.vatRate === 0)
+  const title = invoice.kind === 'advance' ? 'Zálohová faktúra' : payer && !damage ? 'Faktúra – daňový doklad' : 'Faktúra'
 
   return (
     <div className="min-h-dvh bg-muted p-2 text-black sm:p-6 print:bg-white print:p-0">

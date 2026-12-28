@@ -1,11 +1,12 @@
 // Cenová ponuka s vlastnými časťami (0096): časti A, B, C… (aj A1, A2), ceny, zhrnutie a celková cena.
 import type { Equipment } from '@/features/equipment/model'
 import type { EventEquipment } from '@/features/events/model'
+import { withDiscount } from '@/features/rental/discounts'
 import { formatMoney } from '@/lib/format'
 import { tf } from '@/lib/i18n'
 
 /** Riadok ceny v časti: technika zo skladu (cena z cenníka prenájmu) alebo vlastná položka (napr. doprava). */
-export type OfferLine = { id: string; equipmentId: string | null; label: string; quantity: number; days: number; unitPrice: number }
+export type OfferLine = { id: string; equipmentId: string | null; label: string; quantity: number; days: number; unitPrice: number; /** Zľava za dlhší prenájom v %. */ discountPct?: number }
 /** Ako sa ráta cena časti: napísaná ručne, alebo súčet riadkov (technika a vlastné položky). */
 export type PriceMode = 'manual' | 'lines'
 
@@ -87,7 +88,13 @@ export const emptyPart = (title = ''): OfferPart => ({ id: newId(), title, descr
 export const newLine = (patch: Partial<OfferLine> = {}): OfferLine => ({ id: newId(), equipmentId: null, label: '', quantity: 1, days: 1, unitPrice: 0, ...patch })
 
 const round2 = (value: number) => Math.round(value * 100) / 100
-export const lineTotal = (line: OfferLine) => round2(line.quantity * line.days * line.unitPrice)
+export const lineTotal = (line: OfferLine) => withDiscount(line.quantity * line.days * line.unitPrice, line.discountPct)
+
+/** Koľko zo súčtu riadkov ubrala zľava za dlhší prenájom (pri ručne napísanej cene nič). */
+export function partDiscount(part: Partial<Pick<OfferPart, 'priceMode' | 'lines'>>) {
+  if (part.priceMode !== 'lines') return 0
+  return round2((part.lines ?? []).reduce((sum, line) => sum + round2(line.quantity * line.days * line.unitPrice) - lineTotal(line), 0))
+}
 
 /** Cena časti: ručná, alebo súčet riadkov. */
 export function partPrice(part: Pick<OfferPart, 'price' | 'priceMode' | 'lines'>): number | null {

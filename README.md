@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.11-f59e0b)
+![version](https://img.shields.io/badge/version-14.12-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ open and can be switched any time), while printed documents are in Slovak for no
 
 | Version | What's new |
 |---|---|
+| **14.12** | Discounts for longer rentals; invoice for items that did not come back |
 | **14.11** | Asks on first open whether you want Slovak or English |
 | **14.10** | English screenshots; DJ gigs no longer doubled in the month calendar; more of the app translated |
 | **14.9** | Protection against flooding with notifications and e-mails |
@@ -78,7 +79,6 @@ open and can be switched any time), while printed documents are in Slovak for no
 | **14.5** | English throughout the app and on link pages; English README |
 | **14.4** | Christmas greeting from 20 to 26 December, every year |
 | **14.3** | Edit several equipment items at once; add gear and crew from last year's event with one tick |
-| **14.2** | One-line notices at the top on mobile; pages open from the top after following a link |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -110,6 +110,7 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 ### Events and loans
 
 - Loan: reservation → hand-over → return, date clashes guarded by the database, delivery note.
+- Discounts for longer rentals (from N days −X %) and an invoice for items that did not come back.
 - Event: gear and whole cases, crew, multi-day programme, organiser, transport, photos and documents.
 - Pack list with reminders (4 speakers → 4 NL4 cables), event packages and templates, substitutes from the warehouse.
 - Indoor / outdoor, power, weather forecast for outdoor events.

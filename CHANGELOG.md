@@ -5,6 +5,17 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.12 – 28. 12. 2026
+
+- **Zľavy za dlhší prenájom.** V Nastaveniach si firma zadá stupne, napríklad od 3 dní 10 %. Zľava sa podľa počtu dní
+  sama doplní do novej výpožičky, do riadkov cenovej ponuky aj do rýchlej ponuky a dá sa prepísať. Uložené doklady
+  neskoršia zmena stupňov nemení.
+- **Faktúra za nevrátené veci.** Jedným tlačidlom z výpožičky alebo z návratu po akcii vznikne predvyplnená faktúra
+  s údajmi odberateľa a nákupnými cenami, ak sú pri technike zadané. Z výpožičky obsahuje všetko požičané (vrátené
+  z nej vymažete), z akcie len to, čo chýba. Je bez DPH ako náhrada škody – overte si to s účtovníkom.
+- Oprava: cenová ponuka sa na mobile už neroztiahne do strán.
+- Databáza: migrácia 0226.
+
 ### 14.11 – 23. 12. 2026
 
 - **Výber jazyka pri prvom otvorení.** Kto ešte nie je prihlásený a jazyk si nevybral, toho sa appka najprv opýta,

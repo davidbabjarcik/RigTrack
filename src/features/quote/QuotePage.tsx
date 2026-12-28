@@ -12,6 +12,8 @@ import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { eventDates } from '@/features/events/plan'
 import { fetchPlace, planKeys } from '@/features/events/planApi'
 import { useEvents } from '@/features/events/useEvents'
+import { useCompanyPrefs } from '@/features/print/api'
+import { discountFor, discountTiers, formatPct } from '@/features/rental/discounts'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { buildQuote, DEFAULT_QUOTE, type QuoteSettings } from './model'
@@ -32,7 +34,7 @@ function loadSettings(companyId: string): QuoteSettings {
   }
 }
 
-function NumberInput({ label, value, onChange, step = 'any' }: { label: string; value: number | null; onChange: (value: number | null) => void; step?: string }) {
+function NumberInput({ label, value, onChange, step = 'any', placeholder }: { label: string; value: number | null; onChange: (value: number | null) => void; step?: string; placeholder?: string }) {
   return (
     <label className="flex flex-col gap-1 text-xs font-medium">
       {label}
@@ -43,6 +45,7 @@ function NumberInput({ label, value, onChange, step = 'any' }: { label: string; 
         step={step}
         className="h-10 rounded-lg border bg-background px-2 text-sm"
         value={value ?? ''}
+        placeholder={placeholder}
         onChange={(e) => onChange(Number.isFinite(e.target.valueAsNumber) ? Math.max(0, e.target.valueAsNumber) : null)}
       />
     </label>
@@ -102,7 +105,7 @@ function QuoteDocument({ doc, number }: { doc: QuoteDoc; number?: string }) {
         </div>
         {doc.discount > 0 && (
           <div className="flex justify-between">
-            <dt>{tx('Zľava na techniku')}{' '}{doc.discountPct} %</dt>
+            <dt>{tx('Zľava na techniku')}{' '}{formatPct(doc.discountPct)}</dt>
             <dd>−{money(doc.discount)}</dd>
           </div>
         )}
@@ -144,6 +147,9 @@ export function QuotePage() {
   const [viewing, setViewing] = useState<string | null>(null)
   const [settings, setSettings] = useState<QuoteSettings>(() => loadSettings(companyId))
   const set = (patch: Partial<QuoteSettings>) => setSettings((current) => ({ ...current, ...patch }))
+  const prefs = useCompanyPrefs(companyId)
+  // Ručne prepísaná zľava pri firme so stupňami zliav (nepamätá sa, ako dni prenájmu).
+  const [typedDiscount, setTypedDiscount] = useState<number | null>(null)
   const refresh = () => queryClient.invalidateQueries({ queryKey: savedQuoteKeys.ofEvent(companyId, id) })
   const save = useMutation({ mutationFn: (doc: QuoteDoc) => saveQuote(companyId, id, doc), onSuccess: (newId) => setViewing(newId), onSettled: refresh })
   const status = useMutation({ mutationFn: ({ quoteId, value }: { quoteId: string; value: QuoteStatus }) => setQuoteStatus(quoteId, value), onSettled: refresh })
@@ -157,11 +163,15 @@ export function QuotePage() {
     }
   }, [companyId, settings])
 
-  if (events.isPending || equipment.isPending) return <LoadingBlock />
+  if (events.isPending || equipment.isPending || prefs.isPending) return <LoadingBlock />
   const event = events.data?.find((item) => item.id === id)
   if (!event) return <ErrorBlock message={tx('Event sa nenašiel.')} />
   const days = eventDates(event.startsOn, event.endsOn).length
-  const quote = buildQuote(event.equipment, equipment.data ?? [], days, place.data?.distanceKm ?? null, settings)
+  const tiers = discountTiers(prefs.data?.rentalDiscounts)
+  const autoDiscount = discountFor(tiers, settings.rentalDays ?? days)
+  // So stupňami zliav sa zľava riadi počtom dní, kým ju človek neprepíše; bez nich sa pamätá posledná zadaná.
+  const discountPct = tiers.length > 0 ? (typedDiscount ?? autoDiscount) : settings.discountPct
+  const quote = buildQuote(event.equipment, equipment.data ?? [], days, place.data?.distanceKm ?? null, { ...settings, discountPct })
   const money = (value: number) => formatMoney(value, 'EUR')
   const firm = profile.data
   const today = todayIso()
@@ -181,7 +191,7 @@ export function QuotePage() {
     lines: quote.lines,
     subtotal: quote.subtotal,
     discount: quote.discount,
-    discountPct: settings.discountPct,
+    discountPct,
     base: quote.base,
     vat: quote.vat,
     vatPct: settings.vatPct,
@@ -267,7 +277,11 @@ export function QuotePage() {
               <NumberInput label={tx('Ciest tam a späť')} value={settings.trips} step="1" onChange={(value) => set({ trips: value ?? 0 })} />
               <NumberInput label={tx('Obsluha – ľudí')} value={settings.crewCount} step="1" onChange={(value) => set({ crewCount: value ?? 0 })} />
               <NumberInput label={tx('Obsluha €/deň/osoba')} value={settings.crewDayRate} onChange={(value) => set({ crewDayRate: value ?? 0 })} />
-              <NumberInput label={tx('Zľava na techniku %')} value={settings.discountPct} onChange={(value) => set({ discountPct: Math.min(100, value ?? 0) })} />
+              {tiers.length > 0 ? (
+                <NumberInput label={tx('Zľava na techniku %')} value={typedDiscount} placeholder={tf('{0} (podľa dní)', autoDiscount)} onChange={(value) => setTypedDiscount(value === null ? null : Math.min(100, value))} />
+              ) : (
+                <NumberInput label={tx('Zľava na techniku %')} value={settings.discountPct} onChange={(value) => set({ discountPct: Math.min(100, value ?? 0) })} />
+              )}
               <NumberInput label={tx('DPH %')} value={settings.vatPct} onChange={(value) => set({ vatPct: value ?? 0 })} />
               <NumberInput label={tx('Platnosť (dní)')} value={settings.validDays} step="1" onChange={(value) => set({ validDays: value ?? 14 })} />
               <label className="col-span-2 flex items-center gap-2 text-sm">

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -126,7 +126,7 @@ function InvoiceForm({ companyId, start }: { companyId: string; start: InvoiceDr
   )
 }
 
-/** Nová faktúra: prázdna alebo z cenovej ponuky (?offer=…&kind=advance|final). */
+/** Nová faktúra: prázdna, z cenovej ponuky (?offer=…&kind=advance|final) alebo za nevrátené veci (návrh v stave stránky). */
 export function InvoiceFormPage() {
   const company = useCompany().active!
   const [params, setParams] = useSearchParams()
@@ -144,13 +144,16 @@ export function InvoiceFormPage() {
   const invoices = useInvoices(company.companyId)
   const issuers = useIssuers(company.companyId)
   const today = todayIso()
+  const damage = (useLocation().state as { damage?: InvoiceDraft } | null)?.damage
   let body
   if (!can(company, 'offers.edit')) body = <ErrorBlock message={tx('Faktúry vystavuje, kto upravuje cenové ponuky.')} />
   else if ((offerId && offer.isPending) || invoices.isPending || issuers.isPending) body = <LoadingBlock />
   else {
     const start: InvoiceDraft = offer.data
       ? draftFromOffer(offer.data, kind, today, invoices.data ?? [], pct)
-      : { kind, eventId: null, offerId: null, issuer: EMPTY_ISSUER, client: EMPTY_CLIENT, lines: [EMPTY_LINE], issuedOn: today, deliveredOn: today, dueOn: dueAfter(today, 14), note: '' }
+      : damage
+        ? { ...damage }
+        : { kind, eventId: null, offerId: null, issuer: EMPTY_ISSUER, client: EMPTY_CLIENT, lines: [EMPTY_LINE], issuedOn: today, deliveredOn: today, dueOn: dueAfter(today, 14), note: '' }
     // Vystavovateľ z ponuky nemá IBAN ani zápis v registri – doplnia sa z aktuálnych nastavení (podľa IČO alebo názvu).
     const saved = issuers.data?.find((item) => (start.issuer.ico && item.ico === start.issuer.ico) || item.name === start.issuer.name) ?? (start.issuer.name ? undefined : issuers.data?.[0])
     if (saved) start.issuer = { ...start.issuer, ...(start.issuer.name ? {} : { name: saved.name, address: saved.address, ico: saved.ico, dic: saved.dic, icDph: saved.icDph, contact: saved.contact, vatPayer: saved.vatPayer }), iban: start.issuer.iban || saved.iban, registerNote: start.issuer.registerNote || saved.registerNote }
@@ -181,7 +184,12 @@ export function InvoiceFormPage() {
             {![25, 50].includes(pct) && <span className="text-muted-foreground">{tf('Teraz {0} %', pct)}</span>}
           </div>
         )}
-        <InvoiceForm key={`${offerId}-${kind}-${pct}`} companyId={company.companyId} start={start} />
+        {damage && !offerId && (
+          <p className="mb-4 rounded-xl border bg-surface p-3 text-sm">
+            {tx('Predvyplnené za nevrátené veci. Odstráňte, čo sa vrátilo, a skontrolujte ceny. Faktúra je bez DPH ako náhrada škody – overte si to s účtovníkom.')}
+          </p>
+        )}
+        <InvoiceForm key={`${offerId}-${kind}-${pct}-${damage ? 'damage' : ''}`} companyId={company.companyId} start={start} />
       </>
     )
   }

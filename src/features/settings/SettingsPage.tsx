@@ -39,6 +39,7 @@ import { AttendanceSettings } from '@/features/attendance/MyAttendance'
 import { PushSettings } from '@/features/push/PushSettings'
 import { CheckUpdateButton } from '@/components/feedback/CheckUpdateButton'
 import { CompanyIssuersSettings } from '@/features/offers/CompanyIssuersSettings'
+import { RentalDiscountSettings } from '@/features/rental/RentalDiscountSettings'
 import { ResponsibilitiesSettings } from '@/features/responsibilities/ResponsibilitiesSettings'
 import { DutySettings } from '@/features/duties/DutySettings'
 import { EmailPrefs } from '@/features/news/EmailPrefs'
@@ -355,6 +356,11 @@ export function SettingsPage() {
           {isAdmin && (
             <Section title={tx('Vystavovanie ponúk – s.r.o. / živnosť')}>
               <CompanyIssuersSettings companyId={company.companyId} />
+            </Section>
+          )}
+          {can(company, 'lookups.manage') && (
+            <Section title={tx('Zľavy za dlhší prenájom')}>
+              <RentalDiscountSettings companyId={company.companyId} />
             </Section>
           )}
 

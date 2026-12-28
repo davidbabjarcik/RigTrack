@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { withDiscount } from '@/features/rental/discounts'
 import { tf } from '@/lib/i18n'
 
 // Zodpovedá check constraint v 0014_loans.sql; case položky je z 0024_loan_cases.sql.
@@ -42,6 +43,8 @@ export type Loan = {
   billedDays: number | null
   /** Dohodnutá cena; bez nej platí vypočítaná. */
   price: number | null
+  /** Zľava za dlhší prenájom v % z vypočítanej ceny (0 = bez zľavy). */
+  discountPct?: number
   deposit: number | null
   status: LoanStatus
   note: string
@@ -67,6 +70,7 @@ export const loanSchema = z
     endsOn: date,
     billedDays: z.number('Zadajte číslo').int('Celé dni').min(1, 'Aspoň 1 deň').max(3650).optional(),
     price: money,
+    discountPct: z.number('Zadajte číslo').min(0, 'Nemôže byť záporné').max(100, 'Najviac 100 %').optional(),
     deposit: money,
     note: text(2000),
     items: z
@@ -184,7 +188,7 @@ export function linePerDay(item: { quantity: number; unitPrice?: number | null }
 }
 
 /**
- * Kalkulácia výpožičky: súčet (cena za kus a deň × počet) × účtované dni.
+ * Kalkulácia výpožičky: súčet (cena za kus a deň × počet) × účtované dni, mínus zľava za dlhší prenájom.
  * Dohodnutá cena má prednosť pred vypočítanou. `priced` hovorí, či výpožička vôbec nejakú cenu má.
  */
 export function loanPricing(loan: {
@@ -192,15 +196,21 @@ export function loanPricing(loan: {
   endsOn: string
   billedDays?: number | null
   price?: number | null
+  discountPct?: number | null
   items: { quantity: number; unitPrice?: number | null }[]
 }) {
   const days = loan.billedDays ?? loanDays(loan.startsOn, loan.endsOn)
   const perDay = cents(loan.items.reduce((sum, item) => sum + linePerDay(item), 0))
-  const calculated = cents(perDay * days)
+  const full = cents(perDay * days)
+  const discountPct = loan.discountPct ?? 0
+  const calculated = withDiscount(full, discountPct)
   const agreed = loan.price ?? null
   return {
     days,
     perDay,
+    full,
+    discountPct,
+    discount: cents(full - calculated),
     calculated,
     total: agreed ?? calculated,
     priced: agreed !== null || loan.items.some((item) => item.unitPrice != null),

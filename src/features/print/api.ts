@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { DiscountTier } from '@/features/rental/discounts'
 import { getSupabase } from '@/lib/supabase/client'
 
 /** Veľkosť QR štítkov na A4: koľko sa ich zmestí na stranu (väčšie sa ľahšie skenujú aj iPhonom). */
@@ -21,6 +22,8 @@ export type CompanyPrefs = {
   /** Komu sa priradí úloha z @todo / @toprint; prázdne = tomu, kto ho napísal. */
   todoAssignees?: string[]
   toprintAssignees?: string[]
+  /** Zľavy za dlhší prenájom (14.12): „od X dní −Y %“. */
+  rentalDiscounts?: DiscountTier[]
 }
 
 export const printKeys = {

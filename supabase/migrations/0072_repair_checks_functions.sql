@@ -4048,7 +4048,8 @@ begin
     borrower_address = coalesce(trim(_loan ->> 'borrower_address'), ''),
     billed_days = (_loan ->> 'billed_days')::integer,
     price = (_loan ->> 'price')::numeric,
-    deposit = (_loan ->> 'deposit')::numeric
+    deposit = (_loan ->> 'deposit')::numeric,
+    discount_pct = coalesce((_loan ->> 'discount_pct')::numeric, 0)
   where id = _loan_id;
 
   update public.loan_items li
@@ -7339,7 +7340,9 @@ begin
     borrower_address = coalesce(trim(_loan ->> 'borrower_address'), ''),
     billed_days = (_loan ->> 'billed_days')::integer,
     price = (_loan ->> 'price')::numeric,
-    deposit = (_loan ->> 'deposit')::numeric
+    deposit = (_loan ->> 'deposit')::numeric,
+    -- Staršia verzia appky zľavu neposiela: uloženú vtedy nemeníme.
+    discount_pct = case when _loan ? 'discount_pct' then coalesce((_loan ->> 'discount_pct')::numeric, 0) else discount_pct end
   where id = _loan_id and status = 'reserved'
   returning company_id into _company_id;
   if not found then

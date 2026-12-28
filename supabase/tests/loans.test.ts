@@ -262,6 +262,29 @@ describe('priced loans', () => {
     await expect(attempt('technik')).rejects.toThrow(/nie je v tomto termíne voľná/)
     await expect(attempt('viewer')).rejects.toThrow(/row-level security/)
   })
+
+  it('stores the long-rental discount and keeps it when an older app does not send it', async () => {
+    const items = JSON.stringify([{ equipment_id: mixer, quantity: 1, unit_price: 40 }])
+    const loan = (patch: object) => JSON.stringify({ borrower: 'Festival', starts_on: '2028-03-01', ends_on: '2028-03-05', ...patch })
+    const [{ id }] = await t.as('technik', 'select public.create_priced_loan($1, $2::jsonb, $3::jsonb) as id', [
+      companyA,
+      loan({ discount_pct: 12.5 }),
+      items,
+    ])
+    const pct = async () => (await t.as('viewer', 'select discount_pct::float as pct from public.loans where id = $1', [id]))[0].pct
+    const update = (patch: object) => t.as('technik', 'select public.update_loan($1, $2::jsonb, $3::jsonb)', [id, loan(patch), items])
+    expect(await pct()).toBe(12.5)
+    await update({})
+    expect(await pct()).toBe(12.5)
+    await update({ discount_pct: 0 })
+    expect(await pct()).toBe(0)
+    await expect(update({ discount_pct: 101 })).rejects.toThrow(/loans_discount_pct_check/)
+    // Kto výpožičky len pozerá, alebo je z inej firmy, zľavu nezmení.
+    for (const user of ['viewer', 'outsider']) {
+      await t.as(user, 'update public.loans set discount_pct = 50 where id = $1', [id]).catch(() => {})
+    }
+    expect(await pct()).toBe(0)
+  })
 })
 
 describe('editing a reservation', () => {

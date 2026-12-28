@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
-import { ArrowLeft, Camera, FileText, Package, PackageCheck, PackageOpen, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Camera, FileText, Package, PackageCheck, PackageOpen, Pencil, Receipt, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ErrorBlock, LoadingBlock } from '@/components/feedback/QueryState'
@@ -11,8 +11,11 @@ import { Button, LinkButton } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { useCases } from '@/features/cases/useCases'
 import { useCompany } from '@/features/companies/company-context'
+import { damageClient, damageDraft } from '@/features/invoices/damage'
+import { usePartners } from '@/features/partners/api'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
 import { PhotoThumb } from '@/features/equipment/PhotoThumb'
+import { formatPct } from '@/features/rental/discounts'
 import { UnitPicker } from '@/features/equipment/UnitPicker'
 import { usePhotoThumbs } from '@/features/equipment/usePhotoThumbs'
 import { formatDate, formatDateTime, formatMoney, todayIso } from '@/lib/format'
@@ -45,6 +48,7 @@ export function LoanDetailPage() {
   const members = useMembers(companyId)
   const cases = useCases(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId) })
+  const partners = usePartners(companyId)
   const loan = loans.data?.find((candidate) => candidate.id === id)
   const itemOf = (equipmentId: string) => equipment.data?.find((item) => item.id === equipmentId)
   const thumbs = usePhotoThumbs(
@@ -100,6 +104,18 @@ export function LoanDetailPage() {
   const busy = issue.isPending || giveBack.isPending || remove.isPending
   const setDamageOf = (equipmentId: string, entry: Omit<LoanDamage, 'equipmentId'>) =>
     setDamage((current) => ({ ...current, [equipmentId]: entry }))
+  // Faktúra za nevrátené veci: predvyplní celú výpožičku, vrátené sa vo formulári odstránia. Nákupnú cenu vidí len ten, kto spravuje techniku.
+  const unreturnedInvoice = () =>
+    damageDraft({
+      client: damageClient(loan.borrower, partners.data ?? [], { ico: loan.borrowerIco, address: loan.borrowerAddress }),
+      items: loan.items.map((item) => {
+        const piece = itemOf(item.equipmentId)
+        const units = item.unitNumbers.length ? ` (${formatUnits(item.unitNumbers)})` : ''
+        return { name: `${piece?.name ?? 'Technika'}${units}`, quantity: item.quantity, price: can(company, 'equipment.edit') ? (piece?.attributes.purchasePrice ?? 0) : 0 }
+      }),
+      reference: `Výpožička ${formatDate(loan.startsOn)} – ${formatDate(loan.endsOn)}.`,
+      today,
+    })
 
   return (
     <>
@@ -122,6 +138,10 @@ export function LoanDetailPage() {
         <div className="flex flex-wrap gap-2">
           <LinkButton to={`/loans/${loan.id}/sheet`} variant="outline">
             <FileText className="size-4" aria-hidden />{tx('Listina (PDF)')}</LinkButton>
+          {can(company, 'offers.edit') && loan.status !== 'reserved' && (
+            <LinkButton to="/invoices/new" state={{ damage: unreturnedInvoice() }} variant="outline">
+              <Receipt className="size-4" aria-hidden />{tx('Faktúra za nevrátené veci')}</LinkButton>
+          )}
           {canEdit && loan.status === 'reserved' && (
             <LinkButton to={`/loans/${loan.id}/edit`} variant="outline">
               <Pencil className="size-4" aria-hidden />{tx('Upraviť')}</LinkButton>
@@ -299,7 +319,7 @@ export function LoanDetailPage() {
             'Cena',
             pricing.priced &&
               `${formatMoney(pricing.total, 'EUR')} (${pricing.days} ${pricing.days === 1 ? tx('deň') : pricing.days < 5 ? tx('dni') : tx('dní')}${
-                loan.price !== null ? tx(', dohodnutá') : ''
+                loan.price !== null ? tx(', dohodnutá') : pricing.discount > 0 ? tf(', zľava {0}', formatPct(pricing.discountPct)) : ''
               })`,
           ],
           ['Kaucia', loan.deposit !== null && formatMoney(loan.deposit, 'EUR')],

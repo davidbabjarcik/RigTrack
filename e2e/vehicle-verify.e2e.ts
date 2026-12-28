@@ -61,6 +61,8 @@ test('termíny vozidla: Overiť bez Overené svieti na červeno, kým sa nepotvr
 
   await ek.getByRole('button', { name: 'Overené' }).click()
   await page.getByRole('button', { name: 'Potvrdiť' }).click()
+  // Formulár sa zavrie až po uložení – obnovenie skôr by nechalo overenie nedokončené.
+  await expect(page.getByRole('button', { name: 'Potvrdiť' })).toHaveCount(0)
   await expect(warning).toHaveCount(0)
   await page.reload()
   await expect(ek.getByText('neoverené')).toBeVisible()

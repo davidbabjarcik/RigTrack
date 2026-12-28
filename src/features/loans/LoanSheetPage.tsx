@@ -10,6 +10,7 @@ import { brandingKeys, fetchBranding } from '@/features/companies/branding'
 import { useCompany } from '@/features/companies/company-context'
 import { useCompanyLogo } from '@/features/companies/useCompanyLogo'
 import { equipmentKeys, fetchEquipmentList } from '@/features/equipment/api'
+import { formatPct } from '@/features/rental/discounts'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { describeContent, describeDamage, formatUnits, groupByCase, linePerDay, loanPricing } from './model'
 import { useLoans } from './useLoans'
@@ -205,7 +206,13 @@ export function LoanSheetPage() {
                 <dt>
                   {eur(pricing.perDay)} × {pricing.days} {pricing.days === 1 ? 'deň' : pricing.days < 5 ? 'dni' : 'dní'}
                 </dt>
-                <dd className="tabular-nums">{eur(pricing.calculated)}</dd>
+                <dd className="tabular-nums">{eur(pricing.full)}</dd>
+              </div>
+            )}
+            {pricing.priced && loan.price === null && pricing.discount > 0 && (
+              <div className="flex justify-between gap-4 text-neutral-700">
+                <dt>Zľava {formatPct(pricing.discountPct)}</dt>
+                <dd className="tabular-nums">−{eur(pricing.discount)}</dd>
               </div>
             )}
             {pricing.priced && (

@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.11-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.12-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.12** | Zľavy za dlhší prenájom a faktúra za nevrátené veci |
 | **14.11** | Pri prvom otvorení sa appka opýta, či ju chcete po slovensky alebo po anglicky |
 | **14.10** | Anglické snímky; DJ hranie sa v mesačnom kalendári už neukazuje dvakrát; ďalšie preklady do angličtiny |
 | **14.9** | Ochrana pred zahltením upozorneniami a e-mailmi |
@@ -77,7 +78,6 @@ dá sa prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.5** | Angličtina v celej appke aj na stránkach cez odkaz a anglický README |
 | **14.4** | Vianočný pozdrav od 20. do 26. decembra, každý rok |
 | **14.3** | Úprava viacerých položiek techniky naraz; na ďalší ročník akcie sa jedným zaškrtnutím pridá technika aj posádka z minula |
-| **14.2** | Na mobile sú upozornenia hore len jednoriadkové a po kliknutí na odkaz sa stránka otvorí od začiatku |
 
 Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je nové“.
 
@@ -108,6 +108,7 @@ Celý zoznam zmien je v [CHANGELOG.md](CHANGELOG.md) a v aplikácii v „Čo je 
 ### Akcie a výpožičky
 
 - Výpožička: rezervácia → vydanie → vrátenie, kolízie termínov stráži databáza, zapožičacia listina.
+- Zľavy za dlhší prenájom (od N dní −X %) a faktúra za veci, ktoré sa nevrátili.
 - Akcia: technika aj celé cases, posádka, viacdňový program, organizátor, doprava, fotky a dokumenty.
 - Pack list s pripomienkami (4 repráky → 4 káble NL4), balíky a šablóny akcií, náhrada zo skladu.
 - Interiér / exteriér, elektrina, predpoveď počasia pri akcii vonku.

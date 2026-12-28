@@ -15,6 +15,8 @@ import { useEvents } from '@/features/events/useEvents'
 import { fetchTemplates as fetchEventTemplates, templateKeys as eventTemplateKeys } from '@/features/events/templates'
 import { partnerKeys, savePartner, usePartners } from '@/features/partners/api'
 import { LEGAL_FORM_LABELS, LEGAL_FORMS, statutoryLabel } from '@/features/partners/legalForms'
+import { useCompanyPrefs } from '@/features/print/api'
+import { discountTiers } from '@/features/rental/discounts'
 import { formatDate, formatMoney, todayIso } from '@/lib/format'
 import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
@@ -104,6 +106,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
   const partners = usePartners(companyId)
   const templates = useTemplates(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: can(company, 'equipment.view') })
+  const prefs = useCompanyPrefs(companyId)
   const [draft, setDraft] = useState<OfferFields>(initial)
   const [dirty, setDirty] = useState(false)
   const set = (patch: Partial<OfferFields>) => {
@@ -141,6 +144,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
 
   const event = events.data?.find((item) => item.id === draft.eventId)
   const days = event ? eventDates(event.startsOn, event.endsOn).length : 1
+  const tiers = discountTiers(prefs.data?.rentalDiscounts)
   // Technika zo šablóny eventu (napr. Ukážková svadba), keď ponuka nie je k eventu alebo event techniku nemá.
   const eventTemplate = eventTemplates.data?.find((item) => item.id === templateId)
   const eventItems =
@@ -220,7 +224,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
         )}
       </div>
 
-      <fieldset disabled={!canEdit} className="flex flex-col gap-4">
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
         <section className="grid gap-3 rounded-xl border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={tx('Číslo ponuky')} maxLength={40} value={draft.number} onChange={(e) => set({ number: e.target.value })} />
           <Field label={tx('Dátum vystavenia')} type="date" value={draft.issuedOn} onChange={(e) => set({ issuedOn: e.target.value })} />
@@ -383,6 +387,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
               index={index}
               equipment={equipment.data ?? []}
               defaultDays={days}
+              tiers={tiers}
               remaining={remaining}
               eventItems={eventItems}
               onChange={(next) => setSections(draft.sections.map((item) => (item.id === part.id ? next : item)))}
