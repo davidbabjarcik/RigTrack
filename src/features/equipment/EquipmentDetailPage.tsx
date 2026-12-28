@@ -28,6 +28,7 @@ import { deleteEquipment, equipmentKeys, fetchEquipment, fetchEquipmentList } fr
 import { EquipmentPhoto } from './EquipmentPhoto'
 import { ItemHistory } from './ItemHistory'
 import { OwnerLink } from '@/features/staff/OwnerLink'
+import { useOwnerNote } from '@/features/staff/useOwnerNote'
 import { AmpPresetsInfo } from './AmpPresetsInfo'
 import { ResponsibleFor } from '@/features/responsibilities/ResponsibleFor'
 import { EquipmentLinks } from './PurchaseLinksFields'
@@ -55,6 +56,7 @@ export function EquipmentDetailPage() {
     queryKey: equipmentKeys.detail(company.companyId, id),
     queryFn: () => fetchEquipment(company.companyId, id),
   })
+  const ownerNote = useOwnerNote(company.companyId, item.data?.ownerStaffId)
   // QR kusu (?unit=7): ak kus medzitým presunuli do inej časti (iný case), otvorí sa tá.
   const [params] = useSearchParams()
   const [dmxOpen, setDmxOpen] = useState(false)
@@ -294,7 +296,7 @@ export function EquipmentDetailPage() {
               size="sm"
               disabled={remove.isPending}
               onClick={() => {
-                if (window.confirm(tf('Presunúť „{0}“ do koša? Admin ju odtiaľ 30 dní vie obnoviť.', equipment.name))) remove.mutate()
+                if (window.confirm(tf('Presunúť „{0}“ do koša? Admin ju odtiaľ 30 dní vie obnoviť.', equipment.name) + ownerNote)) remove.mutate()
               }}
             >
               <Trash2 className="size-4" aria-hidden />{tx('Odstrániť')}</Button>

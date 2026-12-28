@@ -5,6 +5,15 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.15 – 28. 12. 2026
+
+- **Vlastnú techniku človeka už firma nezmaže úplne.** Keď admin alebo CEO zmaže techniku či case, ktorý patrí
+  členovi tímu, zmizne len z tej firmy. Vlastníkovi ostane v Mojej technike a môže si ju dať do ktorejkoľvek svojej
+  firmy alebo ju sám odstrániť.
+- Platí to aj pri zmene vlastníka, zmazaní karty človeka, odchode z firmy a zrušení celej firmy.
+- Oprava: zrušenie vlastného účtu už nezlyhá tomu, kto do firmy pridal techniku alebo case.
+- Databáza: migrácia 0229.
+
 ### 14.14 – 28. 12. 2026
 
 - **Technika požičaná od inej firmy priamo v evente.** V evente pribudla časť Požičané od iných firiem: od koho,

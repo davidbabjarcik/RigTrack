@@ -1,13 +1,22 @@
-// Moja (vlastná) technika vo všetkých mojich firmách: pôvodné položky a ich kópie v ďalších firmách (0085).
+// Moja (vlastná) technika vo všetkých mojich firmách: pôvodné položky a ich kópie v ďalších firmách (0085)
+// a veci, ktoré už žiadna moja firma nemá, ale stále sú moje (0229).
 import { useQuery } from '@tanstack/react-query'
 import { getSupabase } from '@/lib/supabase/client'
+import { isMissingTable } from '@/lib/supabase/errors'
 
 export type MyItem = { id: string; companyId: string; name: string; quantity: number; sharedFrom: string | null }
 export type MyGear = { original: MyItem; copies: MyItem[] }
 
 export type MyCase = { id: string; companyId: string; name: string; items: number }
 
-export const myEquipmentKeys = { all: (userId: string) => ['my-equipment', userId] as const, cases: (userId: string) => ['my-cases', userId] as const }
+/** Moja vec, ktorú firma zmazala, alebo ktorej firma ma už nemá v tíme. */
+export type KeptItem = { id: string; item: 'equipment' | 'case'; sourceId: string; companyName: string; name: string; quantity: number; keptAt: string }
+
+export const myEquipmentKeys = {
+  all: (userId: string) => ['my-equipment', userId] as const,
+  cases: (userId: string) => ['my-cases', userId] as const,
+  kept: (userId: string) => ['my-kept-gear', userId] as const,
+}
 
 /** Pôvodná položka a jej kópie spolu; kópia, ktorej originál nevidím, sa ukáže ako samostatná položka. */
 export function groupGear(items: MyItem[]): MyGear[] {
@@ -94,6 +103,43 @@ export async function createOwnCase(companyId: string, name: string): Promise<st
   const { data, error } = await getSupabase().rpc('create_own_case', { _company_id: companyId, _name: name })
   if (error) throw error
   return data as string
+}
+
+/** Veci, ktoré mi ostali po firme. Bez migrácie 0229 prázdne. */
+export async function fetchKeptGear(): Promise<KeptItem[]> {
+  const { data, error } = await getSupabase().from('personal_gear').select('id, item, source_id, company_name, name, quantity, kept_at').order('name')
+  if (isMissingTable(error, 'personal_gear')) return []
+  if (error) throw error
+  return (data as { id: string; item: KeptItem['item']; source_id: string; company_name: string; name: string; quantity: number; kept_at: string }[]).map((row) => ({
+    id: row.id,
+    item: row.item,
+    sourceId: row.source_id,
+    companyName: row.company_name,
+    name: row.name,
+    quantity: row.quantity,
+    keptAt: row.kept_at,
+  }))
+}
+
+export function useKeptGear(userId: string, enabled = true) {
+  return useQuery({ queryKey: myEquipmentKeys.kept(userId), queryFn: fetchKeptGear, retry: false, enabled })
+}
+
+/** Čo z toho ukázať: vec, ktorú firma medzitým obnovila z koša, už vidím priamo vo firme. */
+export function keptOnly(kept: KeptItem[], item: KeptItem['item'], shownIds: string[]) {
+  const shown = new Set(shownIds)
+  return kept.filter((row) => row.item === item && !shown.has(row.sourceId))
+}
+
+/** Dá vec do firmy; ak je tam ešte v koši, vráti sa pôvodný záznam. */
+export async function placeKeptItem(id: string, companyId: string) {
+  const { error } = await getSupabase().rpc('place_own_gear', { _id: id, _company_id: companyId })
+  if (error) throw error
+}
+
+export async function removeKeptItem(id: string) {
+  const { error } = await getSupabase().from('personal_gear').delete().eq('id', id)
+  if (error) throw error
 }
 
 /** Založí moju techniku v prvej firme a pridá ju aj do ďalších (ako kópie). */

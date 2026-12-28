@@ -16,6 +16,7 @@ import { StatusBadge } from '@/features/equipment/StatusBadge'
 import { usePhotoThumbs } from '@/features/equipment/usePhotoThumbs'
 import { useEquipmentLookups } from '@/features/equipment/useEquipmentLookups'
 import { OwnerLink } from '@/features/staff/OwnerLink'
+import { useOwnerNote } from '@/features/staff/useOwnerNote'
 import { UsageHistory } from '@/features/usage/UsageHistory'
 import { fetchWarehouse, warehouseKeys } from '@/features/warehouse/api'
 import { describeSpot } from '@/features/warehouse/model'
@@ -47,6 +48,7 @@ export function CaseDetailPage() {
   const [fromOtherCases, setFromOtherCases] = useState(false)
 
   const cases = useCases(companyId)
+  const ownerNote = useOwnerNote(companyId, cases.data?.find((c) => c.id === id)?.ownerStaffId)
   // Plán skladu je len doplnok: ak sa nenačíta, detail case funguje ďalej bez neho.
   const warehouse = useQuery({ queryKey: warehouseKeys.plan(companyId), queryFn: () => fetchWarehouse(companyId) })
   const { locations } = useEquipmentLookups(companyId)
@@ -189,7 +191,7 @@ export function CaseDetailPage() {
               disabled={remove.isPending}
               onClick={() => {
                 const message = tf('Presunúť case „{0}“ do koša? Technika v ňom ostane v evidencii bez case. Admin case 30 dní vie obnoviť aj s obsahom.', current.name)
-                if (window.confirm(message)) remove.mutate()
+                if (window.confirm(message + ownerNote)) remove.mutate()
               }}
             >
               <Trash2 className="size-4" aria-hidden />{tx('Odstrániť')}</Button>

@@ -8,7 +8,7 @@
 
 **English** · [Slovensky](README.sk.md)
 
-![version](https://img.shields.io/badge/version-14.14-f59e0b)
+![version](https://img.shields.io/badge/version-14.15-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobile%20and%20desktop-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -69,6 +69,7 @@ open and can be switched any time), while printed documents are in Slovak for no
 
 | Version | What's new |
 |---|---|
+| **14.15** | People keep their own gear even when a company deletes it |
 | **14.14** | Gear hired from another company on the event, with pack list and costs |
 | **14.13** | Availability of equipment day by day |
 | **14.12** | Discounts for longer rentals; invoice for items that did not come back |
@@ -78,7 +79,6 @@ open and can be switched any time), while printed documents are in Slovak for no
 | **14.8** | Security: stricter access between companies; the database upgrade script keeps the current rules |
 | **14.7** | The input list only offers microphones and stands you still have free; stand types |
 | **14.6** | Input list, outputs and DMX patch editable as a table sized like your desk, paste from Excel and Google Sheets |
-| **14.5** | English throughout the app and on link pages; English README |
 
 The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app under **What's new**.
 
@@ -152,6 +152,7 @@ The full list of changes is in [CHANGELOG.en.md](CHANGELOG.en.md) and in the app
 ### Company and people
 
 - Staff with skills and availability, certifications, rewards and a monthly statement.
+- Own gear of team members, also in several companies at once; a company can only delete it from itself.
 - Tasks (list and kanban), suggestions, calendar with .ics export, notifications and change history.
 - Statistics, weekly e-mail summary, bug reports, 30-day recycle bin, company backup to Excel.
 - Roles and permissions with per-member exceptions, sign-up by invitation only, two-factor sign-in.

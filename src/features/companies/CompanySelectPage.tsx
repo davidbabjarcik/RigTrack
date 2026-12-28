@@ -19,6 +19,7 @@ import { profileComplete, usePersonalProfile } from '@/features/profile/api'
 import { MyCalendar } from '@/features/profile/MyCalendarView'
 import { MyDevicesEverywhere } from '@/features/profile/MyDevicesEverywhere'
 import { MyStatsCard } from '@/features/profile/MyStatsCard'
+import { useKeptGear } from '@/features/profile/myEquipment'
 import { MyEquipmentEverywhere } from '@/features/profile/MyEquipmentEverywhere'
 import { ProfileForm } from '@/features/profile/ProfileForm'
 import { ProfilePhoto } from '@/features/profile/ProfilePhoto'
@@ -73,7 +74,11 @@ export function CompanySelectPage() {
   const [params, setParams] = useSearchParams()
   // Vývojár: len pre vývojára appky, aj keď nie je v žiadnej firme.
   const isDeveloper = useQuery({ queryKey: bugKeys.developer, queryFn: fetchIsDeveloper, retry: false, staleTime: 10 * 60_000 }).data === true
-  const shown = VIEWS.filter((item) => (item.id === 'developer' ? isDeveloper : memberships.length > 0 || item.id === 'companies' || item.id === 'profile'))
+  // Kto z poslednej firmy odišiel, dostane sa k vlastnej technike aj bez firmy.
+  const hasKeptGear = (useKeptGear(user.id, memberships.length === 0).data ?? []).length > 0
+  const shown = VIEWS.filter((item) =>
+    item.id === 'developer' ? isDeveloper : memberships.length > 0 || item.id === 'companies' || item.id === 'profile' || (item.id === 'equipment' && hasKeptGear),
+  )
   const view: View = shown.find((item) => item.id === params.get('view'))?.id ?? 'companies'
   const chooseView = (next: View) => setParams(next === 'companies' ? {} : { view: next }, { replace: true })
   const demo = useQuery({ queryKey: demoKeys.mine(user.id), queryFn: fetchMyDemo })

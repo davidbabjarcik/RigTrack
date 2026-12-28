@@ -5,6 +5,16 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.15
+
+- **A company can no longer delete a person's own gear completely.** When an admin or CEO deletes equipment or a case
+  that belongs to a team member, it disappears only from that company. The owner keeps it in My equipment and can add
+  it to any of their companies or remove it for good.
+- The same applies when the owner is changed, the person's card is deleted, the person leaves the company or the whole
+  company is closed.
+- Fix: deleting your own account no longer fails for people who have added equipment or a case to a company.
+- Database: migration 0229.
+
 ### 14.14
 
 - **Gear hired from another company, right on the event.** Events have a new Hired from other companies part: from
