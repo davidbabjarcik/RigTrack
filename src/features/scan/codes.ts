@@ -21,6 +21,17 @@ export function isProductCode(code: string) {
   return digits.reduce((sum, digit, index) => sum + digit * (index % 2 === 1 ? 3 : 1), 0) % 10 === 0
 }
 
+/** Kód, ktorý vytvorila appka na tlač štítkov: RT a osem číslic. Na RFID čip ani kód výrobku sa nepodobá. */
+export const isLabelCode = (code: string) => /^RT\d{8}$/.test(code)
+
+/** Nový kód na štítok, ktorý firma ešte nemá. */
+export function newLabelCode(taken: Set<string>) {
+  for (;;) {
+    const code = `RT${String(crypto.getRandomValues(new Uint32Array(1))[0] % 100_000_000).padStart(8, '0')}`
+    if (!taken.has(code)) return code
+  }
+}
+
 /**
  * Pripraví hľadanie: QR z RigTracku, potom priradené kódy a nakoniec sériové a inventárne čísla
  * (výrobcovia ich na štítku mávajú aj ako čiarový kód). Číslo, ktoré majú dve veci, sa neháda.
@@ -28,7 +39,8 @@ export function isProductCode(code: string) {
 export function scanResolver(codes: ItemCode[], equipment: PieceLike[]): (text: string) => QrTarget | null {
   const known = new Map<string, QrTarget>()
   for (const item of codes) {
-    const code = isProductCode(item.code) ? {} : { code: item.code }
+    // Vytlačený štítok položky bez kusov je na všetkých kusoch rovnaký, tak ako QR: počíta sa každé naskenovanie.
+    const code = isProductCode(item.code) || isLabelCode(item.code) ? {} : { code: item.code }
     if (item.caseId) known.set(item.code, { kind: 'case', id: item.caseId, ...code })
     else if (item.equipmentId) known.set(item.code, { kind: 'equipment', id: item.equipmentId, ...(item.unit ? { unit: item.unit } : {}), ...code })
   }
@@ -54,8 +66,8 @@ export function scanResolver(codes: ItemCode[], equipment: PieceLike[]): (text: 
   }
 }
 
-/** Prvý kus, ktorý ešte nemá vlastný kód. */
+/** Prvý kus, ktorý ešte nemá vlastný kód. Vytlačený štítok sa neráta, čip môže mať kus aj popri ňom. */
 export function nextUnitWithoutCode(units: number[], codes: ItemCode[]) {
-  const taken = new Set(codes.map((item) => item.unit))
+  const taken = new Set(codes.filter((item) => !isLabelCode(item.code)).map((item) => item.unit))
   return units.find((unit) => !taken.has(unit)) ?? null
 }

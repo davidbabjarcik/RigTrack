@@ -11,6 +11,7 @@ import { isGone, type Equipment } from '@/features/equipment/model'
 import { useEquipmentLookups } from '@/features/equipment/useEquipmentLookups'
 import { tf, tx } from '@/lib/i18n'
 import { codesByUnit, useAssignCode } from './assignCode'
+import { isLabelCode } from './codes'
 import { codeKeys } from './codesApi'
 import { LiveScanner } from './LiveScanner'
 import { parseQr } from './qr'
@@ -33,7 +34,7 @@ export function BulkCodesPage() {
 
   const counts = useMemo(() => {
     const result = new Map<string, number>()
-    for (const item of known) if (item.equipmentId) result.set(item.equipmentId, (result.get(item.equipmentId) ?? 0) + 1)
+    for (const item of known) if (item.equipmentId && !isLabelCode(item.code)) result.set(item.equipmentId, (result.get(item.equipmentId) ?? 0) + 1)
     return result
   }, [known])
 

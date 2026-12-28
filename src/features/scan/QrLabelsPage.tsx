@@ -1,6 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { markPrinted, printKeys, useClearPrinted } from '@/features/print/api'
 import { PaperSheet } from '@/components/print/PaperSheet'
+import { Barcode } from '@/components/print/Barcode'
+import { barcodeCanvas } from '@/components/print/barcodeCanvas'
 import { PrintButton } from '@/components/print/PrintButton'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Download } from 'lucide-react'
@@ -22,13 +24,23 @@ import { AddToPrintButton } from '@/features/print/AddToPrintButton'
 import { clampQrMm, QR_MM_MAX, QR_MM_MIN, QR_SIZE_LABELS, QR_SIZES, useCompanyPrefs, type QrSize } from '@/features/print/api'
 import { cn } from '@/lib/utils'
 import { useUserPrefs } from '@/features/settings/userPrefs'
-import { tf } from '@/lib/i18n'
+import { tf, tx } from '@/lib/i18n'
+import { can } from '@/lib/permissions'
+import { isLabelCode, newLabelCode } from './codes'
+import { addItemCodes, codeKeys, useItemCodes } from './codesApi'
 
 /** Samotný QR kód ako PNG (bez textu, s malým bielym okrajom, aby sa dal naskenovať). */
 async function downloadQr(item: { url: string; name: string; number: string }) {
   const canvas = await qrCanvas(item.url, 1024, 2)
   downloadCanvas(canvas, `qr-${fileSlug([item.name, item.number].filter(Boolean).join('-'))}.png`)
 }
+
+function downloadBarcode(item: { code: string; name: string }) {
+  downloadCanvas(barcodeCanvas(item.code), `ciarovy-kod-${fileSlug(item.name)}.png`)
+}
+
+/** Užší čiarový kód by bežná čítačka neprečítala. */
+const BARCODE_MM_MIN = 35
 
 /** Rozloženie štítkov na A4 podľa veľkosti: stĺpce, veľkosť QR a písma (pri tlači na celú šírku strany). */
 const SIZE_LOOK: Record<Exclude<QrSize, 'custom'>, { grid: string; card: string; qr: string; name: string; small: string }> = {
@@ -58,7 +70,6 @@ export function QrLabelsPage() {
   const look = SIZE_LOOK[size === 'custom' ? 'medium' : size]
   // Vlastná veľkosť: strana QR v mm, písmo sa prispôsobí; stĺpcov je toľko, koľko sa zmestí na A4.
   const [chosenMm, setMm] = useState<string | null>(null)
-  const mm = clampQrMm(Number(chosenMm ?? companyPrefs?.qrMm ?? 50))
   const custom = size === 'custom'
   // Čo je pod QR: dá sa vypnúť všetko (len samotný kód). Ukladá sa k účtu.
   const { prefs: userPrefs, update: updateUserPrefs } = useUserPrefs()
@@ -68,6 +79,25 @@ export function QrLabelsPage() {
   const queryClient = useQueryClient()
   const isCases = type === 'cases'
   const isSpots = type === 'spots'
+  // Čiarový kód pre čítačky, ktoré QR neprečítajú. Miesta v sklade ho nemajú.
+  const [barcodeChosen, setBarcode] = useState(false)
+  const barcode = barcodeChosen && !isSpots
+  const mm = Math.max(barcode ? BARCODE_MM_MIN : QR_MM_MIN, clampQrMm(Number(chosenMm ?? companyPrefs?.qrMm ?? 50)))
+  const codes = useItemCodes(companyId)
+  const create = useMutation({
+    mutationFn: (missing: { kind: 'case' | 'equipment' | 'spot'; id: string; unit?: number }[]) => {
+      const taken = new Set((codes.data ?? []).map((item) => item.code))
+      return addItemCodes(
+        companyId,
+        missing.map((item) => {
+          const code = newLabelCode(taken)
+          taken.add(code)
+          return { code, equipmentId: item.kind === 'equipment' ? item.id : null, unit: item.unit ?? null, caseId: item.kind === 'case' ? item.id : null }
+        }),
+      )
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: codeKeys.list(companyId) }),
+  })
   const cases = useCases(companyId)
   const equipment = useQuery({ queryKey: equipmentKeys.list(companyId), queryFn: () => fetchEquipmentList(companyId), enabled: !isCases && !isSpots })
   const plan = useQuery({ queryKey: warehouseKeys.plan(companyId), queryFn: () => fetchWarehouse(companyId), enabled: isSpots })
@@ -92,9 +122,14 @@ export function QrLabelsPage() {
             ? unitIdsOf(item).map((unit) => ({ id: item.id, key: `${item.id}-${unit}`, name: `${item.name} #${unit}`, number: item.unitInfo?.[unit]?.inv ?? '', kind: 'equipment' as const, unit, place: placeOf(item.caseId) }))
             : [{ id: item.id, key: item.id, name: item.name, number: item.inventoryNumber, kind: 'equipment' as const, place: placeOf(item.caseId) }],
         )
-  const items = records
-    .filter((item) => ids.size === 0 || ids.has(item.id))
-    .map((item) => ({ id: item.key, name: item.name, number: item.number, place: item.place, url: qrUrl({ kind: item.kind, id: item.id, unit: item.unit }, window.location.origin) }))
+  const labelCodes = new Map((codes.data ?? []).filter((item) => isLabelCode(item.code)).map((item) => [`${item.caseId ?? item.equipmentId}-${item.unit ?? ''}`, item.code]))
+  const codeOf = (item: LabelRecord) => labelCodes.get(`${item.id}-${item.unit ?? ''}`) ?? ''
+  const shown = records.filter((item) => ids.size === 0 || ids.has(item.id))
+  const missing = barcode && codes.data ? shown.filter((item) => !codeOf(item)) : []
+  const canCreate = can(company, isCases ? 'cases.edit' : 'equipment.edit')
+  const items = shown
+    .filter((item) => !barcode || codeOf(item))
+    .map((item) => ({ id: item.key, code: codeOf(item), name: item.name, number: item.number, place: item.place, url: qrUrl({ kind: item.kind, id: item.id, unit: item.unit }, window.location.origin) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'sk', { numeric: true }))
   const base = isSpots ? '/warehouse' : `/${isCases ? 'cases' : 'equipment'}`
   const back = params.get('back') ?? (ids.size === 1 && !isSpots ? `${base}/${[...ids][0]}` : base)
@@ -107,27 +142,28 @@ export function QrLabelsPage() {
           <ArrowLeft className="size-4" aria-hidden />
           Späť
         </Link>
-        <p className="text-sm text-muted-foreground">{items.length} štítkov · QR otvorí detail v appke</p>
+        <p className="text-sm text-muted-foreground">{barcode ? tf('Štítky: {0}', items.length) : <>{items.length} štítkov · QR otvorí detail v appke</>}</p>
         <div className="flex flex-wrap gap-2">
-          {items.length > 0 && (
+          {!barcode && items.length > 0 && (
             <AddToPrintButton companyId={company.companyId} kind={isSpots ? 'spot' : isCases ? 'case' : 'equipment'} targetIds={[...new Set(records.filter((item) => ids.size === 0 || ids.has(item.id)).map((item) => item.id))]} />
           )}
           {items.length > 0 && (
             <Button
               variant="outline"
-              title="Stiahne každý QR kód ako samostatný PNG obrázok (prehliadač sa môže spýtať, či povoliť viac súborov)"
+              title={barcode ? undefined : "Stiahne každý QR kód ako samostatný PNG obrázok (prehliadač sa môže spýtať, či povoliť viac súborov)"}
               onClick={async () => {
                 for (const item of items) {
-                  await downloadQr(item)
+                  if (barcode) downloadBarcode(item)
+                  else await downloadQr(item)
                   await new Promise((resolve) => setTimeout(resolve, 300))
                 }
               }}
             >
               <Download className="size-4" aria-hidden />
-              {items.length === 1 ? 'Stiahnuť QR (PNG)' : tf('Stiahnuť všetky QR ({0} PNG)', items.length)}
+              {barcode ? tf('Stiahnuť kódy (PNG): {0}', items.length) : items.length === 1 ? 'Stiahnuť QR (PNG)' : tf('Stiahnuť všetky QR ({0} PNG)', items.length)}
             </Button>
           )}
-          {(isCases || type === 'equipment') && items.length > 0 && (
+          {!barcode && (isCases || type === 'equipment') && items.length > 0 && (
             <LinkButton
               variant="outline"
               to={`/labels/tape?${isCases ? 'cases' : 'ids'}=${[...new Set(records.filter((item) => ids.size === 0 || ids.has(item.id)).map((item) => item.id))].join(',')}&back=${encodeURIComponent(here.pathname + here.search)}`}
@@ -147,9 +183,9 @@ export function QrLabelsPage() {
             <label className="flex items-center gap-1.5 text-sm">
               <input
                 type="number"
-                min={QR_MM_MIN}
+                min={barcode ? BARCODE_MM_MIN : QR_MM_MIN}
                 max={QR_MM_MAX}
-                aria-label="Veľkosť QR v mm"
+                aria-label={barcode ? tx('Šírka čiarového kódu v mm') : 'Veľkosť QR v mm'}
                 className="h-11 w-20 rounded-lg border bg-surface px-2"
                 value={chosenMm ?? String(mm)}
                 onChange={(event) => setMm(event.target.value)}
@@ -159,12 +195,14 @@ export function QrLabelsPage() {
           )}
           <PrintButton
             sheet={sheet}
-            fileName="qr-stitky"
+            fileName={barcode ? 'ciarove-kody' : 'qr-stitky'}
             marginMm={10}
             label="Tlačiť"
             // Zapamätať vytlačené QR štítky (Tlač → Bez QR štítku, stav pri technike a case).
             onPrinted={() =>
-              isSpots
+              barcode
+                ? undefined
+                : isSpots
                 ? clearPrinted([...new Set(records.filter((item) => ids.size === 0 || ids.has(item.id)).map((item) => item.id))].map((targetId) => ({ kind: 'spot' as const, targetId, label: 'qr' as const })))
                 : void markPrinted(
                 company.companyId,
@@ -176,8 +214,38 @@ export function QrLabelsPage() {
           />
         </div>
       </div>
+      {!isSpots && (
+        <div className="mb-4 flex flex-col items-start gap-2 text-sm print:hidden">
+          <div role="radiogroup" aria-label={tx('Čo bude na štítku')} className="flex gap-1 rounded-lg bg-muted p-1">
+            {[false, true].map((value) => (
+              <button
+                key={String(value)}
+                type="button"
+                role="radio"
+                aria-checked={barcode === value}
+                onClick={() => setBarcode(value)}
+                className={cn('rounded-md px-3 py-1.5 font-medium', barcode === value ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+              >
+                {value ? tx('Čiarový kód') : tx('QR kód')}
+              </button>
+            ))}
+          </div>
+          {barcode && codes.isError && <p role="alert" className="text-destructive">{tx('Kódy sa nepodarilo načítať. Skúste to znova.')}</p>}
+          {missing.length > 0 && (
+            <>
+              <p>{canCreate ? tf('Bez čiarového kódu na štítok: {0}. Appka ho vytvorí a rovno priradí, skener ho potom spozná.', missing.length) : tf('Bez čiarového kódu na štítok: {0}. Vytvoriť ho môže niekto s právom upravovať.', missing.length)}</p>
+              {canCreate && (
+                <Button size="sm" disabled={create.isPending} onClick={() => create.mutate(missing)}>
+                  {create.isPending ? tx('Vytváram…') : tf('Vytvoriť kódy ({0})', missing.length)}
+                </Button>
+              )}
+            </>
+          )}
+          {create.isError && <p role="alert" className="text-destructive">{tx('Kódy sa nepodarilo vytvoriť. Skúste to znova.')}</p>}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm print:hidden">
-        <span className="text-muted-foreground">Pod QR kódom:</span>
+        <span className="text-muted-foreground">{barcode ? tx('Pod čiarovým kódom:') : 'Pod QR kódom:'}</span>
         {(
           [
             ['name', 'Názov'],
@@ -200,7 +268,7 @@ export function QrLabelsPage() {
         <ul className={cn('grid gap-3', !custom && look.grid)} style={custom ? { gridTemplateColumns: `repeat(auto-fill, ${mm + 8}mm)`, justifyContent: 'center' } : undefined}>
           {items.map((item) => (
             <li key={item.id} className={cn('flex break-inside-avoid flex-col items-center rounded-lg border border-neutral-400 text-center', custom ? 'p-[4mm]' : look.card)}>
-              <QrCode text={item.url} label={tf('QR kód: {0}', item.name)} className={cn('w-full', !custom && look.qr)} style={custom ? { width: `${mm}mm`, maxWidth: `${mm}mm` } : undefined} />
+              {barcode ? <Barcode text={item.code} label={tf('Čiarový kód: {0}', item.name)} widthMm={custom ? mm : undefined} /> : <QrCode text={item.url} label={tf('QR kód: {0}', item.name)} className={cn('w-full', !custom && look.qr)} style={custom ? { width: `${mm}mm`, maxWidth: `${mm}mm` } : undefined} />}
               {text.name && <p className={cn('mt-1 line-clamp-2 font-bold', !custom && look.name)} style={custom ? { fontSize: `${Math.max(2.6, mm * 0.085)}mm`, lineHeight: 1.15 } : undefined}>
                 {item.name}
               </p>}
@@ -214,7 +282,7 @@ export function QrLabelsPage() {
                   {[text.number && item.number, text.company && company.companyName].filter(Boolean).join(' · ')}
                 </p>
               )}
-              <button type="button" className="mt-1 inline-flex items-center gap-1 text-xs text-neutral-600 hover:text-black print:hidden" onClick={() => void downloadQr(item)}>
+              <button type="button" className="mt-1 inline-flex items-center gap-1 text-xs text-neutral-600 hover:text-black print:hidden" onClick={() => (barcode ? downloadBarcode(item) : void downloadQr(item))}>
                 <Download className="size-3.5" aria-hidden />
                 PNG
               </button>

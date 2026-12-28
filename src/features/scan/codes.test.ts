@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addScan } from './bulkMove'
-import { isProductCode, nextUnitWithoutCode, normalizeCode, scanResolver, type ItemCode } from './codes'
+import { isLabelCode, isProductCode, newLabelCode, nextUnitWithoutCode, normalizeCode, scanResolver, type ItemCode } from './codes'
 import { readerText, type ReaderKey } from './readerInput'
 
 const ID = '0b6f2c1e-4a3d-4c2b-9f1e-2d3c4b5a6f70'
@@ -71,5 +71,21 @@ describe('readerText', () => {
     expect(readerText(press([['1', 'Digit1'], ['Z', 'KeyZ', true], ['-', 'Minus']]))).toBe('1Z-')
     expect(readerText(press([['1', 'Digit1', true], ['Y', 'KeyZ', true]]))).toBe('1Y')
     expect(readerText(press([['7', 'Numpad7'], ['a', '']]))).toBe('7a')
+  })
+})
+
+describe('kódy na štítky', () => {
+  it('nový kód sa neopakuje a nepodobá sa na kód výrobku', () => {
+    const made = newLabelCode(new Set())
+    expect(isLabelCode(made)).toBe(true)
+    expect(isProductCode(made)).toBe(false)
+    expect(isLabelCode('E2801160')).toBe(false)
+  })
+  it('rovnaký štítok na viacerých kusoch sa ráta pri každom naskenovaní', () => {
+    const target = scanResolver([code({ code: 'RT12345678', equipmentId: 'cable' })], [])('rt12345678')!
+    expect(addScan(addScan([], target).list, target).list[0].count).toBe(2)
+  })
+  it('kus s vytlačeným štítkom môže dostať aj čip', () => {
+    expect(nextUnitWithoutCode([1, 2], [code({ code: 'RT12345678', equipmentId: 'cable', unit: 1 })])).toBe(1)
   })
 })

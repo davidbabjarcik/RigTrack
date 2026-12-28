@@ -5,6 +5,11 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.19
+
+- **Barcode labels.** On the QR label page for equipment and cases you can switch between QR code and Barcode. The app
+  creates a short code and assigns it right away, so the scanner recognises it. Useful for readers that cannot read QR.
+
 ### 14.18
 
 - **Assigning codes in bulk.** In Equipment, Assign codes lets you pick several kinds of gear, for example cables, and

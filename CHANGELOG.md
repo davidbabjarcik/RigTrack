@@ -5,6 +5,11 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.19 – 28. 12. 2026
+
+- **Štítky s čiarovým kódom.** Na stránke s QR štítkami techniky a cases si prepnete QR kód alebo Čiarový kód. Appka
+  krátky kód vytvorí a rovno priradí, takže ho skener hneď spozná. Hodí sa pre čítačky, ktoré QR neprečítajú.
+
 ### 14.18 – 28. 12. 2026
 
 - **Hromadné priradenie kódov.** V Technike cez Priradiť kódy vyberiete viac druhov techniky, napríklad káblov, a čipy

@@ -40,6 +40,15 @@ export async function addItemCode(companyId: string, target: Omit<ItemCode, 'id'
   return { ...target, id: (data as { id: string }).id }
 }
 
+/** Kódy na štítky: uložia sa naraz, buď všetky z dávky, alebo žiadny. */
+export async function addItemCodes(companyId: string, items: Omit<ItemCode, 'id'>[]) {
+  for (let from = 0; from < items.length; from += 500) {
+    const rows = items.slice(from, from + 500).map((item) => ({ company_id: companyId, code: item.code, equipment_id: item.equipmentId, unit_number: item.unit, case_id: item.caseId }))
+    const { error } = await getSupabase().from('item_codes').insert(rows)
+    if (error) throw error
+  }
+}
+
 export async function deleteItemCode(id: string) {
   const { error } = await getSupabase().from('item_codes').delete().eq('id', id)
   if (error) throw error

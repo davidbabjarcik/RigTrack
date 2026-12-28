@@ -99,3 +99,23 @@ test('event z ponuky dostane aj techniku od inej firmy', async ({ page }) => {
   await expect.poll(() => hired.length).toBe(1)
   expect(hired[0]).toMatchObject({ name: 'Subwoofer', quantity: 2, supplier: 'Ukážková požičovňa', partner_id: null })
 })
+
+test('tlač štítkov s čiarovým kódom', async ({ page }) => {
+  await signIn(page)
+  await fakeBackend(page, {
+    equipment: [piece(XLR, 'Kábel XLR'), piece(DMX, 'Mikrofón', { quantity: 2, track_units: true })],
+    item_codes: [{ id: 'c1', code: 'RT12345678', equipment_id: XLR, unit_number: null, case_id: null }],
+  })
+  await page.goto('/qr/equipment')
+  await page.getByRole('radio', { name: 'Čiarový kód' }).click()
+  await expect(page.getByRole('img', { name: 'Čiarový kód: Kábel XLR' })).toBeVisible()
+  await expect(page.getByText('RT12345678')).toBeVisible()
+  const request = page.waitForRequest((item) => item.method() === 'POST' && item.url().includes('/rest/v1/item_codes'))
+  await page.getByRole('button', { name: 'Vytvoriť kódy (2)' }).click()
+  const rows = (await request).postDataJSON()
+  expect(rows).toMatchObject([{ equipment_id: DMX, unit_number: 1 }, { equipment_id: DMX, unit_number: 2 }])
+  for (const row of rows) expect(row.code).toMatch(/^RT\d{8}$/)
+  // Vytlačené čiary musí prečítať aj skener: najužšia čiara má aspoň štvrť milimetra.
+  const width = await page.getByRole('img', { name: 'Čiarový kód: Kábel XLR' }).evaluate((node) => (node as unknown as SVGSVGElement).clientWidth / (node as unknown as SVGSVGElement).viewBox.baseVal.width)
+  expect((width * 25.4) / 96).toBeGreaterThan(0.25)
+})
