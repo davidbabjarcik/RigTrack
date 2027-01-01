@@ -26,6 +26,9 @@ export async function signIn(page: Page, { incompleteNotice = false, holidayGree
       localStorage.setItem('rigtrack:active-company', company)
       // Vianočný pozdrav by cez sviatky prekryl všetky testy – už zavretý, okrem testu, ktorý ho overuje.
       if (hideGreeting) localStorage.setItem('rigtrack:xmas-seen', String(new Date().getFullYear()))
+      // Oznam o ročnej správe je len 31. 12. a 1. 1.; v tie dni by posunul obsah stránok, preto je už zavretý.
+      const year = new Date().getFullYear()
+      for (const reported of [year - 1, year]) localStorage.setItem(`rigtrack.yearReport.${reported}`, '1')
     },
     { session, consent: consentVersion, company: COMPANY_ID, hideIncomplete: !incompleteNotice, hideGreeting: !holidayGreeting },
   )
