@@ -193,7 +193,23 @@ export function PartEditor({ part, index, subIndex, equipment, defaultDays, tier
                       <tr key={line.id} className="align-top">
                         <td className="pr-1 pb-1">
                           <input aria-label={tx('Položka')} className="h-8 w-full rounded-md border bg-background px-2" value={line.label} maxLength={160} onChange={(e) => setLine(line.id, { label: e.target.value })} />
-                          {hire.from[line.id] && <span className="block px-2 pt-0.5 text-xs text-muted-foreground">{tf('od: {0}', hire.from[line.id].supplier)}</span>}
+                          {hire.from[line.id] && (
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-2 pt-1 text-xs text-muted-foreground">
+                              <span>{tf('od: {0}', hire.from[line.id].supplier)}</span>
+                              <label className="flex items-center gap-1">
+                                {tx('platíte € / ks / deň')}
+                                <input
+                                  aria-label={tf('Koľko platíte za {0}', line.label)}
+                                  type="number"
+                                  min={0}
+                                  step="0.01"
+                                  className="h-7 w-20 rounded-md border bg-background px-1.5 text-right text-foreground"
+                                  value={hire.from[line.id].cost ?? ''}
+                                  onChange={(e) => hire.onFrom(line.id, { ...hire.from[line.id], cost: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value) || 0) })}
+                                />
+                              </label>
+                            </div>
+                          )}
                         </td>
                         <td className="pr-1 pb-1">
                           <input aria-label={tx('Kusov')} type="number" min={0} className="h-8 w-full rounded-md border bg-background px-1.5 text-right" value={line.quantity} onChange={(e) => setLine(line.id, { quantity: Math.max(0, Number(e.target.value) || 0) })} />

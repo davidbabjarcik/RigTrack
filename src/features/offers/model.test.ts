@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bulletLines, emptyPart, itemsFromEquipment, keepHired, newLine, numberFromDate, partCode, pricedLines, priceLabel, sumPrices, summaryRows } from './model'
+import { bulletLines, emptyPart, itemsFromEquipment, keepHired, newLine, numberFromDate, offerMargin, partCode, pricedLines, priceLabel, sumPrices, summaryRows } from './model'
 
 describe('offers', () => {
   it('codes parts A, B and sub-parts A1, A2', () => {
@@ -61,6 +61,15 @@ describe('technika od inej firmy', () => {
   const sections = [{ ...emptyPart('Zvuk'), priceMode: 'lines' as const, parts: [{ ...emptyPart('Basy'), priceMode: 'lines' as const, lines: [line] }] }]
   const from = { partnerId: null, supplier: 'Ukážková požičovňa' }
 
+  it('zisk je cena bez DPH mínus náklady na požičané riadky', () => {
+    const offer = { sections, hired: { [line.id]: { ...from, cost: 25 } }, totalOverride: null, vatMode: 'plus' as const, vatPct: 23 }
+    expect(offerMargin(offer)).toEqual({ revenue: 80, cost: 50, profit: 30, missing: 0 })
+    expect(offerMargin({ ...offer, totalOverride: 123, vatMode: 'with' })).toMatchObject({ revenue: 100, profit: 50 })
+    expect(offerMargin({ ...offer, totalOverride: 40 })).toMatchObject({ profit: -10 })
+    expect(offerMargin({ ...offer, hired: { [line.id]: from } })).toMatchObject({ cost: 0, missing: 1 })
+    expect(offerMargin({ ...offer, hired: { [line.id]: { ...from, cost: 0 } } })).toMatchObject({ missing: 0 })
+    expect(offerMargin({ ...offer, hired: {} })).toBeNull()
+  })
   it('dodávateľ ostane len pri riadkoch, ktoré v ponuke sú', () => {
     expect(keepHired(sections, { [line.id]: from, zmazany: from })).toEqual({ [line.id]: from })
   })

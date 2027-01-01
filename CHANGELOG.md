@@ -5,6 +5,11 @@ v **Nastavenia → O aplikácii → Čo je nové**.
 
 ## Čo je nové
 
+### 14.21 – 1. 1. 2027
+
+- **Náklady a zisk v cenovej ponuke.** Pri technike od inej firmy zadáte, koľko za ňu platíte, a appka ukáže, koľko vám
+  zo zákazky ostane. Počíta bez DPH a upozorní, keď pri niektorej položke náklad chýba. Klient to neuvidí.
+
 ### 14.20 – 28. 12. 2026
 
 - **Upratať techniku z nákupov.** V Objednávkach prejdete kúpenú techniku po jednej a potvrdíte, či ju máte, máte jej

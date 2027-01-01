@@ -8,7 +8,7 @@
 
 [English](README.md) · **Slovensky**
 
-![verzia](https://img.shields.io/badge/verzia-14.20-f59e0b)
+![verzia](https://img.shields.io/badge/verzia-14.21-f59e0b)
 ![PWA](https://img.shields.io/badge/PWA-mobil%20aj%20PC-0ea5e9)
 ![React](https://img.shields.io/badge/React-TypeScript-3178c6)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
@@ -68,6 +68,7 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 
 | Verzia | Čo pribudlo |
 |---|---|
+| **14.21** | Náklady a zisk v cenovej ponuke pri technike od inej firmy |
 | **14.20** | Upratanie techniky z nákupov: po jednej potvrdíte, čo naozaj máte |
 | **14.19** | Štítky s čiarovým kódom aj s QR kódom |
 | **14.18** | Kódy a RFID čipy priradíte viacerým druhom techniky naraz; požičaná technika v cenovej ponuke |
@@ -75,7 +76,6 @@ a dá sa kedykoľvek prepnúť), tlačené dokumenty sú zatiaľ po slovensky.
 | **14.16** | Viac faktúr a dobropisov naraz, štatistiky nákupov po rokoch, nákupy, ktoré neboli pre vás |
 | **14.15** | Vlastná technika človeku ostane, aj keď ju firma zmaže |
 | **14.14** | Technika požičaná od inej firmy v evente, aj v pack liste a nákladoch |
-| **14.13** | Dostupnosť techniky po dňoch |
 | **14.9** | Ochrana pred zahltením upozorneniami a e-mailmi |
 | **14.8** | Bezpečnosť: prísnejšie prístupy medzi firmami; aktualizácia databázy nevracia staré pravidlá |
 

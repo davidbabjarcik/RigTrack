@@ -5,6 +5,11 @@ are shown in Slovak.
 
 ## What's new
 
+### 14.21
+
+- **Costs and profit in quotes.** For equipment hired from another company, enter what you pay and the app shows what you
+  keep from the job. It calculates without VAT and warns you when an item has no cost. The client does not see it.
+
 ### 14.20
 
 - **Tidy up purchased equipment.** In Orders, go through the equipment you bought item by item and confirm whether you

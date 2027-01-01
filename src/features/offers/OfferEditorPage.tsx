@@ -40,6 +40,7 @@ import {
 } from './model'
 import type { HireContext } from './HiredGearForm'
 import { OfferActions } from './OfferActions'
+import { OfferMargin } from './OfferMargin'
 import { PartEditor } from './PartEditor'
 import { tx, tf } from '@/lib/i18n'
 
@@ -480,6 +481,7 @@ function OfferEditor({ id, initial }: { id: string | null; initial: OfferFields 
           />
         </section>
       </fieldset>
+      <OfferMargin offer={draft} />
       {dirty && canEdit && <p className="text-sm text-accent">{tx('Máte neuložené zmeny.')}</p>}
     </div>
   )

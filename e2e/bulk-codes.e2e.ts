@@ -62,17 +62,23 @@ test('technika od inej firmy v cenovej ponuke', async ({ page }) => {
   await form.getByLabel('Čo požičiavate').fill('Subwoofer')
   await form.getByLabel('Počet').fill('2')
   await form.getByLabel('Cena pre klienta').fill('40,50')
+  await form.getByLabel('Koľko platíte vy').fill('25')
   await form.getByRole('button', { name: 'Pridať', exact: true }).click()
   await expect(page.getByText('od: Ukážková požičovňa')).toBeVisible()
   await expect(page.getByText('81,00 €').first()).toBeVisible()
+  const margin = page.getByRole('region', { name: 'Náklady a zisk' })
+  await expect(margin.getByText('15,85 €', { exact: true })).toBeVisible()
+  await page.getByLabel('Koľko platíte za Subwoofer').fill('30')
+  await expect(margin.getByText('5,85 €', { exact: true })).toBeVisible()
   const request = page.waitForRequest((item) => item.method() === 'POST' && item.url().includes('/rest/v1/quotes'))
   await page.getByRole('button', { name: 'Uložiť', exact: true }).click()
   const body = (await request).postDataJSON()
   const line = body.sections[0].lines[0]
   expect(line).toMatchObject({ label: 'Subwoofer', quantity: 2, unitPrice: 40.5 })
-  expect(body.hired).toEqual({ [line.id]: { partnerId: null, supplier: 'Ukážková požičovňa' } })
-  // Časti ponuky vidí klient, dodávateľ v nich nesmie byť.
+  expect(body.hired).toEqual({ [line.id]: { partnerId: null, supplier: 'Ukážková požičovňa', cost: 30 } })
+  // Časti ponuky vidí klient, dodávateľ ani náklad v nich nesmie byť.
   expect(JSON.stringify(body.sections)).not.toContain('požičovňa')
+  expect(JSON.stringify(body.sections)).not.toContain('cost')
 })
 
 test('event z ponuky dostane aj techniku od inej firmy', async ({ page }) => {

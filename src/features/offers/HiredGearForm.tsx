@@ -25,11 +25,17 @@ export function HiredGearForm({ hire, onAdd }: { hire: HireContext; onAdd: (line
   const [name, setName] = useState('')
   const [quantity, setQuantity] = useState('1')
   const [price, setPrice] = useState('')
+  const [cost, setCost] = useState('')
   const list = useId()
   const count = Number(quantity)
-  const amount = price.trim() === '' ? 0 : Number(price.trim().replace(',', '.'))
-  const priceValid = Number.isFinite(amount) && amount >= 0 && amount < 1_000_000
-  const valid = supplier.trim() !== '' && name.trim() !== '' && Number.isInteger(count) && count >= 1 && count <= 10000 && priceValid
+  const parse = (text: string) => (text.trim() === '' ? 0 : Number(text.trim().replace(',', '.')))
+  const isSum = (value: number) => Number.isFinite(value) && value >= 0 && value < 1_000_000
+  const cents = (value: number) => Math.round(value * 100) / 100
+  const amount = parse(price)
+  const paid = parse(cost)
+  const priceValid = isSum(amount)
+  const costValid = isSum(paid)
+  const valid = supplier.trim() !== '' && name.trim() !== '' && Number.isInteger(count) && count >= 1 && count <= 10000 && priceValid && costValid
 
   if (!open) {
     return (
@@ -66,18 +72,21 @@ export function HiredGearForm({ hire, onAdd }: { hire: HireContext; onAdd: (line
         <Field label={tx('Čo požičiavate')} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
         <Field label={tx('Počet')} type="number" inputMode="numeric" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         <Field label={tx('Cena pre klienta (€ / ks / deň)')} inputMode="decimal" maxLength={10} value={price} error={priceValid ? undefined : tx('Zadajte sumu, napr. 120,50.')} onChange={(e) => setPrice(e.target.value)} />
+        <Field label={tx('Koľko platíte vy (€ / ks / deň)')} inputMode="decimal" maxLength={10} value={cost} error={costValid ? undefined : tx('Zadajte sumu, napr. 120,50.')} onChange={(e) => setCost(e.target.value)} />
       </div>
-      <p className="text-xs text-muted-foreground">{tx('Klient dodávateľa v ponuke neuvidí. Keď z ponuky vytvoríte event, technika sa zapíše aj tam.')}</p>
+      <p className="text-xs text-muted-foreground">{tx('Koľko platíte vy, je nepovinné. Ak ste platiteľ DPH, zadajte sumu bez DPH.')}</p>
+      <p className="text-xs text-muted-foreground">{tx('Klient dodávateľa ani váš náklad v ponuke neuvidí. Keď z ponuky vytvoríte event, technika sa zapíše aj tam.')}</p>
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
           disabled={!valid}
           onClick={() => {
             const partner = hire.partners.find((item) => item.name === supplier.trim())
-            onAdd({ name: name.trim(), quantity: count, unitPrice: Math.round(amount * 100) / 100, from: { partnerId: partner?.id ?? null, supplier: supplier.trim() } })
+            onAdd({ name: name.trim(), quantity: count, unitPrice: cents(amount), from: { partnerId: partner?.id ?? null, supplier: supplier.trim(), ...(cost.trim() !== '' && { cost: cents(paid) }) } })
             setName('')
             setQuantity('1')
             setPrice('')
+            setCost('')
           }}
         >{tx('Pridať')}</Button>
         <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>{tx('Zavrieť')}</Button>

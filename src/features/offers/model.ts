@@ -7,8 +7,8 @@ import { tf } from '@/lib/i18n'
 
 /** Riadok ceny v časti: technika zo skladu (cena z cenníka prenájmu) alebo vlastná položka (napr. doprava). */
 export type OfferLine = { id: string; equipmentId: string | null; label: string; quantity: number; days: number; unitPrice: number; /** Zľava za dlhší prenájom v %. */ discountPct?: number }
-/** Od koho je požičaný riadok ceny. Ukladá sa mimo častí ponuky, aby ho klient cez odkaz nedostal. */
-export type HiredFrom = { partnerId: string | null; supplier: string }
+/** Od koho je požičaný riadok ceny a koľko zaň firma platí (za kus a deň, bez DPH). Ukladá sa mimo častí ponuky, aby to klient cez odkaz nedostal. */
+export type HiredFrom = { partnerId: string | null; supplier: string; cost?: number }
 /** Ako sa ráta cena časti: napísaná ručne, alebo súčet riadkov (technika a vlastné položky). */
 export type PriceMode = 'manual' | 'lines'
 
@@ -158,6 +158,19 @@ export function sumPrices(sections: OfferPart[]) {
 /** Riadky ceny zo všetkých častí a podčastí, ktoré sa naozaj rátajú. */
 export const pricedLines = (sections: OfferPart[]) =>
   sections.flatMap((section) => [section, ...section.parts]).filter((part) => part.priceMode === 'lines').flatMap((part) => part.lines)
+
+/**
+ * Koľko z ponuky ostane po zaplatení požičanej techniky, všetko bez DPH; null = v ponuke nič požičané nie je.
+ * `missing` = koľkým požičaným riadkom chýba náklad.
+ */
+export function offerMargin(offer: Pick<Offer, 'sections' | 'hired' | 'totalOverride' | 'vatMode' | 'vatPct'>) {
+  const lines = pricedLines(offer.sections).filter((line) => offer.hired[line.id])
+  if (lines.length === 0) return null
+  const total = offer.totalOverride ?? sumPrices(offer.sections)
+  const revenue = round2(offer.vatMode === 'with' ? total / (1 + offer.vatPct / 100) : total)
+  const cost = round2(lines.reduce((sum, line) => sum + round2(line.quantity * line.days * (offer.hired[line.id].cost ?? 0)), 0))
+  return { revenue, cost, profit: round2(revenue - cost), missing: lines.filter((line) => offer.hired[line.id].cost === undefined).length }
+}
 
 /** Dodávatelia len pre riadky, ktoré v ponuke ešte sú. */
 export function keepHired(sections: OfferPart[], hired: Record<string, HiredFrom>) {
